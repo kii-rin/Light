@@ -1,0 +1,39 @@
+# Ferro Mandala Studio
+
+Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, and the glowing pattern is computed from the physics. Save it as SVG or PNG, share a link, or print a 1:1 template to rebuild the setup with a real ferrocell.
+
+Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
+
+## Features
+- Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
+- LED ring: count, radius, height, turn, colours, brightness
+- Measure: tap any point to read the exact field (Bx, By, Bz, |B|), needle tilt, and how close it is to each LED's glow condition
+- Physics settings: magnet grade, magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
+- Build sheet: magnet and LED coordinates, CSV export, 1:1 printable placement template
+- Undo/redo, autosave, share links, SVG and PNG (2000/4000 px) export
+
+## Model
+Units are millimetres; origin at the centre of the fluid layer; z points toward the viewer.
+
+**Magnets.** Upright cylinders (or rings) with uniform axial magnetisation, remanence Br (N35 1.19 T, N42 1.30 T, N52 1.44 T), centred at depth z_c = H/2 + G + g below the fluid. The field of each is computed exactly (Derby & Olbert, *Am. J. Phys.* 78, 229 (2010)). With ρ the distance from the axis, z the height above the magnet centre, a the radius, b = H/2, z± = z ± b:
+
+```
+B_rho = (Br/pi) [ a+ C(k+,1,1,-1) - a- C(k-,1,1,-1) ]
+B_z   = (Br/pi) * a/(a+rho) * [ b+ C(k+,g^2,1,g) - b- C(k-,g^2,1,g) ]
+a± = a / sqrt(z±^2 + (rho+a)^2)      b± = z± / sqrt(z±^2 + (rho+a)^2)
+g  = (a-rho)/(a+rho)                 k± = sqrt( (z±^2 + (a-rho)^2) / (z±^2 + (a+rho)^2) )
+```
+C(kc, p, c, s) is Bulirsch's generalised complete elliptic integral. A ring is the outer cylinder minus the inner one; south-up magnets flip the sign; fields add.
+
+**Needles.** Direction t = B/|B|; alignment L(|B|/B0) with L(x) = coth x − 1/x.
+
+**Light.** LED k at (R cos φk, R sin φk, Z), φk = φ0 + 2πk/N; eye at (0, 0, D). At a fluid point P: d = unit(P − LED), o = unit(eye − P). Inside the fluid (flat glass) each direction keeps its sideways part divided by n.
+
+**Glow condition** (Keller cone; Tufaile et al., *Condensed Matter* 6, 30 (2021)): P glows for LED k when
+
+```
+f(P) = o'·t − d'·t = 0
+```
+The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 120 mm). Line width ≈ 0.022/|∇f| and brightness ∝ L are visual choices.
+
+**Accuracy.** The field formula is exact for ideal magnets and agrees with the on-axis closed form and the far-field dipole. Line *positions* depend on geometry (magnet positions and sizes, H, G, g, LED positions, eye position) and n, not on magnet strength. Points for LEDs and eye, the needle scattering model, and the fluid's refractive index are the main approximations; widths and brightness are not quantitative.

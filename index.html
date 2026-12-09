@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ferro Mandala Studio</title>
+<meta name="description" content="Make light art with a virtual ferrocell: arrange magnets, set a ring of LEDs, and save the computed pattern as SVG or PNG.">
+<meta name="theme-color" content="#0c0d11"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0d11;--panel:#15171d;--panel2:#1c1f26;--line:#2a2e37;--ink:#ecedf1;--mute:#9aa0ab;--acc:#f0b65a;--n:#ff6474;--s:#6f9bff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr);height:100dvh}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 10px 0 16px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px Archivo,Inter,sans-serif;margin-right:auto;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c);box-shadow:0 0 12px rgba(240,182,90,.5)}
+.ib{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer}
+.ib:hover{background:var(--panel2)}.ib:disabled{opacity:.35;cursor:default;background:none}
+.ib[aria-pressed=true]{background:var(--panel2);border-color:var(--line)}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.pri{background:var(--acc);color:#1b1408;font-weight:600}
+.lbl{font-size:14px}@media(max-width:560px){.lbl{display:none}}@media(max-width:440px){.brand span{display:none}.bar{gap:2px;padding-left:12px}}
+.stagearea{display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative}
+.art{position:relative;width:min(100%,calc(100dvh - 56px - 32px));aspect-ratio:1/1;background:#05060a;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{touch-action:none}#ov g{cursor:grab}#ov g:active{cursor:grabbing}
+.panel{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink)}
+.panes{overflow:auto;padding:14px 16px 24px;flex:1}
+.pane{display:none}.pane.on{display:block}
+h3{font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}h3:first-child{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.chip:hover{border-color:#3b404b}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.n{color:var(--n)}.chip.s{color:var(--s)}.chip.wide{flex:1}
+.f{display:grid;gap:2px;font-size:14px;color:var(--mute);margin:6px 0}.f b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--acc)}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 10px;width:100%;font:inherit}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--mute);font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fx p{margin:6px 0;font-size:14px;color:var(--ink)}.fx .eq{font-family:'STIX Two Math','Cambria Math',Georgia,serif;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-x:auto}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tb th{color:var(--mute);font-weight:600}.tbw{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}#probe{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);width:min(100%,calc(100dvh - 56px - 32px));min-height:44px}#probe span{flex:1}.stagearea{flex-direction:column}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.focus .panel{display:none}.focus{grid-template-columns:1fr!important}
+@media(max-width:819px){
+  #app{display:block;height:auto}
+  .bar{position:sticky;top:0;z-index:5;height:56px}
+  .stagearea{padding:10px}.art{width:min(100%,62dvh);border-radius:14px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .panes{overflow:visible}
+  .focus .stagearea{min-height:calc(100dvh - 56px)}.focus .art{width:min(100%,calc(100dvh - 76px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-outl="on">
+  <header class="bar">
+    <div class="brand"><i aria-hidden="true"></i><span>Ferro Mandala</span></div>
+    <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button class="ib" id="outl" aria-pressed="true" aria-label="Show magnets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v6M9.5 11 12 9l2.5 2"/></svg></button>
+    <button class="ib" id="focus" aria-pressed="false" aria-label="Focus view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib" id="share" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span class="lbl">Share</span></button>
+    <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
+  </header>
+  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
+  <aside class="panel">
+    <div class="tabs" role="tablist"><button role="tab" data-p="tCreate" aria-selected="true">Create</button><button role="tab" data-p="tMag" aria-selected="false">Magnets</button><button role="tab" data-p="tLight" aria-selected="false">Light</button><button role="tab" data-p="tPhys" aria-selected="false">Physics</button><button role="tab" data-p="tSave" aria-selected="false">Build</button></div>
+    <div class="panes">
+      <section class="pane on" id="tCreate">
+        <h3>Start from</h3><div class="chips" id="ex"></div>
+        <div class="chips" style="margin-top:8px"><button class="chip wide" id="rand">✦ Surprise me</button></div>
+        <p class="note">Then drag magnets on the picture. Magnets added together in a group move together, keeping the symmetry. Tap an empty spot to measure the field there.</p>
+      </section>
+      <section class="pane" id="tMag">
+        <h3>Add <span id="count" style="text-transform:none;letter-spacing:0"></span></h3>
+        <div class="chips"><button class="chip n wide" id="addN">+ North</button><button class="chip s wide" id="addS">+ South</button></div>
+        <h3>Symmetry for new magnets</h3>
+        <div class="chips" id="sym"><button class="chip" data-n="1" aria-pressed="true">Off</button><button class="chip" data-n="2" aria-pressed="false">2</button><button class="chip" data-n="3" aria-pressed="false">3</button><button class="chip" data-n="4" aria-pressed="false">4</button><button class="chip" data-n="5" aria-pressed="false">5</button><button class="chip" data-n="6" aria-pressed="false">6</button><button class="chip" data-n="8" aria-pressed="false">8</button></div>
+        <label class="chk"><input type="checkbox" id="alt"> Alternate poles around the ring</label>
+        <h3>Selected</h3>
+        <p class="note" id="selNone">Tap a magnet on the picture.</p>
+        <div id="selBox" class="card" hidden><div style="margin-bottom:4px"><b id="selName"></b></div>
+          <label class="f">Size · <b id="vSize"></b><input type="range" id="pSize" min="6" max="30" step="2"></label>
+          <div class="chips"><button class="chip" id="flip">Flip pole</button><button class="chip" id="ungroup">Ungroup</button><button class="chip" id="del">Remove</button></div></div>
+        <div class="chips" style="margin-top:14px"><button class="chip" id="clear">Clear all magnets</button></div>
+        <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
+      </section>
+      <section class="pane" id="tLight">
+        <h3>Colours</h3>
+        <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button></div>
+        <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option></select></div>
+        <h3>LED ring</h3>
+        <label class="f">Number of LEDs · <b id="vN"></b><input type="range" id="pN" min="1" max="36" step="1"></label>
+        <label class="f">Ring radius · <b id="vR"></b><input type="range" id="pR" min="20" max="110" step="1"></label>
+        <label class="f">Height · <b id="vZ"></b><input type="range" id="pZ" min="-150" max="60" step="5"></label>
+        <label class="f">Turn · <b id="vRot"></b><input type="range" id="pRot" min="0" max="360" step="1"></label>
+        <label class="f">Brightness · <b id="vDim"></b><input type="range" id="pDim" min="20" max="160" step="5"></label>
+              </section>
+      <section class="pane" id="tPhys">
+        <h3>Measure</h3><div id="probeCard"></div>
+        <h3>Your setup</h3>
+        <label class="f">Magnet grade<select id="pGr"><option value="N35">N35 · Br ≈ 1.19 T</option><option value="N42">N42 · Br ≈ 1.30 T</option><option value="N52">N52 · Br ≈ 1.44 T</option></select></label>
+        <label class="f">Magnet height H · <b id="vpH"></b><input type="range" id="pH" min="2" max="25" step="1"></label>
+        <label class="f">Gap from magnet tops to the cell, G · <b id="vpG"></b><input type="range" id="pG" min="0" max="20" step="0.5"></label>
+        <label class="f">Bottom glass to fluid, g · <b id="vpGb"></b><input type="range" id="pGb" min="0.2" max="4" step="0.1"></label>
+        <label class="f">Eye or camera distance D · <b id="vpD"></b><input type="range" id="pD" min="100" max="1500" step="10"></label>
+        <label class="f">Fluid refractive index n · <b id="vpNr"></b><input type="range" id="pNr" min="1" max="1.6" step="0.01"></label>
+        <label class="f"><span>Alignment field B<sub>0</sub> · <b id="vpB0"></b></span><input type="range" id="pB0" min="4" max="40" step="1"></label>
+        <p class="note">Magnet centres sit <b id="zcTxt"></b> mm below the fluid layer (H/2 + G + g). Line positions depend only on geometry and n: magnet grade and B<sub>0</sub> change brightness, not where lines fall.</p>
+        <h3>How it is calculated</h3>
+        <div class="fx">
+          <p><b>1 · Coordinates.</b> Millimetres; origin at the centre of the fluid layer; z points toward the viewer. Magnet i is an upright cylinder (radius a, height H) centred at (x<sub>i</sub>, y<sub>i</sub>, −z<sub>c</sub>), z<sub>c</sub> = H/2 + G + g.</p>
+          <p><b>2 · Field of one magnet (exact).</b> Uniform axial magnetisation, remanence B<sub>r</sub>. With ρ the distance from its axis and z above its centre, b = H/2, z<sub>±</sub> = z ± b:</p>
+          <p class="eq">B<sub>ρ</sub> = (B<sub>r</sub>/π) [α<sub>+</sub>C(k<sub>+</sub>,1,1,−1) − α<sub>−</sub>C(k<sub>−</sub>,1,1,−1)]<br>B<sub>z</sub> = (B<sub>r</sub>/π) · a/(a+ρ) · [β<sub>+</sub>C(k<sub>+</sub>,γ²,1,γ) − β<sub>−</sub>C(k<sub>−</sub>,γ²,1,γ)]</p>
+          <p class="eq">α<sub>±</sub> = a/√(z<sub>±</sub>² + (ρ+a)²), β<sub>±</sub> = z<sub>±</sub>/√(z<sub>±</sub>² + (ρ+a)²), γ = (a−ρ)/(a+ρ), k<sub>±</sub> = √[(z<sub>±</sub>² + (a−ρ)²)/(z<sub>±</sub>² + (a+ρ)²)]</p>
+          <p>C is Bulirsch’s complete elliptic integral (Derby and Olbert 2010). A ring is the outer cylinder minus the inner one. South-up magnets flip the sign. All magnets add: <b>B</b> = Σ <b>B</b><sub>i</sub>.</p>
+          <p><b>3 · Needles.</b> Direction <b>t</b> = <b>B</b>/|<b>B</b>|. How well they line up: L(|B|/B<sub>0</sub>), with L(x) = coth x − 1/x (Langevin).</p>
+          <p><b>4 · Light.</b> LED k sits at L<sub>k</sub> = (R cos φ<sub>k</sub>, R sin φ<sub>k</sub>, Z), φ<sub>k</sub> = φ<sub>0</sub> + 2πk/N; the eye at E = (0, 0, D). At a point P of the fluid: <b>d</b> = unit(P − L<sub>k</sub>), <b>o</b> = unit(E − P). Entering the fluid through flat glass, each direction keeps its sideways part divided by n: <b>v′</b> = (v<sub>x</sub>/n, v<sub>y</sub>/n, ±√(1 − (v<sub>x</sub>² + v<sub>y</sub>²)/n²)).</p>
+          <p><b>5 · Glow condition.</b> A needle scatters light into a cone around itself at the angle it arrived (Tufaile et al. 2021), so P glows for LED k when</p>
+          <p class="eq">f(P) = <b>o′</b>·<b>t</b> − <b>d′</b>·<b>t</b> = 0</p>
+          <p>The picture draws the curve f = 0 for every LED. Line width ≈ σ/|∇f| (σ = 0.022) and brightness ∝ L are visual choices, not measured values.</p>
+          <p><b>6 · Numerics.</b> Each magnet’s field is tabulated every 0.02 mm out to 60 mm (0.2 mm beyond) and interpolated with cubic splines; f is sampled on a 170 × 170 grid over 120 mm (0.71 mm) and the curves found by marching squares. The Measure panel uses the exact formula directly.</p>
+        </div>
+        <h3>How close to a real cell</h3>
+        <ul class="note ul"><li>The magnet formula is exact for ideal magnets. Real ones vary by a few per cent in strength and are not perfectly uniform inside. Strength alone does not move lines, since lines follow the field’s direction; non-uniformity shifts them slightly near the magnet edges.</li><li>What does move lines: magnet positions and sizes, H, G, g, the LED positions, where your eye or camera is, and n. Measure these from the fluid layer.</li><li>LEDs are treated as points and the eye as a point on the centre line. Real LEDs give wider, softer lines; a camera lens is a good stand-in for the eye.</li><li>The needle model reproduces the shapes Tufaile’s group photographed; line widths and brightness are not quantitative.</li><li>n: about 1.0 to 1.5 depending on the carrier fluid; it is uncertain, so compare a photo at n = 1 and n ≈ 1.4.</li></ul>
+      </section>
+      <section class="pane" id="tSave">
+        <h3>Build sheet</h3>
+        <p class="note">All positions in mm from the centre of the cell, x to the right and y up, as on the picture.</p>
+        <ul class="note ul" id="shSet"></ul>
+        <div class="tbw"><table class="tb" id="shMag"></table></div>
+        <div class="tbw" style="margin-top:8px"><table class="tb" id="shLed"></table></div>
+        <div class="chips" style="margin-top:10px"><button class="chip wide" id="dlTpl">1:1 placement template (SVG)</button><button class="chip wide" id="dlCsv">Coordinates (CSV)</button></div>
+        <p class="note">Print the template at 100 % and set magnets on the circles, pole up as labelled.</p>
+        <h3>Image</h3>
+        <div class="chips"><button class="chip wide" id="saveSvg">SVG · any size</button></div>
+        <div class="chips" style="margin-top:8px"><button class="chip wide" data-png="2000">PNG 2000 px</button><button class="chip wide" data-png="4000">PNG 4000 px</button></div>
+        <p class="note">Magnet outlines are included when they are showing (circle button at the top).</p>
+        <h3>Share</h3>
+        <div class="chips"><button class="chip wide" onclick="document.getElementById('share').click()">Copy a link to this design</button></div>
+        <p class="note">Your work is also kept in this browser, so it is still here next time.</p>
+        <h3>About</h3>
+        <p class="note">Patterns are computed from a model of a real ferrocell: magnetic needles in the fluid align with the field of each magnet and scatter LED light into cones (Tufaile et al., <i>Condensed Matter</i> 6, 30, 2021). Field: exact cylinder formula of Derby and Olbert, <i>Am. J. Phys.</i> 78, 229 (2010).</p>
+      </section>
+    </div>
+  </aside>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div hidden><div class="stage"></div><input id="pT" value="0"><b id="vT"></b><b id="vG"></b><select id="pM"><option value="custom">custom</option></select><span id="tag"></span><button id="zOut"></button><button id="zR"></button><button id="zIn"></button></div>
+<script>
+// Exact field of a uniformly axially magnetized cylinder (Derby & Olbert, Am. J. Phys. 78, 229 (2010))
+function cel(kc,p,c,s){if(kc===0)return NaN;const tol=1e-12;let k=Math.abs(kc),pp=p,cc=c,ss=s,em=1,f,g,q,kk;
+  if(p>0){pp=Math.sqrt(p);ss=s/pp}else{f=kc*kc;q=1-f;g=1-pp;f=f-pp;q=q*(ss-c*pp);pp=Math.sqrt(f/g);cc=(c-ss)/g;ss=-q/(g*g*pp)+cc*pp}
+  f=cc;cc=cc+ss/pp;g=k/pp;ss=2*(ss+f*g);pp=g+pp;g=em;em=k+em;kk=k;
+  while(Math.abs(g-k)>g*tol){k=2*Math.sqrt(kk);kk=k*em;f=cc;cc=cc+ss/pp;g=kk/pp;ss=2*(ss+f*g);pp=g+pp;g=em;em=k+em}
+  return(Math.PI/2)*(ss+cc*em)/(em*(em+pp))}
+// a radius, b half-height (mm), Br in mT; point (rho,z) relative to centre. returns [Brho,Bz] in mT
+function cylB(a,b,Br,rho,z){const B0=Br/Math.PI,zp=z+b,zm=z-b;
+  const ap=a/Math.sqrt(zp*zp+(rho+a)**2),am=a/Math.sqrt(zm*zm+(rho+a)**2),bp=zp/Math.sqrt(zp*zp+(rho+a)**2),bm=zm/Math.sqrt(zm*zm+(rho+a)**2),
+    g=(a-rho)/(a+rho),kp=Math.sqrt((zp*zp+(a-rho)**2)/(zp*zp+(a+rho)**2)),km=Math.sqrt((zm*zm+(a-rho)**2)/(zm*zm+(a+rho)**2));
+  const Brh=B0*(ap*cel(kp,1,1,-1)-am*cel(km,1,1,-1)),Bz=B0*a/(a+rho)*(bp*cel(kp,g*g,1,g)-bm*cel(km,g*g,1,g));return[Brh,Bz]}
+
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=120,B0=16,SIG=.022,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={labels:false,mag:'pole',single:false,rect:false,N:8,R:58,Z:-40,Rot:0,col:'rainbow',T:0,A:0,D:300,G:3,needles:false,dim:1,picks:[]};
+const hue=h=>[.5+.5*Math.cos(2*Math.PI*h),.5+.5*Math.cos(2*Math.PI*(h-1/3)),.5+.5*Math.cos(2*Math.PI*(h-2/3))];
+function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];default:return hue(k/n)}}
+function leds(){if(S.single)return[{x:0,y:0,z:-150,c:[1,.92,.78]}];const a0=S.Rot*Math.PI/180,n=Math.max(1,Math.round(S.N));return Array.from({length:n},(_,k)=>{const a=a0+k/n*2*Math.PI;return{x:S.R*Math.cos(a),y:S.R*Math.sin(a),z:S.Z,c:colour(k,n)}})}
+const lang=xi=>xi<1e-3?xi/3:1/Math.tanh(xi)-1/xi;
+const cache=new Map();let NGRID=150;const V={cx:0,cy:0,w:120};
+const ARR={
+ pole:[{x:0,y:0,d:20}], ring:[{x:0,y:0,d:30,di:15}],
+ nested:[{x:0,y:0,d:50,di:40},{x:0,y:0,d:34,di:24,f:1},{x:0,y:0,d:18}],
+ pairA:[{x:-13,y:0,d:20},{x:13,y:0,d:20,f:1}], pairR:[{x:-13,y:0,d:20},{x:13,y:0,d:20}],
+ quad:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b],k)=>({x:15*a,y:15*b,d:18,f:k%2})),
+ hex:Array.from({length:6},(_,k)=>({x:28*Math.cos(k*Math.PI/3),y:28*Math.sin(k*Math.PI/3),d:16,f:k%2})),
+ tufaile:[...Array.from({length:6},(_,k)=>({x:40*Math.cos(Math.PI/2+k*Math.PI/3),y:40*Math.sin(Math.PI/2+k*Math.PI/3),d:20,f:k%2?0:1})),
+          ...Array.from({length:6},(_,k)=>({x:17*Math.cos(Math.PI/2+k*Math.PI/3),y:17*Math.sin(Math.PI/2+k*Math.PI/3),d:10,f:k%2?1:0}))]};
+const NAMES={pole:'One pole',ring:'Ring magnet',nested:'Nested rings · N · S · N',pairA:'Two magnets attracting · N beside S',pairR:'Two magnets repelling · N beside N',quad:'Four magnets · N S N S square',hex:'Six magnets · alternating ring',tufaile:'Twelve magnets · Tufaile Fig. 1 layout',bar:'Bar magnet on its side'};
+const BAR=()=>Phys.build({shape:'block',grade:'N52',w:10,l:25,t:10,x:0,y:0,rot:0,axis:'plane'});
+const physOf=a=>a.di?Phys.build({shape:'ring',grade:'N52',d:a.d,di:a.di,l:10,x:a.x,y:a.y,rot:0,axis:'vert',flip:!!a.f}):Phys.build({shape:'cylinder',grade:'N52',d:a.d,l:10,x:a.x,y:a.y,rot:0,axis:'vert',flip:!!a.f});
+const msC={};const mags=()=>msC[S.mag]||(msC[S.mag]=S.mag==='bar'?[BAR()]:ARR[S.mag].map(physOf));
+// radial profile of one upright magnet at the glass: B_rho(r), B_z(r); fine near, coarser far
+const PF={},R1=60,H1=.02,R2=240,H2=.2,K1=Math.round(R1/H1),K2=Math.round((R2-R1)/H2);
+function profile(a,zc){const key=[a.d,a.di||0,zc,S.H,S.grade].join('|');if(PF[key])return PF[key];const Br=GR[S.grade],b=S.H/2,n=K1+K2+1,br=new Float64Array(n),bz=new Float64Array(n);
+  for(let k=0;k<n;k++){const r=Math.max(1e-6,k<=K1?k*H1:R1+(k-K1)*H2);let[p,q]=cylB(a.d/2,b,Br,r,zc);if(a.di){const[p2,q2]=cylB(a.di/2,b,Br,r,zc);p-=p2;q-=q2}br[k]=p;bz[k]=q}return PF[key]={br,bz}}
+function prof(P,r,out){let u,k;if(r<R1){u=r/H1}else{u=K1+(r-R1)/H2}if(u>K1+K2-2){out[0]=0;out[1]=0;return}k=Math.floor(u);if(k<1)k=1;const s=u-k,
+  cr=(A)=>{const p0=A[k-1],p1=A[k],p2=A[k+1],p3=A[k+2];return p1+.5*s*(p2-p0+s*(2*p0-5*p1+4*p2-p3+s*(3*(p1-p2)+p3-p0)))};
+  if(r<H1){out[0]=P.br[0]+(P.br[1]-P.br[0])*u;out[1]=P.bz[0]+(P.bz[1]-P.bz[0])*u;return}out[0]=cr(P.br);out[1]=cr(P.bz)}
+function region(){const t=S.rect?1:Math.max(.25,Math.cos(S.T*Math.PI/180)),a=-S.A*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  let X=V.cx,Y=-V.cy;const u=c*X+s*Y,v=-s*X+c*Y,u2=u/t;X=c*u2-s*v;Y=s*u2+c*v;return[X-V.w/2,-Y+V.w/2,V.w]}
+function fieldFor(G){const N=NGRID,[gx0,gy1,gw]=region(),key=[S.mag,G.toFixed(1),N,gx0.toPrecision(8),gy1.toPrecision(8),gw.toPrecision(8)].join('|');if(cache.has(key))return cache.get(key);if(cache.size>40)cache.clear();
+  const ms=[],zc=S.H/2+G+S.gb,x0=gx0,y1=gy1,d=gw/(N-1),F=new Float32Array(N*N*3),ok=new Uint8Array(N*N),Bv=[0,0,0];
+  if(S.mag!=='bar'){const L=ARR[S.mag].map(a=>({a,P:profile(a,zc),sg:a.f?-1:1})),o=[0,0];
+    for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const x=x0+i*d,q=j*N+i;let bx=0,by=0,bz=0;
+      for(const l of L){const dx=x-l.a.x,dy=y-l.a.y,r=Math.hypot(dx,dy);prof(l.P,r,o);if(r>0){bx+=l.sg*o[0]*dx/r;by+=l.sg*o[0]*dy/r}bz+=l.sg*o[1]}
+      F[q*3]=bx;F[q*3+1]=by;F[q*3+2]=bz;ok[q]=1}}}
+  else for(let j=0;j<N;j++)for(let i=0;i<N;i++){const B=Phys.field(ms,x0+i*d,y1-j*d,zc,Bv),q=j*N+i;if(B){F[q*3]=B[0];F[q*3+1]=B[1];F[q*3+2]=B[2];ok[q]=1}}
+  const f={F,ok,N,x0,y1,d,ms,m:ms[0],zc};cache.set(key,f);return f}
+function eye(){const t=S.T*Math.PI/180,a=S.A*Math.PI/180;return[S.D*Math.sin(t)*Math.cos(a),S.D*Math.sin(t)*Math.sin(a),S.D*Math.cos(t)]}
+const rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')})`;
+function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=[.15,.3,.6,1.2,2.4,5].map(v=>v*K),OB=[.15,.35,.65,1];
+  for(const s of src){const bk={};
+   for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const q=j*N+i;if(!ok[q]){f[q]=NaN;continue}const x=x0+i*d,bx=F[q*3],by=F[q*3+1],bz=F[q*3+2],bm=Math.hypot(bx,by,bz)+1e-12,tx=bx/bm,ty=by/bm,tz=bz/bm;
+     const ox=O[0]-x,oy=O[1]-y,oz=O[2],on=Math.hypot(ox,oy,oz),dx=x-s.x,dy=y-s.y,dz=-s.z,dn=Math.hypot(dx,dy,dz);let ux=ox/on,uy=oy/on,uz=oz/on,vx=dx/dn,vy=dy/dn,vz=dz/dn;if(S.nRef!==1){const n=S.nRef;ux/=n;uy/=n;uz=Math.sign(uz)*Math.sqrt(Math.max(0,1-ux*ux-uy*uy));vx/=n;vy/=n;vz=Math.sign(vz)*Math.sqrt(Math.max(0,1-vx*vx-vy*vy))}f[q]=ux*tx+uy*ty+uz*tz-(vx*tx+vy*ty+vz*tz);Lw[q]=lang(bm/S.B0)}}
+   for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N+1,e=a+N,fa=f[a],fb=f[b],fc=f[c],fe=f[e];if(fa!==fa||fb!==fb||fc!==fc||fe!==fe)continue;const L=(Lw[a]+Lw[b]+Lw[c]+Lw[e])/4;if(L<.04)continue;
+     const X=x0+i*d,Y=y1-j*d,p=[];if((fa>0)!==(fb>0))p.push([X+d*fa/(fa-fb),Y]);if((fb>0)!==(fc>0))p.push([X+d,Y-d*fb/(fb-fc)]);if((fe>0)!==(fc>0))p.push([X+d*fe/(fe-fc),Y-d]);if((fa>0)!==(fe>0))p.push([X,Y-d*fa/(fa-fe)]);if(p.length<2)continue;
+     const gx=((fb-fa)+(fc-fe))/(2*d),gy=((fa-fe)+(fb-fc))/(2*d),w=Math.max(.12*K,Math.min(5*K,SIG/(Math.hypot(gx,gy)+1e-9)));let wi=WB.findIndex(v=>w<=v);if(wi<0)wi=5;let oi=OB.findIndex(v=>L<=v);if(oi<0)oi=3;
+     const segs=p.length===4?[[p[0],p[1]],[p[2],p[3]]]:[[p[0],p[1]]],kk=wi+'_'+oi;bk[kk]=(bk[kk]||'')+segs.map(s=>`M${s[0][0].toFixed(dec)} ${(-s[0][1]).toFixed(dec)}L${s[1][0].toFixed(dec)} ${(-s[1][1]).toFixed(dec)}`).join('')}
+   for(const kk in bk){const[wi,oi]=kk.split('_').map(Number);out.push({d:bk[kk],w:WB[wi],o:OB[oi],c:s.c})}}
+  return out}
+function draw(){const K=V.w/120,vb=`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`,fd=fieldFor(S.G),src=leds(),O=eye(),t=S.rect?1:Math.cos(S.T*Math.PI/180),A=-S.A;
+  let h=`<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${.75*K}"/></filter></defs><rect x="${V.cx-V.w}" y="${-V.cy-V.w}" width="${2*V.w}" height="${2*V.w}" fill="#05060a"/><g transform="rotate(${A}) scale(${t} 1) rotate(${-A})">`;
+  const ps=S.dim>0?loops(fd,src):[];
+  h+=`<g filter="url(#gl)" style="mix-blend-mode:screen" opacity="${S.dim}">`+ps.map(p=>`<path d="${p.d}" stroke="${rgb(p.c)}" stroke-width="${p.w*2.2}" stroke-opacity="${p.o*.55}" fill="none" stroke-linecap="round"/>`).join('')+`</g>`;
+  h+=`<g style="mix-blend-mode:screen" opacity="${S.dim}">`+ps.map(p=>`<path d="${p.d}" stroke="${rgb(p.c.map(v=>.35+.65*v))}" stroke-width="${p.w*.55}" stroke-opacity="${p.o}" fill="none" stroke-linecap="round"/>`).join('')+`</g>`;
+  src.forEach(s=>{if(s.z>=O[2])return;const k=O[2]/(O[2]-s.z),px=O[0]+k*(s.x-O[0]),py=O[1]+k*(s.y-O[1]);h+=`<circle cx="${px}" cy="${-py}" r="${1.1*K}" fill="${rgb(s.c.map(c=>.5+.5*c))}" filter="url(#gl)"/><circle cx="${px}" cy="${-py}" r="${.5*K}" fill="#fff"/>`});
+  h+=S.mag==="custom"?"":S.mag==="bar"?`<rect x="-5" y="-12.5" width="10" height="25" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="${.35*K}"/>`:ARR[S.mag].map(a=>{const c=a.f?'90,140,255':'255,90,100';return `<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="rgba(${c},.07)" stroke="rgba(${c},.45)" stroke-width="${.35*K}"/>`+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="rgba(${c},.45)" stroke-width="${.35*K}"/>`:'')+(S.labels&&!a.di?`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/4)}" fill="rgba(${c},.8)" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="600">${a.f?'S':'N'}</text>`:'')}).join('');
+  if(S.needles){const{F,ok,N,x0,y1,d}=fd,st=Math.round(N/16);let p='',dots='';for(let j=st>>1;j<N;j+=st)for(let i=st>>1;i<N;i+=st){const q=j*N+i;if(!ok[q])continue;const bx=F[q*3],by=F[q*3+1],bz=F[q*3+2],hh=Math.hypot(bx,by),mm=Math.hypot(hh,bz)||1,len=st*d*.45*(hh/mm),x=x0+i*d,y=y1-j*d,a=Math.min(1,lang(mm/B0)*1.3);if(hh/mm<.12)dots+=`<circle cx="${x}" cy="${-y}" r="${.45*K}" fill="rgba(255,255,255,${a})"/>`;else p+=`<path d="M${x-bx/hh*len} ${-(y-by/hh*len)}L${x+bx/hh*len} ${-(y+by/hh*len)}" stroke="rgba(255,255,255,${a.toFixed(2)})"/>`}
+    h+=`<g stroke-width="${.55*K}" stroke-linecap="round">${p}</g>${dots}`}
+  S.picks.forEach(pk=>{h+=`<circle cx="${pk[0]}" cy="${-pk[1]}" r="${2.2*K}" fill="none" stroke="#ffd27a" stroke-width="${.6*K}"/>`});
+  h+=`</g>`;const svg=$('svg');svg.setAttribute('viewBox',vb);zui();svg.innerHTML=h;if(window.__afterDraw)__afterDraw()}
+// cone sketches for step 4
+function sketch(id,x,y,s){const fd=fieldFor(S.G),B=Phys.field(fd.ms,x,y,fd.zc,[0,0,0]),bm=Math.hypot(...B),t=B.map(v=>v/bm),O=eye(),o=[O[0]-x,O[1]-y,O[2]],on=Math.hypot(...o),dv=[x-s.x,y-s.y,-s.z],dn=Math.hypot(...dv);
+  const inc=Math.acos(Math.abs(dv.reduce((a,v,i)=>a+v*t[i],0)/dn)),eA=Math.acos(Math.abs(o.reduce((a,v,i)=>a+v*t[i],0)/on));
+  const sv=$(id),Wd=sv.clientWidth||160,Hh=150,cx=Wd/2,cy=Hh*.55,r=Math.min(Wd,Hh)*.42,tA=Math.atan2(t[2],Math.hypot(t[0],t[1])),dir=a=>[Math.cos(a),-Math.sin(a)];const nd=dir(tA),c1=dir(tA+inc),c2=dir(tA-inc),ea=dir(tA+eA),col=rgb(s.c);
+  sv.setAttribute('viewBox',`0 0 ${Wd} ${Hh}`);
+  sv.innerHTML=`<line x1="${cx-nd[0]*r*.5}" y1="${cy-nd[1]*r*.5}" x2="${cx+nd[0]*r*.5}" y2="${cy+nd[1]*r*.5}" stroke="#eceef2" stroke-width="4" stroke-linecap="round"/><line x1="${cx-c1[0]*r}" y1="${cy-c1[1]*r}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="2"/><path d="M${cx} ${cy}L${cx+c1[0]*r} ${cy+c1[1]*r}M${cx} ${cy}L${cx+c2[0]*r} ${cy+c2[1]*r}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+ea[0]*r}" y2="${cy+ea[1]*r}" stroke="#ffd27a" stroke-width="2"/><circle cx="${cx+ea[0]*r}" cy="${cy+ea[1]*r}" r="5" fill="none" stroke="#ffd27a" stroke-width="2"/>`;
+  return[inc*180/Math.PI,eA*180/Math.PI]}
+function findOnLoop(s){const fd=fieldFor(S.G),O=eye();let best=null;for(let a=0;a<360;a+=4)for(let r=12;r<55;r+=.5){const x=r*Math.cos(a*Math.PI/180),y=r*Math.sin(a*Math.PI/180),B=Phys.field(fd.ms,x,y,fd.zc,[0,0,0]);if(!B)continue;const bm=Math.hypot(...B),t=B.map(v=>v/bm),o=[O[0]-x,O[1]-y,O[2]],on=Math.hypot(...o),dv=[x-s.x,y-s.y,-s.z],dn=Math.hypot(...dv),g=Math.abs(o.reduce((q,v,i)=>q+v*t[i],0)/on-dv.reduce((q,v,i)=>q+v*t[i],0)/dn);if(lang(bm/B0)>.3&&(!best||g<best.g))best={x,y,g}}return best}
+// tweening + per-step scripts
+let paused=false,target={},tw=null,loopFn=null,raf=0,last=0;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function go(cfg,fn){cfg=Object.assign({mag:'pole',single:false,rect:false,labels:false},cfg);if(!cfg.keepView){V.cx=0;V.cy=0;V.w=120}delete cfg.keepView;const from={...S},keys=Object.keys(cfg).filter(k=>typeof cfg[k]==='number');Object.keys(cfg).forEach(k=>{if(typeof cfg[k]!=='number')S[k]=cfg[k]});
+  tw={from,to:cfg,keys,t0:performance.now(),dur:reduce?1:900};loopFn=fn||null;if(!raf)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;let busy=false;
+  if(tw){const f=Math.min(1,(now-tw.t0)/tw.dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;tw.keys.forEach(k=>{S[k]=k==='G'?(f<1?tw.from.G:tw.to.G):lerp(tw.from[k],tw.to[k],e)});if(f>=1)tw=null;busy=true}
+  if(loopFn&&!reduce&&!paused){loopFn(now);busy=true}
+  NGRID=busy?120:170;draw();if(busy)raf=requestAnimationFrame(tick);else{NGRID=170;draw()}}
+const T0=()=>performance.now();
+const STEPS=[];const STEPS0=[
+ ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[]},now=>{S.Rot=(now/60)%360});$('tag').textContent='8 LEDs · one magnet pole'},
+ ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:.12,needles:true,picks:[]});$('tag').textContent='Needle directions along the glass'},
+ ()=>{go({N:1,R:55,Z:-40,T:0,A:0,G:3,dim:1,col:'white',needles:false,picks:[]},now=>{S.Rot=(now/40)%360});$('tag').textContent='One LED circling the ring'},
+ ()=>{go({N:1,R:55,Z:-40,T:0,A:0,G:3,dim:1,col:'white',needles:false,Rot:0});setTimeout(()=>{const s=leds()[0],on=findOnLoop(s),rr=Math.hypot(on.x,on.y),aa=Math.atan2(on.y,on.x)+Math.PI*.55,off={x:rr*.8*Math.cos(aa),y:rr*.8*Math.sin(aa)};S.picks=[[on.x,on.y],[off.x,off.y]];const a=sketch('skOn',on.x,on.y,s),b=sketch('skOff',off.x,off.y,s);$('capOn').textContent=`On the loop: ${a[0].toFixed(0)}° in, ${a[1].toFixed(0)}° to eye, glows`;$('capOff').textContent=`Off the loop: ${b[0].toFixed(0)}° in, ${b[1].toFixed(0)}° to eye, dark`;draw()},reduce?0:950);$('tag').textContent='Two test points'},
+ ()=>{const seq=[1,2,4,8];let i=0,t=T0();go({N:1,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{if(now-t>1400){i=(i+1)%seq.length;t=now;S.N=seq[i]}$('tag').textContent=Math.round(S.N)+' LED'+(S.N>1?'s':'')})},
+ ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{S.Z=-80+60*Math.sin(now/1300);$('tag').textContent=`Lights ${Math.round(-S.Z)} mm below the cell`})},
+ ()=>{go({N:8,R:58,Z:-40,T:35,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{S.A=(now/45)%360;$('tag').textContent=`Eye tilted 35°, from ${Math.round(S.A)}°`})},
+ ()=>{const seq=[2,6,12,6];let i=0,t=T0();go({N:8,R:58,Z:-40,T:0,A:0,G:2,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{if(now-t>1800){i=(i+1)%seq.length;t=now;S.G=seq[i]}$('tag').textContent=`Magnet ${S.G} mm below the cell`})},
+ ()=>{go({N:8,R:60,Z:40,T:0,A:0,G:3,dim:1,col:'ice',needles:false,picks:[],Rot:0},now=>{S.Rot=(now/80)%360});$('tag').textContent='Lights 40 mm above the cell'},
+ ()=>{go({N:24,R:80,Z:-60,T:0,A:0,G:3,dim:1,col:'fire',needles:false,picks:[]},now=>{S.Rot=(now/90)%360});$('tag').textContent='24 LEDs'},
+ ()=>{go({labels:true,mag:$('pM').value,N:+$('pN').value,Z:+$('pZ').value,R:+$('pR').value,T:+$('pT').value,A:$('pM').value==='bar'?90:0,G:+$('pG').value,dim:1,col:$('pC').value,needles:false,picks:[],Rot:0});play();$('tag').textContent='Your mandala'}];
+STEPS0.forEach((f,i)=>STEPS[i]=f);
+STEPS[11]=()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',rect:true,picks:[],Rot:0},now=>{S.T=44.5-44.5*Math.cos(now/1800);$('tag').textContent=`Eye tilted ${Math.round(S.T)}° (drawn face-on)`})};
+STEPS[12]=()=>{const seq=[[2,'a point'],[18,'a circle'],[27,'an ellipse'],[53,'an open curve'],[69,'a parabola'],[77,'a wider parabola']];let i=0,t=performance.now();
+  go({mag:'bar',single:true,N:1,T:2,A:90,G:3,dim:1,col:'white',rect:true,picks:[],Rot:0},now=>{if(now-t>2200){i=(i+1)%seq.length;t=now;S.T=seq[i][0]}$('tag').textContent=`Eye at ${seq[i][0]}° · photos showed ${seq[i][1]}`})};
+STEPS[13]=()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0});$('tag').textContent='8 LEDs · one magnet pole';start3d()};
+const DT=[16,0];
+STEPS[14]=()=>{let ph=0,t0=performance.now();const lerpV=z=>{V.w=120/z;V.cx=DT[0]*(1-1/z);V.cy=DT[1]*(1-1/z)};
+  go({mag:'ring',N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0},now=>{const e=now-t0;
+   if(ph===0){$('tag').textContent='Ring magnet · 8 LEDs';if(e>3500){ph=1;t0=now;S.mag='nested'}}
+   else if(ph===1){$('tag').textContent='Nested rings · N · S · N';if(e>3500){ph=2;t0=now}}
+   else if(ph===2){const f=Math.min(1,e/6000),z=Math.pow(40,f*f*(3-2*f));lerpV(z);$('tag').textContent=`Diving in · ${z<10?z.toFixed(1):Math.round(z)}×`;if(e>8500){ph=3;t0=now}}
+   else{const f=Math.min(1,e/2500),z=Math.pow(40,1-f*f*(3-2*f));lerpV(z);$('tag').textContent='Back out';if(f>=1){ph=0;t0=now;S.mag='ring';V.cx=V.cy=0;V.w=120}}})};
+STEPS[15]=()=>{const seq=['pairA','pairR','quad','hex','tufaile'];let i=0,t0=performance.now();
+  go({mag:seq[0],labels:true,N:12,R:78,Z:-50,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0},now=>{if(now-t0>4200){i=(i+1)%seq.length;t0=now;S.mag=seq[i]}S.Rot=(now/120)%360;$('tag').textContent=NAMES[S.mag]})};
+function play(){const f=[['N','pN',v=>v],['Z','pZ',v=>(v>0?'+':'')+v+' mm'],['R','pR',v=>v+' mm'],['T','pT',v=>v+'°'],['G','pG',v=>v+' mm']];f.forEach(([k,id,fm])=>$('v'+k).textContent=fm(+$(id).value))}
+[['pN','N'],['pZ','Z'],['pR','R'],['pT','T'],['pG','G']].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;loopFn=null;tw=null;play();draw()});$('pM').onchange=e=>{S.mag=e.target.value;S.A=e.target.value==='bar'?90:0;draw()};
+const stage=document.querySelector('.stage'),svgE=$('svg');let zt=0;
+function zui(){const z=120/V.w;$('zR').textContent=(z<10?(+z.toFixed(1)):Math.round(z))+'×';stage.classList.toggle('zoomed',V.w<119.9)}
+function setView(cx,cy,w){w=Math.min(120,Math.max(.12,w));if(w>=119.9){cx=0;cy=0;w=120}const lim=60;V.cx=Math.max(-lim,Math.min(lim,cx));V.cy=Math.max(-lim,Math.min(lim,cy));V.w=w;
+  svgE.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);zui();clearTimeout(zt);zt=setTimeout(()=>{if(!raf)draw()},80)}
+function stopAuto(){if(cur===14){loopFn=null;tw=null}}
+const toW=(x,y)=>{const r=svgE.getBoundingClientRect();return[V.cx-V.w/2+(x-r.left)/r.width*V.w,V.cy+V.w/2-(y-r.top)/r.height*V.w,(x-r.left)/r.width,(y-r.top)/r.height]};
+function zoomAt(px,py,f){const w=Math.min(120,Math.max(.12,V.w/f)),k=w/V.w;setView(px-(px-V.cx)*k,py-(py-V.cy)*k,w)}
+stage.addEventListener('wheel',e=>{e.preventDefault();stopAuto();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,Math.exp(-e.deltaY*.0015))},{passive:false});
+const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zbar'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2||V.w<119.9){try{stage.setPointerCapture(e.pointerId)}catch(_){}}g0=null});
+stage.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);const pts=[...P.values()];
+  if(pts.length===2){const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2,dist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);if(!g0){const[ax,ay]=toW(mx,my);g0={dist,w:V.w,ax,ay}}stopAuto();
+    const w=Math.min(120,Math.max(.12,g0.w*g0.dist/Math.max(dist,1))),[, ,fx,fy]=toW(mx,my);setView(g0.ax-(fx-.5)*w,g0.ay+(fy-.5)*w,w)}
+  else if(pts.length===1&&V.w<119.9){if(!g0){g0={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy}}if(g0.x===undefined)return;stopAuto();const r=svgE.getBoundingClientRect();setView(g0.cx-(e.clientX-g0.x)/r.width*V.w,g0.cy+(e.clientY-g0.y)/r.height*V.w,V.w)}});
+const up=e=>{if(!P.has(e.pointerId))return;const moved=g0&&g0.x!==undefined&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)>6;P.delete(e.pointerId);g0=null;
+  if(e.type==='pointerup'&&P.size===0&&!moved){const n=performance.now();if(n-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){stopAuto();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,3);tapT=0}else{tapT=n;tapX=e.clientX;tapY=e.clientY}}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+$('zIn').onclick=()=>{stopAuto();zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{stopAuto();zoomAt(V.cx,V.cy,1/2.5)};$('zR').onclick=()=>{stopAuto();setView(0,0,120)};$('pC').onchange=e=>{S.col=e.target.value;draw()};
+
+// =============== Ferro Mandala Studio ===============
+const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
+Object.assign(S,{H:10,grade:'N52',gb:1,D:300,nRef:1,B0:16,labels:false,mag:'custom',single:false,rect:false,N:12,R:78,Z:-50,Rot:0,col:'rainbow',T:0,A:0,G:3,needles:false,dim:1,picks:[]});
+const ov=$('ov');let sel=-1,drag=null,fastT=0,gid=1,symN=1,symAlt=false;
+const r2=v=>+v.toFixed(2);
+function ring(n,r,d,f0,alt,ph,g){const out=[];for(let k=0;k<n;k++){const a=ph+k*TAU/n;out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d,f:alt?(f0+k)%2:f0,g,k,n})}return out}
+const EX={
+ tufaile:{n:'Twelve',m:()=>[...ring(6,40,20,1,true,Math.PI/2,1),...ring(6,17,10,0,true,Math.PI/2,2)],L:{N:12,R:78,Z:-50,col:'rainbow'}},
+ flower:{n:'Flower',m:()=>[{x:0,y:0,d:14,f:0},...ring(6,26,12,1,false,0,1)],L:{N:18,R:80,Z:-55,col:'rainbow'}},
+ star:{n:'Star',m:()=>[{x:0,y:0,d:16,f:0},...ring(5,32,12,0,false,Math.PI/2,1)],L:{N:10,R:80,Z:-50,col:'fire'}},
+ square:{n:'Checker',m:()=>ring(4,21,18,0,true,Math.PI/4,1),L:{N:12,R:78,Z:-50,col:'two'}},
+ tri:{n:'Triangle',m:()=>ring(3,22,18,0,false,Math.PI/2,1),L:{N:9,R:75,Z:-45,col:'ice'}},
+ pair:{n:'Repelling pair',m:()=>ring(2,13,20,0,false,0,1),L:{N:12,R:78,Z:-50,col:'rainbow'}},
+ line:{n:'N·S·N line',m:()=>[{x:-24,y:0,d:14,f:0},{x:0,y:0,d:14,f:1},{x:24,y:0,d:14,f:0}],L:{N:16,R:80,Z:-55,col:'fire'}},
+ wheel:{n:'Wheel',m:()=>ring(8,30,12,0,true,0,1),L:{N:24,R:85,Z:-60,col:'rainbow'}},
+ lotus:{n:'Lotus',m:()=>[{x:0,y:0,d:20,f:1},...ring(6,22,10,0,false,0,1),...ring(6,42,10,1,false,Math.PI/6,2)],L:{N:24,R:90,Z:-70,col:'two'}},
+ orbit:{n:'Orbits',m:()=>[...ring(3,12,10,0,false,Math.PI/2,1),...ring(9,38,8,1,true,0,2)],L:{N:18,R:84,Z:-55,col:'ice'}},
+};
+const LK=['N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
+const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
+function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
+// ---- undo / redo / autosave
+const U=[],Rd=[];let lastS=null;
+function commit(){sheet();const s=JSON.stringify(state());if(s===lastS)return;if(lastS!==null){U.push(lastS);if(U.length>80)U.shift();Rd.length=0}lastS=s;try{localStorage.setItem('fms-state',s)}catch(e){}hist()}
+function hist(){$('undo').disabled=!U.length;$('redo').disabled=!Rd.length}
+$('undo').onclick=()=>{if(!U.length)return;Rd.push(lastS);lastS=U.pop();apply(JSON.parse(lastS));try{localStorage.setItem('fms-state',lastS)}catch(e){}hist()};
+$('redo').onclick=()=>{if(!Rd.length)return;U.push(lastS);lastS=Rd.pop();apply(JSON.parse(lastS));try{localStorage.setItem('fms-state',lastS)}catch(e){}hist()};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
+// ---- UI sync
+function setUI(){physUI();$('pN').value=S.N;$('pR').value=S.R;$('pZ').value=S.Z;$('pG').value=S.G;$('pC').value=S.col;$('pRot').value=Math.round(S.Rot);$('pDim').value=Math.round(S.dim*100);play();$('vRot').textContent=Math.round(S.Rot)+'°';$('vDim').textContent=Math.round(S.dim*100)+'%';
+  document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.col))}
+function load(k){const e=EX[k];ART.length=0;e.m().forEach(a=>ART.push(a));Object.assign(S,e.L,{Rot:0,dim:1});gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit()}
+function redraw(fast){cache.clear();if(!fast)probeShow();NGRID=fast?84:170;draw();NGRID=150;if(fast){clearTimeout(fastT);fastT=setTimeout(()=>redraw(false),200)}}
+// ---- overlay
+window.__afterDraw=()=>{let h='';const showO=$('app').dataset.outl!=='off';if(probe){const p=probe;h+=`<g pointer-events="none" stroke="#f0b65a" stroke-width=".45"><circle cx="${p.x}" cy="${-p.y}" r="2.2" fill="none"/><path d="M${p.x-4} ${-p.y}h2.6M${p.x+1.4} ${-p.y}h2.6M${p.x} ${-p.y-4}v2.6M${p.x} ${-p.y+1.4}v2.6"/></g>`}ART.forEach((a,i)=>{const c=a.f?'#6f9bff':'#ff6474',r=a.d/2,on=i===sel||(sel>=0&&ART[sel].g&&a.g===ART[sel].g);
+  h+=`<g data-i="${i}" class="mg${on?' on':''}"${showO||on?'':' style="opacity:0"'}><circle cx="${a.x}" cy="${-a.y}" r="${Math.max(r,4)}" fill="rgba(0,0,0,.001)" stroke="${c}" stroke-width="${on?.9:.5}" ${on?'stroke-dasharray="2 1.2"':''}/><text x="${a.x}" y="${-a.y}" font-size="${Math.max(3,Math.min(5,r*.6))}" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700">${a.f?'S':'N'}</text></g>`});ov.innerHTML=h;
+  const a=ART[sel];$('selBox').hidden=!a;$('selNone').hidden=!!a;
+  if(a){$('pSize').value=a.d;$('vSize').textContent=a.d+' mm';$('selName').textContent=(a.f?'South':'North')+' up'+(a.g?` · group of ${ART.filter(b=>b.g===a.g).length}`:'');$('ungroup').hidden=!a.g}
+  $('count').textContent=ART.length};
+const members=i=>{const a=ART[i];return a&&a.g?ART.map((b,j)=>j).filter(j=>ART[j].g===a.g):[i]};
+const toA=e=>{const r=ov.getBoundingClientRect();return[(e.clientX-r.left)/r.width*120-60,60-(e.clientY-r.top)/r.height*120]};
+ov.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-i]');if(!g){sel=-1;const[x,y]=toA(e);probe={x:r2(x),y:r2(y)};probeShow();__afterDraw();return}e.preventDefault();sel=+g.dataset.i;const[x,y]=toA(e);drag={dx:ART[sel].x-x,dy:ART[sel].y-y,moved:false};ov.setPointerCapture(e.pointerId);__afterDraw()});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=toA(e),a=ART[sel];let px=x+drag.dx,py=y+drag.dy;const lim=58-a.d/2,rr=Math.hypot(px,py);
+  if(a.g&&a.n>1){if(rr>lim){px*=lim/rr;py*=lim/rr}const b=-a.k*TAU/a.n,bx=px*Math.cos(b)-py*Math.sin(b),by=px*Math.sin(b)+py*Math.cos(b);ART.forEach(m=>{if(m.g===a.g){const t=m.k*TAU/m.n;m.x=r2(bx*Math.cos(t)-by*Math.sin(t));m.y=r2(bx*Math.sin(t)+by*Math.cos(t))}})}
+  else{a.x=r2(Math.max(-lim,Math.min(lim,px)));a.y=r2(Math.max(-lim,Math.min(lim,py)))}drag.moved=true;redraw(true)});
+const end=()=>{if(drag&&drag.moved){redraw(false);commit()}drag=null};ov.addEventListener('pointerup',end);ov.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if(sel<0||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button'))return;const s=e.shiftKey?5:1;let dx=0,dy=0;
+  if(e.key==='ArrowLeft')dx=-s;else if(e.key==='ArrowRight')dx=s;else if(e.key==='ArrowUp')dy=s;else if(e.key==='ArrowDown')dy=-s;else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('del').click();return}else return;
+  e.preventDefault();members(sel).forEach(j=>{ART[j].x=r2(ART[j].x+dx);ART[j].y=r2(ART[j].y+dy)});redraw(false);commit()});
+// ---- tools
+function add(f){const n=symN;if(ART.length+n>36)return;if(n>1){const g=gid++,ph=Math.PI/2;ring(n,28,12,f,symAlt,ph,g).forEach(a=>ART.push(a));sel=ART.length-n}
+  else{const k=ART.length,ang=k*2.399,r=k?Math.min(45,12+3*Math.sqrt(k)*3):0;ART.push({x:r2(r*Math.cos(ang)),y:r2(r*Math.sin(ang)),d:14,f});sel=ART.length-1}redraw(false);commit()}
+$('addN').onclick=()=>add(0);$('addS').onclick=()=>add(1);
+document.querySelectorAll('#sym button').forEach(b=>b.onclick=()=>{symN=+b.dataset.n;document.querySelectorAll('#sym button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('alt').onchange=e=>{symAlt=e.target.checked};
+$('flip').onclick=()=>{if(sel<0)return;members(sel).forEach(j=>ART[j].f=ART[j].f?0:1);redraw(false);commit()};
+$('del').onclick=()=>{if(sel<0)return;const ms=new Set(members(sel));for(let j=ART.length-1;j>=0;j--)if(ms.has(j))ART.splice(j,1);sel=-1;redraw(false);commit()};
+$('ungroup').onclick=()=>{if(sel<0)return;members(sel).forEach(j=>{delete ART[j].g;delete ART[j].k;delete ART[j].n});__afterDraw();commit()};
+$('clear').onclick=()=>{ART.length=0;sel=-1;redraw(false);commit()};
+$('pSize').oninput=e=>{if(sel<0)return;const d=+e.target.value;members(sel).forEach(j=>ART[j].d=d);$('vSize').textContent=d+' mm';redraw(true)};$('pSize').onchange=()=>commit();
+[['pN','N'],['pZ','Z'],['pR','R']].forEach(([id,k])=>{$(id).oninput=e=>{S[k]=+e.target.value;play();redraw(true)};$(id).onchange=()=>commit()});
+$('pRot').oninput=e=>{S.Rot=+e.target.value;$('vRot').textContent=S.Rot+'°';redraw(true)};$('pRot').onchange=()=>commit();
+$('pDim').oninput=e=>{S.dim=+e.target.value/100;$('vDim').textContent=e.target.value+'%';redraw(true)};$('pDim').onchange=()=>commit();
+$('pC').onchange=e=>{S.col=e.target.value;setUI();redraw(false);commit()};
+$('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')})}};
+$('ex').innerHTML=Object.entries(EX).map(([k,e])=>`<button class="chip" data-k="${k}">${e.n}</button>`).join('');
+$('ex').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
+$('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.length=0;let g=1;if(Math.random()<.6)ART.push({x:0,y:0,d:12+2*Math.floor(Math.random()*5),f:Math.random()<.5?1:0});
+  const alt=sym%2===0&&Math.random()<.6,rr=12+Math.random()*26,d=10+2*Math.floor(Math.random()*5);ring(sym,rr,d,Math.random()<.5?1:0,alt,Math.random()*Math.PI,g++).forEach(a=>ART.push(a));
+  if(Math.random()<.55)ring(sym,Math.min(48,rr+16),Math.max(8,d-4),Math.random()<.5?1:0,alt,Math.PI/sym,g++).forEach(a=>ART.push(a));gid=g;
+  Object.assign(S,{N:[6,8,9,10,12,16,18,24][Math.floor(Math.random()*8)],R:60+Math.floor(Math.random()*35),Z:-30-Math.floor(Math.random()*60),col:['rainbow','fire','ice','two','rainbow'][Math.floor(Math.random()*5)],Rot:0,dim:1});sel=-1;setUI();redraw(false);commit()};
+// ---- panel tabs (mobile)
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+// ---- outlines / focus
+$('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
+$('focus').onclick=()=>{$('app').classList.toggle('focus');$('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
+// ---- save / share
+function svgText(){const s=$('svg').cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width','2000');s.setAttribute('height','2000');s.setAttribute('viewBox','-60 -60 120 120');if($('app').dataset.outl!=='off'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=ov.innerHTML.replace(/ class="mg on"/g,' class="mg"').replace(/ stroke-dasharray="[^"]*"/g,'');s.appendChild(g)}return new XMLSerializer().serializeToString(s)}
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+$('saveSvg').onclick=()=>{dl(new Blob([svgText()],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')};
+function png(size,cb){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(cb,'image/png')};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText())}
+document.querySelectorAll('[data-png]').forEach(b=>b.onclick=()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}));
+const enc=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+$('share').onclick=async()=>{const st=state();st.m=st.m.map(a=>[a.x,a.y,a.d,a.f,a.g||0,a.k||0,a.n||0]);const url=location.href.split('#')[0]+'#s='+enc(JSON.stringify(st));
+  try{if(navigator.share&&innerWidth<820){await navigator.share({title:'My ferro mandala',url});return}await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){history.replaceState(null,'','#s='+url.split('#s=')[1]);toast('Link is in the address bar')}};
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+// ---- exact field at a point (direct, no table)
+function Bat(x,y){const zc=S.H/2+S.G+S.gb,Br=GR[S.grade],b=S.H/2;let bx=0,by=0,bz=0;for(const a of ART){const dx=x-a.x,dy=y-a.y,r=Math.max(1e-6,Math.hypot(dx,dy)),sg=a.f?-1:1;let[p,q]=cylB(a.d/2,b,Br,r,zc);if(a.di){const[p2,q2]=cylB(a.di/2,b,Br,r,zc);p-=p2;q-=q2}bx+=sg*p*dx/r;by+=sg*p*dy/r;bz+=sg*q}return[bx,by,bz]}
+const refr=(v,n)=>{if(n===1)return v;const x=v[0]/n,y=v[1]/n;return[x,y,Math.sign(v[2])*Math.sqrt(Math.max(0,1-x*x-y*y))]};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=v=>{const m=Math.hypot(...v);return v.map(c=>c/m)},deg=v=>v*180/Math.PI,f1=(v,d=1)=>(Math.abs(v)<.5*10**-d?0:v).toFixed(d);
+let probe=null;
+function probeShow(){const el=$('probe');if(!probe||!ART.length){el.hidden=true;$('probeCard').innerHTML='<p class="note">Tap an empty spot on the picture to measure the field there.</p>';return}
+  const{x,y}=probe,B=Bat(x,y),bm=Math.hypot(...B),t=B.map(v=>v/bm),tilt=deg(Math.acos(Math.min(1,Math.abs(t[2])))),az=deg(Math.atan2(t[1],t[0])),L=lang(bm/S.B0);
+  const E=[0,0,S.D],o=refr(unit([E[0]-x,E[1]-y,E[2]]),S.nRef);let best=null;leds().forEach((l,k)=>{const d=refr(unit([x-l.x,y-l.y,-l.z]),S.nRef),ai=deg(Math.acos(Math.max(-1,Math.min(1,dot(d,t))))),ao=deg(Math.acos(Math.max(-1,Math.min(1,dot(o,t))))),m=Math.abs(ai-ao);if(!best||m<best.m)best={k,ai,ao,m}});
+  el.hidden=false;$('probeTxt').innerHTML=`(${f1(x)}, ${f1(y)}) mm · |B| ${f1(bm)} mT · needle tilt ${f1(tilt)}° · ${best.m<1?'<b style="color:var(--acc)">on LED '+(best.k+1)+'’s loop</b>':'nearest loop: LED '+(best.k+1)+', off by '+f1(best.m)+'°'}`;
+  $('probeCard').innerHTML=`<table class="tb"><tr><th>Point</th><td>x ${f1(x,2)} mm, y ${f1(y,2)} mm, in the fluid layer (z = 0)</td></tr><tr><th>B</th><td>B<sub>x</sub> ${f1(B[0],2)}, B<sub>y</sub> ${f1(B[1],2)}, B<sub>z</sub> ${f1(B[2],2)} mT</td></tr><tr><th>|B|</th><td>${f1(bm,2)} mT</td></tr><tr><th>Needle</th><td>tilt ${f1(tilt,2)}° from vertical, pointing ${f1(az,1)}° in the plane</td></tr><tr><th>Alignment</th><td>L(|B|/B<sub>0</sub>) = ${f1(L*100,0)} %</td></tr><tr><th>Best LED</th><td>LED ${best.k+1}: light meets the needle at ${f1(best.ai,2)}°, the way to your eye at ${f1(best.ao,2)}°. Glows when these are equal (difference now ${f1(best.m,2)}°).</td></tr></table>`}
+// ---- physics parameters
+const PP=[['pH','H',v=>v+' mm'],['pGb','gb',v=>(+v).toFixed(1)+' mm'],['pD','D',v=>v+' mm'],['pNr','nRef',v=>(+v).toFixed(2)],['pB0','B0',v=>v+' mT'],['pG','G',v=>v+' mm']];
+function physUI(){PP.forEach(([id,k,fm])=>{$(id).value=S[k];$('v'+id).textContent=fm(S[k])});$('pGr').value=S.grade;$('zcTxt').textContent=(S.H/2+S.G+S.gb).toFixed(1)}
+PP.forEach(([id,k,fm])=>{$(id).oninput=e=>{S[k]=+e.target.value;$('v'+id).textContent=fm(S[k]);$('zcTxt').textContent=(S.H/2+S.G+S.gb).toFixed(1);redraw(true)};$(id).onchange=()=>{redraw(false);commit()}});
+$('pGr').onchange=e=>{S.grade=e.target.value;redraw(false);commit()};
+// ---- build sheet
+function sheet(){const zc=S.H/2+S.G+S.gb;
+  $('shMag').innerHTML='<tr><th>#</th><th>x</th><th>y</th><th>Ø</th><th>Pole up</th></tr>'+ART.map((a,i)=>`<tr><td>${i+1}</td><td>${f1(a.x,1)}</td><td>${f1(a.y,1)}</td><td>${a.d}${a.di?' / '+a.di:''}</td><td>${a.f?'S':'N'}</td></tr>`).join('');
+  $('shLed').innerHTML='<tr><th>#</th><th>angle</th><th>x</th><th>y</th></tr>'+leds().map((l,k)=>`<tr><td>${k+1}</td><td>${f1((S.Rot+360*k/Math.max(1,Math.round(S.N)))%360,1)}°</td><td>${f1(l.x,1)}</td><td>${f1(l.y,1)}</td></tr>`).join('');
+  $('shSet').innerHTML=`<li>Magnets: ${ART.length} × grade ${S.grade} (B<sub>r</sub> ≈ ${(GR[S.grade]/1000).toFixed(2)} T), ${S.H} mm tall, axially magnetised, faces as listed.</li><li>Magnet tops ${S.G} mm below the cell; fluid layer ${S.gb} mm above the cell bottom (magnet centres ${zc.toFixed(1)} mm below the fluid).</li><li>LED ring: ${Math.round(S.N)} LEDs, radius ${S.R} mm, ${S.Z<0?Math.abs(S.Z)+' mm below':S.Z+' mm above'} the fluid layer.</li><li>Eye or camera: on the centre line, ${S.D} mm above the fluid layer.</li>`}
+const csvRows=()=>{const r=[['kind','index','x_mm','y_mm','z_mm','diameter_mm','inner_diameter_mm','height_mm','pole_up','grade']];ART.forEach((a,i)=>r.push(['magnet',i+1,a.x,a.y,-(S.H/2+S.G+S.gb).toFixed(2),a.d,a.di||'',S.H,a.f?'S':'N',S.grade]));leds().forEach((l,k)=>r.push(['led',k+1,l.x.toFixed(2),l.y.toFixed(2),l.z,'','','','','']));r.push(['eye',1,0,0,S.D,'','','','','']);return r.map(x=>x.join(',')).join('\n')};
+$('dlCsv').onclick=()=>{dl(new Blob([csvRows()],{type:'text/csv'}),`ferro-mandala-build-${stamp()}.csv`);toast('CSV saved')};
+$('dlTpl').onclick=()=>{let ext=S.R+6;ART.forEach(a=>ext=Math.max(ext,Math.hypot(a.x,a.y)+a.d/2+4));const W=Math.ceil(2*ext+16);let b=`<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${W+18}mm" viewBox="${-W/2} ${-W/2} ${W} ${W+18}" font-family="Arial,sans-serif"><rect x="${-W/2}" y="${-W/2}" width="${W}" height="${W+18}" fill="#fff"/>`;
+  b+=`<path d="M-6 0H6M0 -6V6" stroke="#000" stroke-width=".25"/><circle r="${S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`;
+  ART.forEach((a,i)=>{b+=`<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`:'')+`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/3)}" text-anchor="middle" dominant-baseline="central" fill="${a.f?'#2459c9':'#cf2a3e'}">${a.f?'S':'N'}${i+1}</text>`});
+  leds().forEach((l,k)=>{b+=`<circle cx="${l.x.toFixed(2)}" cy="${(-l.y).toFixed(2)}" r="1.2" fill="#000"/><text x="${(l.x*(1+4/S.R)).toFixed(2)}" y="${(-l.y*(1+4/S.R)).toFixed(2)}" font-size="2.6" text-anchor="middle" dominant-baseline="central">${k+1}</text>`});
+  const y0=W/2+4;b+=`<path d="M${-W/2+6} ${y0}h10" stroke="#000" stroke-width=".4"/><text x="${-W/2+6}" y="${y0+4}" font-size="2.8">10 mm</text><text x="${-W/2+22}" y="${y0+1}" font-size="2.8">Print at 100 % (actual size). Ferro Mandala build template. Grade ${S.grade}, magnets ${S.H} mm tall, tops ${S.G} mm below the cell.</text><text x="${-W/2+22}" y="${y0+5}" font-size="2.8">LED ring r = ${S.R} mm at ${S.Z} mm from the fluid layer (negative = below). Eye ${S.D} mm above the fluid on the centre line. Magnet labels: pole facing up + number.</text></svg>`;
+  dl(new Blob([b],{type:'image/svg+xml'}),`ferro-mandala-template-${stamp()}.svg`);toast('Template saved')};
+$('probeX').onclick=()=>{probe=null;probeShow();__afterDraw()};
+// ---- start
+setUI();
+(()=>{let st=null;const h=location.hash.match(/#s=([\w-]+)/);if(h){try{st=JSON.parse(decS(h[1]));st.m=st.m.map(([x,y,d,f,g,k,n])=>{const a={x,y,d,f};if(g){a.g=g;a.k=k;a.n=n}return a})}catch(e){st=null}}
+  if(!st){try{const s=localStorage.getItem('fms-state');if(s)st=JSON.parse(s)}catch(e){}}
+  if(st&&st.m){apply(st);commit()}else load('tufaile')})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+document.getElementById('saveTop').onclick=()=>{const b=document.querySelector('.tabs button[data-p="tSave"]');if(document.getElementById('app').classList.contains('focus'))document.getElementById('focus').click();b.click();if(innerWidth<820)document.querySelector('.panel').scrollIntoView({behavior:'smooth'})};
+</script>
+</body>
+</html>
