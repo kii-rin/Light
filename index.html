@@ -143,7 +143,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <div class="chips" style="margin-top:10px"><button class="chip wide" id="dlTpl">1:1 placement template (SVG)</button><button class="chip wide" id="dlCsv">Coordinates (CSV)</button></div>
         <p class="note">Print the template at 100 % and set magnets on the circles, pole up as labelled.</p>
         <h3>Image</h3>
-        <div class="chips"><button class="chip wide" id="saveSvg">SVG · precise lines</button></div>
+        <div class="chips"><button class="chip wide" id="saveSvg">SVG · precise lines</button></div><div class="chips" style="margin-top:8px"><button class="chip wide" id="fadeBtn" aria-pressed="false">Fade line ends in SVG · off</button></div>
         <div class="chips" style="margin-top:8px"><button class="chip wide" data-png="2000">PNG 2000 px</button><button class="chip wide" data-png="4000">PNG 4000 px</button></div>
         <p class="note">SVG holds the exact glow-condition curves as clean vector lines in millimetres, with no glow effect: crossings still brighten where lights overlap. PNG matches the picture on screen. Magnet outlines are included when they are showing (circle button at the top).</p>
         <h3>Share</h3>
@@ -212,14 +212,14 @@ function fieldFor(G){const N=NGRID,[gx0,gy1,gw]=region(),key=[S.mag,G.toFixed(1)
   const f={F,ok,N,x0,y1,d,ms,m:ms[0],zc};cache.set(key,f);return f}
 function eye(){const t=S.T*Math.PI/180,a=S.A*Math.PI/180;return[S.D*Math.sin(t)*Math.cos(a),S.D*Math.sin(t)*Math.sin(a),S.D*Math.cos(t)]}
 const rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')})`;
-function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=(HQ?Array.from({length:24},(_,i)=>.12*Math.pow(5/.12,i/23)):[.15,.3,.6,1.2,2.4,5]).map(v=>v*K),OB=HQ?Array.from({length:10},(_,i)=>(i+1)/10):[.15,.35,.65,1];
+function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=(HQ?Array.from({length:20},(_,i)=>.12*Math.pow(WMAX/.12,i/19)):[.15,.3,.55,WMAX]).map(v=>v*K),OB=HQ?Array.from({length:10},(_,i)=>(i+1)/10):[.15,.35,.65,1];
   for(const s of src){const bk={},raw=[],li=src.indexOf(s);
    for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const q=j*N+i;if(!ok[q]){f[q]=NaN;continue}const x=x0+i*d,bx=F[q*3],by=F[q*3+1],bz=F[q*3+2],bm=Math.hypot(bx,by,bz)+1e-12,tx=bx/bm,ty=by/bm,tz=bz/bm;
      const ox=O[0]-x,oy=O[1]-y,oz=O[2],on=Math.hypot(ox,oy,oz),dx=x-s.x,dy=y-s.y,dz=-s.z,dn=Math.hypot(dx,dy,dz);let ux=ox/on,uy=oy/on,uz=oz/on,vx=dx/dn,vy=dy/dn,vz=dz/dn;if(S.nRef!==1){const n=S.nRef;ux/=n;uy/=n;uz=Math.sign(uz)*Math.sqrt(Math.max(0,1-ux*ux-uy*uy));vx/=n;vy/=n;vz=Math.sign(vz)*Math.sqrt(Math.max(0,1-vx*vx-vy*vy))}f[q]=ux*tx+uy*ty+uz*tz-(vx*tx+vy*ty+vz*tz);Lw[q]=lang(bm/S.B0)}}
    for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N+1,e=a+N,fa=f[a],fb=f[b],fc=f[c],fe=f[e];if(fa!==fa||fb!==fb||fc!==fc||fe!==fe)continue;const L=(Lw[a]+Lw[b]+Lw[c]+Lw[e])/4;if(L<.04)continue;
      const X=x0+i*d,Y=y1-j*d,p=[];if((fa>0)!==(fb>0))p.push([X+d*fa/(fa-fb),Y]);if((fb>0)!==(fc>0))p.push([X+d,Y-d*fb/(fb-fc)]);if((fe>0)!==(fc>0))p.push([X+d*fe/(fe-fc),Y-d]);if((fa>0)!==(fe>0))p.push([X,Y-d*fa/(fa-fe)]);if(p.length<2)continue;
-     const gx=((fb-fa)+(fc-fe))/(2*d),gy=((fa-fe)+(fb-fc))/(2*d),w=Math.max(.12*K,Math.min(5*K,SIG/(Math.hypot(gx,gy)+1e-9)));let wi=WB.findIndex(v=>w<=v);if(wi<0)wi=WB.length-1;let oi=OB.findIndex(v=>L<=v);if(oi<0)oi=OB.length-1;
-     const segs=p.length===4?[[p[0],p[1]],[p[2],p[3]]]:[[p[0],p[1]]],kk=wi+'_'+oi;if(LINE){for(const g of segs)raw.push([g[0][0],-g[0][1],g[1][0],-g[1][1]]);continue}bk[kk]=(bk[kk]||'')+segs.map(s=>`M${s[0][0].toFixed(dec)} ${(-s[0][1]).toFixed(dec)}L${s[1][0].toFixed(dec)} ${(-s[1][1]).toFixed(dec)}`).join('')}
+     const gx=((fb-fa)+(fc-fe))/(2*d),gy=((fa-fe)+(fb-fc))/(2*d),w=Math.max(.12*K,Math.min(WMAX*K,SIG/(Math.hypot(gx,gy)+1e-9)));let wi=WB.findIndex(v=>w<=v);if(wi<0)wi=WB.length-1;let oi=OB.findIndex(v=>L<=v);if(oi<0)oi=OB.length-1;
+     const segs=p.length===4?[[p[0],p[1]],[p[2],p[3]]]:[[p[0],p[1]]],kk=wi+'_'+oi;if(LINE){for(const g of segs)raw.push([g[0][0],-g[0][1],g[1][0],-g[1][1],L]);continue}bk[kk]=(bk[kk]||'')+segs.map(s=>`M${s[0][0].toFixed(dec)} ${(-s[0][1]).toFixed(dec)}L${s[1][0].toFixed(dec)} ${(-s[1][1]).toFixed(dec)}`).join('')}
    if(LINE)out.push({raw,c:s.c,li});for(const kk in bk){const[wi,oi]=kk.split('_').map(Number);out.push({d:bk[kk],w:WB[wi],o:OB[oi],c:s.c,li})}}
   return out}
 function draw(){const K=V.w/120,vb=`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`,fd=fieldFor(S.G),src=leds(),O=eye(),t=S.rect?1:Math.cos(S.T*Math.PI/180),A=-S.A;
@@ -376,19 +376,22 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 $('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
 $('focus').onclick=()=>{$('app').classList.toggle('focus');$('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
 // ---- save / share
-var HQ=false,LINE=false;function chain(segs){const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),m=new Map();segs.forEach((s,i)=>{for(const k of [key(s[0],s[1]),key(s[2],s[3])]){let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}});const used=new Uint8Array(segs.length),out=[];
+var HQ=false,LINE=false,WMAX=.9,FADE=false;function chain(segs){const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),m=new Map();segs.forEach((s,i)=>{for(const k of [key(s[0],s[1]),key(s[2],s[3])]){let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}});const used=new Uint8Array(segs.length),out=[];
  for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=1;const head=[],tail=[[segs[i][2],segs[i][3]]];let st=[segs[i][0],segs[i][1]];
   for(const dir of [0,1]){let e=dir?st:tail[tail.length-1];for(;;){const k=key(e[0],e[1]),c=(m.get(k)||[]).find(j=>!used[j]);if(c===undefined)break;used[c]=1;const s=segs[c];e=key(s[0],s[1])===k?[s[2],s[3]]:[s[0],s[1]];(dir?head:tail).push(e)}}
   out.push([...head.reverse(),st,...tail])}return out}
 function lineSvg(px){const n=NGRID;LINE=true;cache.clear();NGRID=600;let ps;try{ps=S.dim>0?loops(fieldFor(S.G),leds()):[]}finally{LINE=false;NGRID=n;cache.clear()}
  const col=c=>rgb(c.map(v=>.3+.7*v)),f=v=>(+v.toFixed(3)).toString();let b=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="-60 -60 120 120"><title>Ferro Mandala: glow condition curves (mm)</title><rect x="-60" y="-60" width="120" height="120" fill="#05060a"/><g fill="none" stroke-width="0.28" stroke-linecap="round" stroke-linejoin="round">`;
- for(const p of ps){if(!p.raw.length)continue;const d=chain(p.raw).map(pts=>'M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')).join('');b+=`<path style="mix-blend-mode:screen" stroke="${col(p.c)}" d="${d}"/>`}
+ const D=segs=>chain(segs).map(pts=>'M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')).join('');
+ for(const p of ps){if(!p.raw.length)continue;if(!FADE){b+=`<path style="mix-blend-mode:screen" stroke="${col(p.c)}" d="${D(p.raw)}"/>`;continue}
+  const lv=[.12,.25,.4,.55,.7,.85,1],bk=lv.map(()=>[]);p.raw.forEach(s=>{const k=lv.findIndex(v=>s[4]<=v);bk[k<0?lv.length-1:k].push(s)});
+  b+='<g style="mix-blend-mode:screen">'+bk.map((sg,k)=>sg.length?`<path stroke="${rgb(p.c.map(v=>(.3+.7*v)*lv[k]))}" d="${D(sg)}" data-l="${lv[k]}"/>`:'').join('')+'</g>'}
  b+='</g>';if($('app').dataset.outl!=='off'){b+='<g>'+ov.innerHTML.replace(/ class="mg on"/g,' class="mg"').replace(/ stroke-dasharray="[^"]*"/g,'').replace(/font-family="[^"]*"/g,'font-family="Helvetica,Arial,sans-serif"').replace(/<g pointer-events="none" stroke="#f0b65a".*?<\/g>/,'')+'</g>'}return b+'</svg>'}
 function hiRes(fn){const n=NGRID;HQ=true;cache.clear();NGRID=600;try{draw();fn()}finally{HQ=false;NGRID=n;redraw(false)}}
 function svgText(px=2000){const s=$('svg').cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width',px);s.setAttribute('height',px);s.setAttribute('viewBox','-60 -60 120 120');if($('app').dataset.outl!=='off'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=ov.innerHTML.replace(/ class="mg on"/g,' class="mg"').replace(/ stroke-dasharray="[^"]*"/g,'').replace(/font-family="[^"]*"/g,'font-family="Helvetica,Arial,sans-serif"').replace(/<g pointer-events="none" stroke="#f0b65a".*?<\/g>/,'');s.appendChild(g)}return new XMLSerializer().serializeToString(s)}
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg(2000);dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
+$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg(2000);dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
 function png(size,cb){let txt;hiRes(()=>{txt=svgText(size)});const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(cb,'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
 document.querySelectorAll('[data-png]').forEach(b=>b.onclick=()=>{toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30)});
 const enc=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
