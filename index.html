@@ -212,7 +212,7 @@ function fieldFor(G){const N=NGRID,[gx0,gy1,gw]=region(),key=[S.mag,G.toFixed(1)
   const f={F,ok,N,x0,y1,d,ms,m:ms[0],zc};cache.set(key,f);return f}
 function eye(){const t=S.T*Math.PI/180,a=S.A*Math.PI/180;return[S.D*Math.sin(t)*Math.cos(a),S.D*Math.sin(t)*Math.sin(a),S.D*Math.cos(t)]}
 const rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')})`;
-function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=(HQ?Array.from({length:20},(_,i)=>.12*Math.pow(WMAX/.12,i/19)):[.15,.3,.55,WMAX]).map(v=>v*K),OB=HQ?Array.from({length:10},(_,i)=>(i+1)/10):[.15,.35,.65,1];
+function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=(HQ?Array.from({length:40},(_,i)=>.12*Math.pow(WMAX/.12,i/39)):[.15,.3,.55,WMAX]).map(v=>v*K),OB=HQ?Array.from({length:10},(_,i)=>(i+1)/10):[.15,.35,.65,1];
   for(const s of src){const bk={},raw=[],li=src.indexOf(s);
    for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const q=j*N+i;if(!ok[q]){f[q]=NaN;continue}const x=x0+i*d,bx=F[q*3],by=F[q*3+1],bz=F[q*3+2],bm=Math.hypot(bx,by,bz)+1e-12,tx=bx/bm,ty=by/bm,tz=bz/bm;
      const ox=O[0]-x,oy=O[1]-y,oz=O[2],on=Math.hypot(ox,oy,oz),dx=x-s.x,dy=y-s.y,dz=-s.z,dn=Math.hypot(dx,dy,dz);let ux=ox/on,uy=oy/on,uz=oz/on,vx=dx/dn,vy=dy/dn,vz=dz/dn;if(S.nRef!==1){const n=S.nRef;ux/=n;uy/=n;uz=Math.sign(uz)*Math.sqrt(Math.max(0,1-ux*ux-uy*uy));vx/=n;vy/=n;vz=Math.sign(vz)*Math.sqrt(Math.max(0,1-vx*vx-vy*vy))}f[q]=ux*tx+uy*ty+uz*tz-(vx*tx+vy*ty+vz*tz);Lw[q]=lang(bm/S.B0)}}
@@ -308,14 +308,14 @@ function ring(n,r,d,f0,alt,ph,g){const out=[];for(let k=0;k<n;k++){const a=ph+k*
 const EX={
  tufaile:{n:'Twelve',m:()=>[...ring(6,40,20,1,true,Math.PI/2,1),...ring(6,17,10,0,true,Math.PI/2,2)],L:{N:12,R:78,Z:-50,col:'rainbow'}},
  flower:{n:'Flower',m:()=>[{x:0,y:0,d:14,f:0},...ring(6,26,12,1,false,0,1)],L:{N:18,R:80,Z:-55,col:'rainbow'}},
- star:{n:'Star',m:()=>[{x:0,y:0,d:16,f:0},...ring(5,32,12,0,false,Math.PI/2,1)],L:{N:10,R:80,Z:-50,col:'fire'}},
- square:{n:'Checker',m:()=>ring(4,21,18,0,true,Math.PI/4,1),L:{N:12,R:78,Z:-50,col:'two'}},
- tri:{n:'Triangle',m:()=>ring(3,22,18,0,false,Math.PI/2,1),L:{N:9,R:75,Z:-45,col:'ice'}},
+ star:{n:'Star',m:()=>[{x:0,y:0,d:16,f:0},...ring(5,32,12,0,false,Math.PI/2,1)],L:{N:10,R:80,Z:-50,col:'fire',Rot:18}},
+ square:{n:'Checker',m:()=>ring(4,21,18,0,true,Math.PI/4,1),L:{N:12,R:78,Z:-50,col:'two',Rot:15}},
+ tri:{n:'Triangle',m:()=>ring(3,22,18,0,false,Math.PI/2,1),L:{N:9,R:75,Z:-45,col:'ice',Rot:10}},
  pair:{n:'Repelling pair',m:()=>ring(2,13,20,0,false,0,1),L:{N:12,R:78,Z:-50,col:'rainbow'}},
  line:{n:'N·S·N line',m:()=>[{x:-24,y:0,d:14,f:0},{x:0,y:0,d:14,f:1},{x:24,y:0,d:14,f:0}],L:{N:16,R:80,Z:-55,col:'fire'}},
  wheel:{n:'Wheel',m:()=>ring(8,30,12,0,true,0,1),L:{N:24,R:85,Z:-60,col:'rainbow'}},
  lotus:{n:'Lotus',m:()=>[{x:0,y:0,d:20,f:1},...ring(6,22,10,0,false,0,1),...ring(6,42,10,1,false,Math.PI/6,2)],L:{N:24,R:90,Z:-70,col:'two'}},
- orbit:{n:'Orbits',m:()=>[...ring(3,12,10,0,false,Math.PI/2,1),...ring(9,38,8,1,true,0,2)],L:{N:18,R:84,Z:-55,col:'ice'}},
+ orbit:{n:'Orbits',m:()=>[...ring(3,12,10,0,false,Math.PI/2,1),...ring(9,38,8,1,false,Math.PI/2,2)],L:{N:18,R:84,Z:-55,col:'ice',Rot:10}},
 };
 const LK=['N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
@@ -330,7 +330,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 // ---- UI sync
 function setUI(){physUI();$('pN').value=S.N;$('pR').value=S.R;$('pZ').value=S.Z;$('pG').value=S.G;$('pC').value=S.col;$('pRot').value=Math.round(S.Rot);$('pDim').value=Math.round(S.dim*100);play();$('vRot').textContent=Math.round(S.Rot)+'°';$('vDim').textContent=Math.round(S.dim*100)+'%';
   document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.col))}
-function load(k){const e=EX[k];ART.length=0;e.m().forEach(a=>ART.push(a));Object.assign(S,e.L,{Rot:0,dim:1});gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit()}
+function load(k){const e=EX[k];ART.length=0;e.m().forEach(a=>ART.push(a));Object.assign(S,{Rot:0,dim:1},e.L);gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit()}
 function redraw(fast){cache.clear();if(!fast)probeShow();NGRID=fast?84:170;draw();NGRID=150;if(fast){clearTimeout(fastT);fastT=setTimeout(()=>redraw(false),200)}}
 // ---- overlay
 window.__afterDraw=()=>{let h='';const showO=$('app').dataset.outl!=='off';if(probe){const p=probe;h+=`<g pointer-events="none" stroke="#f0b65a" stroke-width=".45"><circle cx="${p.x}" cy="${-p.y}" r="2.2" fill="none"/><path d="M${p.x-4} ${-p.y}h2.6M${p.x+1.4} ${-p.y}h2.6M${p.x} ${-p.y-4}v2.6M${p.x} ${-p.y+1.4}v2.6"/></g>`}ART.forEach((a,i)=>{const c=a.f?'#6f9bff':'#ff6474',r=a.d/2,on=i===sel||(sel>=0&&ART[sel].g&&a.g===ART[sel].g);
@@ -367,9 +367,9 @@ $('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').va
 $('ex').innerHTML=Object.entries(EX).map(([k,e])=>`<button class="chip" data-k="${k}">${e.n}</button>`).join('');
 $('ex').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
 $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.length=0;let g=1;if(Math.random()<.6)ART.push({x:0,y:0,d:12+2*Math.floor(Math.random()*5),f:Math.random()<.5?1:0});
-  const alt=sym%2===0&&Math.random()<.6,rr=12+Math.random()*26,d=10+2*Math.floor(Math.random()*5);ring(sym,rr,d,Math.random()<.5?1:0,alt,Math.random()*Math.PI,g++).forEach(a=>ART.push(a));
-  if(Math.random()<.55)ring(sym,Math.min(48,rr+16),Math.max(8,d-4),Math.random()<.5?1:0,alt,Math.PI/sym,g++).forEach(a=>ART.push(a));gid=g;
-  Object.assign(S,{N:[6,8,9,10,12,16,18,24][Math.floor(Math.random()*8)],R:60+Math.floor(Math.random()*35),Z:-30-Math.floor(Math.random()*60),col:['rainbow','fire','ice','two','rainbow'][Math.floor(Math.random()*5)],Rot:0,dim:1});sel=-1;setUI();redraw(false);commit()};
+  const alt=sym%2===0&&Math.random()<.6,rr=12+Math.random()*26,d=10+2*Math.floor(Math.random()*5),ph=Math.PI/2;ring(sym,rr,d,Math.random()<.5?1:0,alt,ph,g++).forEach(a=>ART.push(a));
+  if(Math.random()<.55)ring(sym,Math.min(48,rr+16),Math.max(8,d-4),Math.random()<.5?1:0,alt,ph+Math.PI/sym,g++).forEach(a=>ART.push(a));gid=g;
+  const NL=[1,2,3,4,6].map(k=>k*sym*(alt?1:1)).filter(n=>n>=6&&n<=36),nL=NL[Math.floor(Math.random()*NL.length)]||sym*2,step=360/nL;Object.assign(S,{N:nL,R:60+Math.floor(Math.random()*35),Z:-30-Math.floor(Math.random()*60),col:['rainbow','fire','ice','two','rainbow'][Math.floor(Math.random()*5)],Rot:+((90%step)).toFixed(3),dim:1});sel=-1;setUI();redraw(false);commit()};
 // ---- panel tabs (mobile)
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
 // ---- outlines / focus
