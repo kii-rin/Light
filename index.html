@@ -45,6 +45,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--mute);font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .fx p{margin:6px 0;font-size:14px;color:var(--ink)}.fx .eq{font-family:'STIX Two Math','Cambria Math',Georgia,serif;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-x:auto}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tb th{color:var(--mute);font-weight:600}.tbw{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}#probe{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);width:min(100%,calc(100dvh - 56px - 32px));min-height:44px}#probe span{flex:1}.stagearea{flex-direction:column}
+.exh{flex-basis:100%;font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}.exh:first-child{margin-top:0}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;transition:.2s;pointer-events:none;z-index:9}
@@ -323,8 +324,17 @@ const EX={
  sri:{n:'Sri Yantra',m:()=>[{x:0,y:0,d:6,f:0},...ring(3,11,7,0,false,Math.PI/2,1),...ring(3,19,7,1,false,-Math.PI/2,2),...ring(3,28,8,0,false,Math.PI/2,3),...ring(3,37,8,1,false,-Math.PI/2,4)],L:{N:18,R:88,Z:-60,col:'fire'}},
  penta:{n:'Golden pentagram',m:()=>[...ring(5,32,11,0,false,Math.PI/2,1),...ring(5,32/2.618,9,1,false,-Math.PI/2,2)],L:{N:20,R:86,Z:-55,col:'rainbow'}},
  octa:{n:'Star of Lakshmi',m:()=>[...ring(4,30,12,0,false,Math.PI/2,1),...ring(4,30,12,0,false,Math.PI/4,2)],L:{N:16,R:84,Z:-55,col:'ice'}},
- vesica:{n:'Vesica Piscis',m:()=>[{x:-11,y:0,d:30,di:14,f:0},{x:11,y:0,d:30,di:14,f:0}],L:{N:12,R:84,Z:-55,col:'two'}},
+ vesica:{n:'Vesica Piscis',m:()=>[{x:-15.5,y:0,d:30,di:14,f:0},{x:15.5,y:0,d:30,di:14,f:0}],L:{N:12,R:84,Z:-55,col:'two'}},
  tree:{n:'Tree of Life',m:()=>{const r=24,s=r*Math.sqrt(3)/2;return[[0,0,0],[s,-.5,1],[-s,-.5,1],[s,-1.5,1],[-s,-1.5,1],[0,-2,0],[s,-2.5,1],[-s,-2.5,1],[0,-3,0],[0,-4,0]].map(([x,k,f])=>({x:r2(x),y:r2(48+k*r),d:9,f}))},L:{N:16,R:90,Z:-60,col:'rainbow'}},
+ sunflower:{n:'Sunflower (Fibonacci)',g:2,m:()=>Array.from({length:21},(_,i)=>{const k=i+1,r=7.4*Math.sqrt(k),a=k*137.50776*Math.PI/180;return{x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:7,f:0}}),L:{N:20,R:84,Z:-55,col:'fire'}},
+ spiral:{n:'Archimedean spiral',g:2,m:()=>Array.from({length:12},(_,k)=>{const a=k*50*Math.PI/180+Math.PI/2,r=9+3.5*k;return{x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:8,f:k%2}}),L:{N:16,R:84,Z:-55,col:'rainbow'}},
+ rose:{n:'Rose curve',g:2,m:()=>{const out=[{x:0,y:0,d:10,f:0}];for(let p=0;p<3;p++){const c=Math.PI/2+p*2*Math.PI/3;out.push({x:r2(38*Math.cos(c)),y:r2(38*Math.sin(c)),d:10,f:0,g:1,k:p,n:3});for(const s of [-1,1]){const a=c+s*12*Math.PI/180,r=38*Math.cos(3*12*Math.PI/180)*.72;out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:8,f:1})}}return out},L:{N:18,R:86,Z:-55,col:'two'}},
+ astroid:{n:'Astroid',g:2,m:()=>Array.from({length:12},(_,k)=>{const u=k*Math.PI/6,c=Math.cos(u),s=Math.sin(u);return{x:r2(44*c*c*c),y:r2(44*s*s*s),d:8,f:k%3===0?0:1}}).filter((a,i,arr)=>arr.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<1)===i),L:{N:16,R:84,Z:-55,col:'ice'}},
+ cardioid:{n:'Cardioid',g:2,m:()=>Array.from({length:12},(_,k)=>{const u=k*Math.PI/6,r=22*(1+Math.cos(u));return{x:r2(r*Math.cos(u)-18),y:r2(r*Math.sin(u)),d:8,f:0}}).filter(a=>Math.hypot(a.x+18,a.y)>5),L:{N:12,R:84,Z:-55,col:'fire',Rot:0}},
+ koch:{n:'Koch snowflake',g:2,m:()=>[...ring(6,40,10,0,false,Math.PI/2,1),...ring(6,40/Math.sqrt(3),9,1,false,Math.PI/2+Math.PI/6,2)],L:{N:18,R:86,Z:-55,col:'ice'}},
+ tetractys:{n:'Tetractys',g:2,m:()=>{const s=22,h=s*Math.sqrt(3)/2,out=[];for(let i=0;i<4;i++)for(let j=0;j<=i;j++)out.push({x:r2((j-i/2)*s),y:r2(1.5*h-i*h),d:10,f:i===2&&j===1?1:0});return out},L:{N:12,R:80,Z:-50,col:'rainbow'}},
+ chess:{n:'Chessboard 3×3',g:2,m:()=>{const out=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)out.push({x:22*i,y:22*j,d:14,f:(i+j+2)%2});return out},L:{N:16,R:84,Z:-55,col:'two'}},
+ dodeca:{n:'Dodecagon',g:2,m:()=>[{x:0,y:0,d:14,f:1},...ring(12,36,9,0,true,Math.PI/2,1)],L:{N:24,R:88,Z:-60,col:'rainbow'}},
 };
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
@@ -373,7 +383,7 @@ $('pRot').oninput=e=>{S.Rot=+e.target.value;$('vRot').textContent=S.Rot+'°';red
 $('pDim').oninput=e=>{S.dim=+e.target.value/100;$('vDim').textContent=e.target.value+'%';redraw(true)};$('pDim').onchange=()=>commit();
 $('pC').onchange=e=>{S.col=e.target.value;setUI();redraw(false);commit()};
 $('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')})}};
-$('ex').innerHTML=Object.entries(EX).map(([k,e])=>`<button class="chip" data-k="${k}">${e.n}</button>`).join('');
+{const SG=['seed','fol','metatron','hexagram','sri','penta','octa','vesica','tree'],grp=k=>EX[k].g===2?2:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical'];$('ex').innerHTML=T.map((h,gi)=>`<div class="exh">${h}</div>`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')).join('')}
 $('ex').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
 $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.length=0;let g=1;if(Math.random()<.6)ART.push({x:0,y:0,d:12+2*Math.floor(Math.random()*5),f:Math.random()<.5?1:0});
   const alt=sym%2===0&&Math.random()<.6,rr=12+Math.random()*26,d=10+2*Math.floor(Math.random()*5),ph=Math.PI/2;ring(sym,rr,d,Math.random()<.5?1:0,alt,ph,g++).forEach(a=>ART.push(a));
