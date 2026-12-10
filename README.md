@@ -6,7 +6,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Features
 - Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
-- LED ring: count, radius, height, turn, colours, brightness
+- LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colours, brightness
 - Measure: tap any point to read the exact field (Bx, By, Bz, |B|), needle tilt, and how close it is to each LED's glow condition
 - Physics settings: magnet grade, magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
 - Build sheet: magnet and LED coordinates, CSV export, 1:1 printable placement template
@@ -27,7 +27,7 @@ C(kc, p, c, s) is Bulirsch's generalised complete elliptic integral. A ring is t
 
 **Needles.** Direction t = B/|B|; alignment L(|B|/B0) with L(x) = coth x − 1/x.
 
-**Light.** LED k at (R cos φk, R sin φk, Z), φk = φ0 + 2πk/N; eye at (0, 0, D). At a fluid point P: d = unit(P − LED), o = unit(eye − P). Inside the fluid (flat glass) each direction keeps its sideways part divided by n.
+**Light.** LED k at (R cos φk, R sin φk, Z), φk = φ0 + 2πk/N (circle), or at arc length (k/N + φ0/2π)·8R along a square of half-side R, starting at (R, 0) (square); eye at (0, 0, D). At a fluid point P: d = unit(P − LED), o = unit(eye − P). Inside the fluid (flat glass) each direction keeps its sideways part divided by n.
 
 **Glow condition** (Keller cone; Tufaile et al., *Condensed Matter* 6, 30 (2021)): P glows for LED k when
 
