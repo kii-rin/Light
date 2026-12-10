@@ -36,6 +36,6 @@ f(P) = o'·t − d'·t = 0
 ```
 The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 120 mm). Line width ≈ 0.022/|∇f| and brightness ∝ L are visual choices.
 
-**Export.** SVG and PNG are re-rendered for export on a 600×600 grid (0.2 mm cells) with finer line-width steps, and PNGs are drawn natively at 2000 or 4000 px.
+**Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: the exact glow-condition curves f = 0 as clean, continuous vector paths in millimetres (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect. PNG: the on-screen look, drawn natively at 2000 or 4000 px.
 
 **Accuracy.** The field formula is exact for ideal magnets and agrees with the on-axis closed form and the far-field dipole. Line *positions* depend on geometry (magnet positions and sizes, H, G, g, LED positions, eye position) and n, not on magnet strength. Points for LEDs and eye, the needle scattering model, and the fluid's refractive index are the main approximations; widths and brightness are not quantitative.
