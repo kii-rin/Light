@@ -349,13 +349,10 @@ const EX={
  galcw:{n:'Galaxy vortex, clockwise',g:6,m:()=>{const out=[{x:0,y:0,d:12,f:0}];for(let k=0;k<3;k++)for(let s=0;s<6;s++){const a=Math.PI/2+k*2*Math.PI/3-s*0.55,r=12*Math.pow(1.22,s);out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:r2(Math.max(5,7-.4*s)),f:0})}return out},L:{N:18,R:86,Z:-55,col:'ice'}},
  galccw:{n:'Galaxy vortex, counter-clockwise',g:6,m:()=>{const out=[{x:0,y:0,d:12,f:0}];for(let k=0;k<3;k++)for(let s=0;s<6;s++){const a=Math.PI/2+k*2*Math.PI/3+s*0.55,r=12*Math.pow(1.22,s);out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:r2(Math.max(5,7-.4*s)),f:0})}return out},L:{N:18,R:86,Z:-55,col:'ice'}},
  ankh:{n:'Ankh',g:6,m:()=>[{x:0,y:25,d:26,di:20,f:0},{x:-21,y:0,d:10,f:0},{x:21,y:0,d:10,f:0},{x:0,y:0,d:7,f:0},{x:0,y:-19,d:10,f:0},{x:0,y:-37,d:10,f:0}],L:{N:16,R:86,Z:-55,col:'white'}},
- moonstar:{n:'Moon and star',g:7,m:()=>{const out=[];for(let i=0;i<9;i++){const a=(70+i*220/8)*Math.PI/180;out.push({x:r2(-6+28*Math.cos(a)),y:r2(28*Math.sin(a)),d:[4,5,7,8,9,8,7,5,4][i],f:0})}ring(5,9,6,0,false,0,1).forEach(m=>out.push({x:r2(m.x+20),y:m.y,d:6,f:0}));return out},L:{N:16,R:86,Z:-55,col:'white'}},
  sun:{n:'Sun ☉',g:7,m:()=>[{x:0,y:0,d:44,di:34,f:0},{x:0,y:0,d:10,f:0}],L:{N:16,R:86,Z:-55,col:'white'}},
  zodiac:{n:'Zodiac wheel',g:7,m:()=>[...ring(12,36,8,0,false,Math.PI/2,1),{x:0,y:0,d:26,di:16,f:0}],L:{N:24,R:86,Z:-55,col:'two'}},
  planets7:{n:'Seven planets',g:7,m:()=>[...ring(7,32,11,0,false,Math.PI/2,1),{x:0,y:0,d:10,f:0}],L:{N:14,R:86,Z:-55,col:'ice'}},
- taurus:{n:'Taurus ♉',g:7,m:()=>{const out=[{x:0,y:-10,d:28,di:20,f:0}];for(let i=0;i<5;i++){const a=(20+i*35)*Math.PI/180;out.push({x:r2(28*Math.cos(a)),y:r2(4+26*Math.sin(a)),d:[6,8,9,8,6][i],f:0})}return out},L:{N:16,R:86,Z:-55,col:'white'}},
- gemini:{n:'Gemini ♊',g:7,m:()=>{const out=[];for(const s of [-1,1])for(const y of [-16,0,16])out.push({x:13*s,y,d:9,f:0});out.push({x:0,y:32,d:10,f:0},{x:0,y:-36,d:10,f:0});return out},L:{N:16,R:86,Z:-55,col:'two'}},
- pisces:{n:'Pisces ♓',g:7,m:()=>{const out=[];for(const s of [-1,1])for(let i=0;i<5;i++){const a=(-60+i*30)*Math.PI/180;out.push({x:r2(s*(38-26*Math.cos(a))),y:r2(26*Math.sin(a)),d:[6,8,9,8,6][i],f:0})}out.push({x:0,y:0,d:6,f:0});return out},L:{N:16,R:86,Z:-55,col:'ice'}}
+ gemini:{n:'Gemini ♊',g:7,m:()=>{const out=[];for(const s of [-1,1])for(const y of [-16,0,16])out.push({x:13*s,y,d:9,f:0});out.push({x:0,y:32,d:10,f:0},{x:0,y:-36,d:10,f:0});return out},L:{N:16,R:86,Z:-55,col:'two'}}
 };
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
