@@ -1,5 +1,13 @@
 # Ferro Mandala Studio
 
+**Live sites**
+- Ferro Mandala Studio: https://kii-rin.github.io/Light/
+- Magnetic Orbitals, interactive: https://kii-rin.github.io/Magnetic-orbitals/
+
+**Repositories**
+- https://github.com/kii-rin/Light
+- https://github.com/kii-rin/Magnetic-orbitals
+
 Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, and the glowing pattern is computed from the physics. Save it as SVG or PNG, share a link, or print a 1:1 template to rebuild the setup with a real ferrocell.
 
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
