@@ -4,6 +4,9 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
+## Version
+v1: 18 symmetric examples (Classic, Sacred geometry, Mathematical) whose lines all close into loops.
+
 ## Features
 - Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
 - LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colours, brightness
@@ -38,6 +41,8 @@ The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 
 
 **Framing.** After each change the view is fitted so every line ends inside the canvas (a coarse pass finds how far the lines reach, then the picture is drawn over that square, 60–440 mm wide). LED dots are shown only when fully inside.
 
-**Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: the exact glow-condition curves f = 0 as clean, continuous vector paths in millimetres (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect; an optional "Fade line ends" switch makes each line dim with needle alignment L instead of stopping where L < 4 %. PNG: the on-screen look, drawn natively at 2000 or 4000 px.
+**Line ends.** Lines are followed until the needles' alignment L drops below 0.1 % (about 0.05 mT), far enough that every line in the included examples closes into a complete loop; faint parts fade with L on screen and in PNG.
+
+**Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: only complete, closed glow-condition loops f = 0 (no open line ends), as clean, continuous vector paths in millimetres (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect; an optional "Fade line ends" switch makes each line dim with needle alignment L instead of stopping where L < 4 %. PNG: the on-screen look, drawn natively at 2000 or 4000 px.
 
 **Accuracy.** The field formula is exact for ideal magnets and agrees with the on-axis closed form and the far-field dipole. Line *positions* depend on geometry (magnet positions and sizes, H, G, g, LED positions, eye position) and n, not on magnet strength. Points for LEDs and eye, the needle scattering model, and the fluid's refractive index are the main approximations; widths and brightness are not quantitative.
