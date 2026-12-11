@@ -348,7 +348,7 @@ const EX={
  triplemoon:{n:'Triple moon',g:6,m:()=>{const out=[{x:0,y:0,d:22,f:0}];for(const sx of [-1,1])for(const t of [-1,0,1]){const a=t*0.75,r=30;out.push({x:r2(sx*(14+r*Math.cos(a))),y:r2(r*Math.sin(a)),d:t===0?10:8,f:0})}return out},L:{N:16,R:86,Z:-55,col:'ice'}},
  galcw:{n:'Galaxy vortex, clockwise',g:6,m:()=>{const out=[{x:0,y:0,d:12,f:0}];for(let k=0;k<3;k++)for(let s=0;s<6;s++){const a=Math.PI/2+k*2*Math.PI/3-s*0.55,r=12*Math.pow(1.22,s);out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:r2(Math.max(5,7-.4*s)),f:0})}return out},L:{N:18,R:86,Z:-55,col:'ice'}},
  galccw:{n:'Galaxy vortex, counter-clockwise',g:6,m:()=>{const out=[{x:0,y:0,d:12,f:0}];for(let k=0;k<3;k++)for(let s=0;s<6;s++){const a=Math.PI/2+k*2*Math.PI/3+s*0.55,r=12*Math.pow(1.22,s);out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:r2(Math.max(5,7-.4*s)),f:0})}return out},L:{N:18,R:86,Z:-55,col:'ice'}},
- ankh:{n:'Ankh',g:6,m:()=>[{x:0,y:25,d:26,di:20,f:0},{x:-21,y:0,d:10,f:0},{x:21,y:0,d:10,f:0},{x:0,y:0,d:10,f:0},{x:0,y:-19,d:10,f:0},{x:0,y:-37,d:10,f:0}],L:{N:16,R:86,Z:-55,col:'white'}}
+ ankh:{n:'Ankh',g:6,m:()=>[{x:0,y:25,d:26,di:20,f:0},{x:-21,y:0,d:10,f:0},{x:21,y:0,d:10,f:0},{x:0,y:0,d:7,f:0},{x:0,y:-19,d:10,f:0},{x:0,y:-37,d:10,f:0}],L:{N:16,R:86,Z:-55,col:'white'}}
 };
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
