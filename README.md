@@ -5,7 +5,7 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
-v1: 18 symmetric examples (Classic, Sacred geometry, Mathematical) whose lines all close into loops.
+v1.1: 27 symmetric examples in five groups (Classic, Sacred geometry, Mathematical, Ring magnets, Fractal) whose lines all close into loops.
 
 ## Features
 - Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
