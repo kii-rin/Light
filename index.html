@@ -334,6 +334,11 @@ const EX={
  sierp:{n:'Sierpiński triangle',g:4,m:()=>{const R0=40,V3=[0,1,2].map(k=>[Math.cos(Math.PI/2+k*2*Math.PI/3),Math.sin(Math.PI/2+k*2*Math.PI/3)]),out=[];for(const a of V3)for(const b of V3){const x=R0*(a[0]/2+b[0]/4),y=R0*(a[1]/2+b[1]/4);out.push({x:r2(x),y:r2(y),d:8,f:0})}return out},L:{N:18,R:84,Z:-55,col:'ice'}},
  vicsek:{n:'Vicsek cross',g:4,m:()=>{const s=30,P=[[0,0],[1,0],[-1,0],[0,1],[0,-1]],out=[];for(const a of P)for(const b of P)out.push({x:r2(s*a[0]+s/3*b[0]),y:r2(s*a[1]+s/3*b[1]),d:6,f:a[0]===0&&a[1]===0?1:0});return out},L:{N:16,R:84,Z:-55,col:'two'}},
  carpet:{n:'Sierpiński carpet',g:4,m:()=>{const out=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j)out.push({x:24*i,y:24*j,d:14,f:0});return out},L:{N:16,R:84,Z:-55,col:'fire'}},
+ chakras:{n:'Seven chakras',g:5,m:()=>[0,1,2,3,4,5,6].map(k=>({x:0,y:-48+16*k,d:9,f:k===3?1:0})),L:{N:16,R:86,Z:-55,col:'rainbow'}},
+ brains:{n:'Brain, heart, gut',g:5,m:()=>[{x:0,y:34,d:10,f:0},{x:0,y:4,d:18,f:0},{x:0,y:-26,d:12,f:0}],L:{N:16,R:84,Z:-55,col:'fire'}},
+ butterfly:{n:'Butterfly',g:5,m:()=>[{x:0,y:14,d:6,f:0},{x:0,y:2,d:7,f:0},{x:0,y:-12,d:6,f:0},{x:-22,y:14,d:16,f:1},{x:22,y:14,d:16,f:1},{x:-17,y:-15,d:12,f:1},{x:17,y:-15,d:12,f:1}],L:{N:16,R:84,Z:-55,col:'rainbow'}},
+ ladybug:{n:'Ladybug',g:5,m:()=>[{x:0,y:20,d:8,f:1},{x:-14,y:10,d:9,f:1},{x:14,y:10,d:9,f:1},{x:-17,y:-6,d:9,f:1},{x:17,y:-6,d:9,f:1},{x:-10,y:-20,d:8,f:1},{x:10,y:-20,d:8,f:1},{x:0,y:36,d:10,f:0}],L:{N:16,R:84,Z:-55,col:'fire'}},
+ dragonfly:{n:'Dragonfly',g:5,m:()=>[{x:0,y:30,d:8,f:0},{x:0,y:18,d:7,f:0},{x:0,y:6,d:6,f:0},{x:0,y:-6,d:5,f:0},{x:0,y:-18,d:5,f:0},{x:0,y:-30,d:5,f:0},{x:-16,y:22,d:7,f:0},{x:-30,y:24,d:7,f:0},{x:16,y:22,d:7,f:0},{x:30,y:24,d:7,f:0},{x:-15,y:10,d:7,f:0},{x:-28,y:8,d:7,f:0},{x:15,y:10,d:7,f:0},{x:28,y:8,d:7,f:0}],L:{N:16,R:84,Z:-55,col:'ice'}},
 };
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
@@ -382,7 +387,7 @@ $('pRot').oninput=e=>{S.Rot=+e.target.value;$('vRot').textContent=S.Rot+'°';red
 $('pDim').oninput=e=>{S.dim=+e.target.value/100;$('vDim').textContent=e.target.value+'%';redraw(true)};$('pDim').onchange=()=>commit();
 $('pC').onchange=e=>{S.col=e.target.value;setUI();redraw(false);commit()};
 $('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')})}};
-{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal'];$('ex').innerHTML=T.map((h,gi)=>`<div class="exh">${h}</div>`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')).join('')}
+{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal','Body and nature'];$('ex').innerHTML=T.map((h,gi)=>`<div class="exh">${h}</div>`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')).join('')}
 $('ex').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
 $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.length=0;let g=1;if(Math.random()<.6)ART.push({x:0,y:0,d:12+2*Math.floor(Math.random()*5),f:Math.random()<.5?1:0});
   const alt=sym%2===0&&Math.random()<.6,rr=12+Math.random()*26,d=10+2*Math.floor(Math.random()*5),ph=Math.PI/2;ring(sym,rr,d,Math.random()<.5?1:0,alt,ph,g++).forEach(a=>ART.push(a));
