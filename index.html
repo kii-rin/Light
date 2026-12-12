@@ -591,31 +591,7 @@ if(px==='100%'){s.setAttribute('style','position:absolute;inset:0;margin:auto;wi
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 $('saveSvgGlow').onclick=()=>{toast('Rendering…');setTimeout(()=>{let txt;hiRes(()=>{txt=svgText('100%')});dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-glow-${stamp()}.svg`);toast('Glow SVG saved')},30)};$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
-const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-function crc32(parts){let c=0xffffffff;for(const b of parts)for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0}
-function pngChunk(type,data){const h=new Uint8Array(8),tp=new TextEncoder().encode(type),dv=new DataView(h.buffer);dv.setUint32(0,data.length);h.set(tp,4);const t=new Uint8Array(4);new DataView(t.buffer).setUint32(0,crc32([tp,data]));return [h,data,t]}
-/* Big PNGs (> 4096 px) in strips: iPhone Safari refuses canvases over ~16.7 M pixels, so each strip is drawn from a cropped SVG and the rows are streamed into one PNG. */
-async function pngTiled(txt,size){if(typeof CompressionStream==='undefined')return null;
-  const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),root=doc.documentElement,vb=root.getAttribute('viewBox').split(/[\s,]+/).map(Number);
-  const H=Math.max(1,Math.min(size,Math.floor(4e6/size))),cs=new CompressionStream('deflate'),w=cs.writable.getWriter(),out=[];
-  const rd=(async()=>{const r=cs.readable.getReader();for(;;){const{value,done}=await r.read();if(done)break;out.push(value)}})();
-  const c=document.createElement('canvas');c.width=size;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});if(!x)return null;
-  const row=size*3+1;
-  for(let y0=0;y0<size;y0+=H){const h=Math.min(H,size-y0);
-    root.setAttribute('viewBox',`${vb[0]} ${vb[1]+vb[3]*y0/size} ${vb[2]} ${vb[3]*h/size}`);root.setAttribute('width',size);root.setAttribute('height',h);root.setAttribute('preserveAspectRatio','none');
-    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}));
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
-    x.fillStyle='#05060a';x.fillRect(0,0,size,H);x.drawImage(img,0,0,size,h);URL.revokeObjectURL(url);
-    const d=x.getImageData(0,0,size,h).data,buf=new Uint8Array(row*h);
-    for(let r=0;r<h;r++){let o=r*row,s=r*size*4;buf[o++]=1;let pr=0,pg=0,pb=0;for(let i=0;i<size;i++,s+=4){const R=d[s],G=d[s+1],B=d[s+2];buf[o++]=R-pr;buf[o++]=G-pg;buf[o++]=B-pb;pr=R;pg=G;pb=B}}
-    await w.write(buf)}
-  await w.close();await rd;
-  let n=0;out.forEach(a=>n+=a.length);const z=new Uint8Array(n);n=0;out.forEach(a=>{z.set(a,n);n+=a.length});
-  const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,size);dv.setUint32(4,size);ih[8]=8;ih[9]=2;
-  const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...pngChunk('IHDR',ih)];
-  for(let i=0;i<z.length;i+=1<<24)parts.push(...pngChunk('IDAT',z.subarray(i,i+(1<<24))));
-  parts.push(...pngChunk('IEND',new Uint8Array(0)));return new Blob(parts,{type:'image/png'})}
-function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size/4)));hiRes(()=>{txt=svgText(size)},g);if(size>4096){pngTiled(txt,size).then(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},e=>{console.error(e);toast('This browser can’t make an image that large; try 4000 px or a computer');cb(null)});return}const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x){toast('This browser can’t make an image that large; try 4000 px or a computer');return}x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
+function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size/4)));hiRes(()=>{txt=svgText(size)},g);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x){toast('This browser can’t make an image that large; try 4000 px or a computer');return}x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
 document.querySelectorAll('[data-png]').forEach(b=>b.onclick=()=>{toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30)});
 const enc=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 $('share').onclick=async()=>{const st=state();st.m=st.m.map(a=>[a.x,a.y,a.d,a.f,a.g||0,a.k||0,a.n||0]);const url=location.href.split('#')[0]+'#s='+enc(JSON.stringify(st));
