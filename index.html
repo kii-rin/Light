@@ -61,6 +61,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .molcard{margin-top:10px;border:1px solid var(--line,#26262c);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}.molcard h4{margin:0 0 2px;font-size:13px;font-weight:650}.molcard h4 span{color:var(--acc,#f0b65a);font-weight:500;margin-left:6px}.molcard svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto}.molcard p{margin:4px 0 0;font-size:12.5px;line-height:1.45;opacity:.8}
+.zctl{display:none}
+.art.fs{position:fixed!important;inset:0;z-index:1000;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;aspect-ratio:auto;border-radius:0!important;box-shadow:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.art.fs #ov{pointer-events:none}
+.art.fs .zctl{display:flex;position:absolute;right:14px;bottom:14px;z-index:3;gap:6px;align-items:center;padding:6px;border-radius:12px;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.12)}
+.zctl button{min-width:36px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#16161b;color:#e9e4da;font:600 15px system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.zctl span{min-width:44px;text-align:center;color:#f0b65a;font:600 13px system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -70,11 +76,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <button class="ib" id="outl" aria-pressed="true" aria-label="Show magnets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v6M9.5 11 12 9l2.5 2"/></svg></button>
-    <button class="ib" id="focus" aria-pressed="false" aria-label="Focus view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib" id="focus" aria-pressed="false" aria-label="Full screen with zoom" title="Full screen with zoom"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="ib" id="share" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span class="lbl">Share</span></button>
     <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
   </header>
-  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
+  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg><div class="zctl"><button id="zOutF" aria-label="Zoom out">−</button><span id="zLbl">1×</span><button id="zInF" aria-label="Zoom in">+</button><button id="zResF">Reset</button><button id="fsX" aria-label="Exit full screen">✕</button></div></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
   <aside class="panel">
     <div class="tabs" role="tablist"><button role="tab" data-p="tCreate" aria-selected="true">Create</button><button role="tab" data-p="tMag" aria-selected="false">Magnets</button><button role="tab" data-p="tLight" aria-selected="false">Light</button><button role="tab" data-p="tPhys" aria-selected="false">Physics</button><button role="tab" data-p="tSave" aria-selected="false">Build</button></div>
     <div class="panes">
@@ -436,7 +442,28 @@ $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
 // ---- outlines / focus
 $('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
-$('focus').onclick=()=>{$('app').classList.toggle('focus');$('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
+$('focus').onclick=()=>fsZ.open();
+// ---- full screen + simple vector zoom: only the SVG view box moves, nothing is recalculated
+const fsZ=(()=>{const art=$('art'),sv=$('svg');let on=false,b=null,z={x:0,y:0,w:0},P=new Map(),g=null;
+  const apply=()=>{const vb=`${z.x-z.w/2} ${-z.y-z.w/2} ${z.w} ${z.w}`;sv.setAttribute('viewBox',vb);ov.setAttribute('viewBox',`${z.x-b.cx-z.w/2} ${-(z.y-b.cy)-z.w/2} ${z.w} ${z.w}`);$('zLbl').textContent=(b.w/z.w<10?+(b.w/z.w).toFixed(1):Math.round(b.w/z.w))+'×'};
+  const set=(x,y,w)=>{w=Math.max(b.w/40,Math.min(b.w,w));const L=b.w/2;z.x=Math.max(b.cx-L,Math.min(b.cx+L,x));z.y=Math.max(b.cy-L,Math.min(b.cy+L,y));z.w=w;if(w>=b.w)z={x:b.cx,y:b.cy,w:b.w};apply()};
+  const at=(cx,cy)=>{const r=sv.getBoundingClientRect(),s=Math.min(r.width,r.height),l=r.left+(r.width-s)/2,t=r.top+(r.height-s)/2;return[z.x-z.w/2+(cx-l)/s*z.w,z.y+z.w/2-(cy-t)/s*z.w,s]};
+  const zoom=(cx,cy,f)=>{const[px,py]=at(cx,cy),w=Math.max(b.w/40,Math.min(b.w,z.w/f)),k=w/z.w;set(px-(px-z.x)*k,py-(py-z.y)*k,w)};
+  const mid=()=>{const r=sv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  function open(){if(on)return;on=true;b={cx:V.cx,cy:V.cy,w:V.w};z={x:b.cx,y:b.cy,w:b.w};art.classList.add('fs');apply();const rq=art.requestFullscreen||art.webkitRequestFullscreen;if(rq)try{const p=rq.call(art);p&&p.catch&&p.catch(()=>{})}catch(_){}}
+  function close(){if(!on)return;on=false;art.classList.remove('fs');sv.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);ov.setAttribute('viewBox',`${-V.w/2} ${-V.w/2} ${V.w} ${V.w}`);const fe=document.fullscreenElement||document.webkitFullscreenElement,ex=document.exitFullscreen||document.webkitExitFullscreen;if(fe&&ex)try{const p=ex.call(document);p&&p.catch&&p.catch(()=>{})}catch(_){}}
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(on&&!(document.fullscreenElement||document.webkitFullscreenElement))close()}));
+  $('fsX').onclick=close;$('zInF').onclick=()=>zoom(...mid(),2);$('zOutF').onclick=()=>zoom(...mid(),.5);$('zResF').onclick=()=>set(b.cx,b.cy,b.w);
+  addEventListener('keydown',e=>{if(!on)return;if(e.key==='Escape')close();else if(e.key==='+'||e.key==='=')zoom(...mid(),2);else if(e.key==='-')zoom(...mid(),.5);else if(e.key==='0')set(b.cx,b.cy,b.w)});
+  addEventListener('wheel',e=>{if(!on)return;e.preventDefault();zoom(e.clientX,e.clientY,Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?.012:.0022)))},{passive:false});
+  let gs=1;addEventListener('gesturestart',e=>{if(on){e.preventDefault();gs=1}});addEventListener('gesturechange',e=>{if(on){e.preventDefault();zoom(e.clientX,e.clientY,e.scale/gs);gs=e.scale}},{passive:false});
+  art.addEventListener('pointerdown',e=>{if(!on||e.target.closest('.zctl'))return;P.set(e.pointerId,[e.clientX,e.clientY]);try{art.setPointerCapture(e.pointerId)}catch(_){}g=null});
+  art.addEventListener('pointermove',e=>{if(!on||!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);const p=[...P.values()];
+    if(p.length>=2){const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(g&&g.d)zoom((p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,d/g.d);g={d}}
+    else{if(!g||g.d){g={x:e.clientX,y:e.clientY,zx:z.x,zy:z.y,m:0};return}const s=at(0,0)[2];if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>4)g.m=1;set(g.zx-(e.clientX-g.x)/s*z.w,g.zy+(e.clientY-g.y)/s*z.w,z.w)}});
+  let lt=0;const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(e.type==='pointerup'&&!P.size&&g&&!g.d&&!g.m){const n=performance.now();if(n-lt<330){zoom(e.clientX,e.clientY,2.5);lt=0}else lt=n}if(!P.size)g=null};
+  art.addEventListener('pointerup',up);art.addEventListener('pointercancel',up);
+  return{open,close,get on(){return on}}})();
 // ---- save / share
 function rdp(pts,eps){if(pts.length<3)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let mi=-1,md=eps;const ax=pts[a][0],ay=pts[a][1],dx=pts[b][0]-ax,dy=pts[b][1]-ay,L2=dx*dx+dy*dy||1e-12;for(let i=a+1;i<b;i++){const u=Math.max(0,Math.min(1,((pts[i][0]-ax)*dx+(pts[i][1]-ay)*dy)/L2)),dd=Math.hypot(pts[i][0]-ax-u*dx,pts[i][1]-ay-u*dy);if(dd>md){md=dd;mi=i}}if(mi>0){keep[mi]=1;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])}
 var CUT=.001,HQ=false,LINE=false,WMAX=.45,FADE=false,EXT=0;
