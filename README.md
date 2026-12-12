@@ -54,3 +54,8 @@ The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 
 **Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: only complete, closed glow-condition loops f = 0 (no open line ends), as clean, continuous vector paths in millimetres (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect; an optional "Fade line ends" switch makes each line dim with needle alignment L instead of stopping where L < 4 %. SVG · glow: the same soft, fading look as the PNG kept as vector shapes (blur filter and screen blending; best in a web browser). PNG: the on-screen look, drawn natively at 2000 or 4000 px.
 
 **Accuracy.** The field formula is exact for ideal magnets and agrees with the on-axis closed form and the far-field dipole. Line *positions* depend on geometry (magnet positions and sizes, H, G, g, LED positions, eye position) and n, not on magnet strength. Points for LEDs and eye, the needle scattering model, and the fluid's refractive index are the main approximations; widths and brightness are not quantitative.
+
+### Export precision (v1.4)
+- **SVG · precise lines** is traced: each glow line is followed along the exact field (every node lies on the line) and written directly as cubic curves within 0.02 mm. One continuous closed path per line; files are 5–8× smaller than the old grid version.
+- **PNG** is computed on a finer grid as the size grows (2000 px → 600 cells, 4000 px → 1000, 8K → 2000) and now offers **8K (8192 px)**. Very large images can exceed phone browser limits; use a computer for 8K.
+- The live preview and the glow SVG are unchanged.
