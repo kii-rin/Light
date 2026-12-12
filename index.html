@@ -61,6 +61,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .molcard{margin-top:10px;border:1px solid var(--line,#26262c);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}.molcard h4{margin:0 0 2px;font-size:13px;font-weight:650}.molcard h4 span{color:var(--acc,#f0b65a);font-weight:500;margin-left:6px}.molcard svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto}.molcard p{margin:4px 0 0;font-size:12.5px;line-height:1.45;opacity:.8}
+.fsb{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.6);color:#e9e4da;font-size:17px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
+.fsb:hover{border-color:#f0b65a;color:#f0b65a}
+.zctl,.zhint{display:none}
+.art.fs{position:fixed!important;inset:0;z-index:1000;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;aspect-ratio:auto;border-radius:0!important;box-shadow:none}
+.art.fs .fsb{display:none}
+.art.fs #ov{pointer-events:none}
+.art.fs{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.art.fs.panning{cursor:grabbing}
+.art.fs .zctl{display:flex;position:absolute;right:14px;bottom:14px;z-index:3;gap:6px;align-items:center;padding:6px;border-radius:12px;background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.zctl button{min-width:36px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#16161b;color:#e9e4da;font:600 15px system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.zctl button:hover{border-color:#f0b65a;color:#f0b65a}
+.zctl span{min-width:52px;text-align:center;color:#f0b65a;font:600 13px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.art.fs .zhint{display:block;position:absolute;left:14px;bottom:18px;z-index:3;color:rgba(233,228,218,.55);font:12.5px system-ui,sans-serif;pointer-events:none;transition:opacity .6s}
+.art.fs .zhint.gone{opacity:0}
+@media(max-width:640px){.art.fs .zhint{bottom:auto;top:14px;right:14px}}
 </style>
 </head>
 <body>
@@ -70,11 +84,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <button class="ib" id="outl" aria-pressed="true" aria-label="Show magnets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v6M9.5 11 12 9l2.5 2"/></svg></button>
-    <button class="ib" id="focus" aria-pressed="false" aria-label="Focus view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib" id="focus" aria-pressed="false" aria-label="Full screen with zoom" title="Full screen with zoom"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="ib" id="share" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span class="lbl">Share</span></button>
     <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
   </header>
-  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
+  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg><div class="zctl" id="zctl"><button id="zOutF" aria-label="Zoom out">−</button><span id="zLbl">1×</span><button id="zInF" aria-label="Zoom in">+</button><button id="zResF">Reset</button><button id="fsX" aria-label="Exit full screen">✕</button></div><div class="zhint" id="zhint">Scroll or pinch to zoom · drag to move · double-click to zoom in · Esc to exit</div></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
   <aside class="panel">
     <div class="tabs" role="tablist"><button role="tab" data-p="tCreate" aria-selected="true">Create</button><button role="tab" data-p="tMag" aria-selected="false">Magnets</button><button role="tab" data-p="tLight" aria-selected="false">Light</button><button role="tab" data-p="tPhys" aria-selected="false">Physics</button><button role="tab" data-p="tSave" aria-selected="false">Build</button></div>
     <div class="panes">
@@ -305,7 +319,7 @@ $('zIn').onclick=()=>{stopAuto();zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{s
 // =============== Ferro Mandala Studio ===============
 const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
 Object.assign(S,{frame:'circle',H:10,grade:'N52',gb:1,D:300,nRef:1,B0:16,labels:false,mag:'custom',single:false,rect:false,N:12,R:78,Z:-50,Rot:0,col:'rainbow',T:0,A:0,G:3,needles:false,dim:1,picks:[]});
-const ov=$('ov');let sel=-1,drag=null,fastT=0,gid=1,symN=1,symAlt=false;
+const ov=$('ov');const ZM={on:false,fs:false,base:null};let sel=-1,drag=null,fastT=0,gid=1,symN=1,symAlt=false;
 const r2=v=>+v.toFixed(2);
 function ring(n,r,d,f0,alt,ph,g){const out=[];for(let k=0;k<n;k++){const a=ph+k*TAU/n;out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d,f:alt?(f0+k)%2:f0,g,k,n})}return out}
 const EX={
@@ -367,6 +381,40 @@ const EX={
  waterring:{n:'Ice ring (H₂O)₆',g:8,m:()=>[{x:0.00,y:31.23,d:7.9,f:0},{x:-9.80,y:25.57,d:3.7,f:0},{x:-27.04,y:15.61,d:7.9,f:0},{x:-27.04,y:4.30,d:3.7,f:0},{x:-27.04,y:-15.61,d:7.9,f:0},{x:-17.24,y:-21.27,d:3.7,f:0},{x:-0.00,y:-31.23,d:7.9,f:0},{x:9.80,y:-25.57,d:3.7,f:0},{x:27.04,y:-15.61,d:7.9,f:0},{x:27.04,y:-4.30,d:3.7,f:0},{x:27.04,y:15.61,d:7.9,f:0},{x:17.24,y:21.27,d:3.7,f:0}],L:{N:24,R:86,Z:-55,col:'ice'}},
  cubane:{n:'Cubane C₈H₈',g:8,m:()=>[{x:0.00,y:0.00,d:9.1,f:0},{x:0.00,y:15.39,d:9.1,f:0},{x:0.00,y:27.80,d:3.7,f:0},{x:-13.33,y:7.70,d:9.1,f:0},{x:-24.08,y:13.90,d:3.7,f:0},{x:-13.33,y:-7.70,d:9.1,f:0},{x:-24.08,y:-13.90,d:3.7,f:0},{x:-0.00,y:-15.39,d:9.1,f:0},{x:-0.00,y:-27.80,d:3.7,f:0},{x:13.33,y:-7.70,d:9.1,f:0},{x:24.08,y:-13.90,d:3.7,f:0},{x:13.33,y:7.70,d:9.1,f:0},{x:24.08,y:13.90,d:3.7,f:0}],L:{N:18,R:86,Z:-55,col:'white'}}
 };
+
+// ---- full screen with true zoom: every zoom step recomputes the field and lines for the visible area only (no smoothing, no pixel scaling)
+function fsGrid(){const r=$('art').getBoundingClientRect(),px=Math.max(r.width,r.height)*(devicePixelRatio||1);return Math.round(Math.max(340,Math.min(640,px/2.6)))}
+function zSync(){$('svg').setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);ov.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);const z=ZM.base?ZM.base.w/V.w:1;$('zLbl').textContent=(z<10?(+z.toFixed(1)):Math.round(z))+'×'}
+let zT=0;function zRedraw(){zSync();clearTimeout(zT);zT=setTimeout(()=>redraw(true),25)}
+function zSet(cx,cy,w){const b=ZM.base;w=Math.max(b.w/200,Math.min(b.w,w));const lim=b.w/2;cx=Math.max(b.cx-lim,Math.min(b.cx+lim,cx));cy=Math.max(b.cy-lim,Math.min(b.cy+lim,cy));if(w>=b.w*.999){cx=b.cx;cy=b.cy;w=b.w}
+  V.cx=cx;V.cy=cy;V.w=w;ZM.on=true;zRedraw()}
+// screen point -> picture coordinates (mm), using the square the picture is drawn in
+function zW(x,y){const r=$('svg').getBoundingClientRect(),s=Math.max(r.width,r.height),l=r.left+(r.width-s)/2,t=r.top+(r.height-s)/2;return[V.cx-V.w/2+(x-l)/s*V.w,V.cy+V.w/2-(y-t)/s*V.w,s]}
+function zAt(x,y,f){const[px,py]=zW(x,y),w=Math.max(ZM.base.w/200,Math.min(ZM.base.w,V.w/f)),k=w/V.w;zSet(px-(px-V.cx)*k,py-(py-V.cy)*k,w)}
+function fsAsp(){const r=$('art').getBoundingClientRect();return Math.max(r.width/r.height,r.height/r.width)||1}
+function fsEnter(){const el=$('art');if(ZM.fs)return;fitView();ZM.fs=true;el.classList.add('fs');document.documentElement.style.overflow='hidden';['svg','ov'].forEach(id=>$(id).setAttribute('preserveAspectRatio','xMidYMid slice'));ZM.base={cx:V.cx,cy:V.cy,w:V.w*fsAsp()};V.w=ZM.base.w;ZM.on=true;
+  const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq){try{const p=rq.call(el);if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+  $('zhint').classList.remove('gone');setTimeout(()=>$('zhint').classList.add('gone'),4500);zSync();setTimeout(()=>redraw(false),60)}
+function fsExit(){if(!ZM.fs)return;ZM.fs=false;ZM.on=false;$('art').classList.remove('fs');['svg','ov'].forEach(id=>$(id).removeAttribute('preserveAspectRatio'));document.documentElement.style.overflow='';const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex.call(document);if(p&&p.catch)p.catch(()=>{})}catch(_){}}redraw(false)}
+$('fsX').onclick=fsExit;
+function fsRefit(){if(!ZM.fs)return;const z=ZM.base.w/V.w,fx=V.cx,fy=V.cy;fitView();ZM.base={cx:V.cx,cy:V.cy,w:V.w*fsAsp()};V.cx=fx;V.cy=fy;V.w=ZM.base.w/z;ZM.on=true;zSync();redraw(false)}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ZM.fs)fsExit();else if(ZM.fs)setTimeout(fsRefit,80)}));
+let fsRT=0;addEventListener('resize',()=>{if(ZM.fs){clearTimeout(fsRT);fsRT=setTimeout(fsRefit,150)}});
+$('zInF').onclick=()=>{const r=$('svg').getBoundingClientRect();zAt(r.left+r.width/2,r.top+r.height/2,2)};
+$('zOutF').onclick=()=>{const r=$('svg').getBoundingClientRect();zAt(r.left+r.width/2,r.top+r.height/2,.5)};
+$('zResF').onclick=()=>{const b=ZM.base;zSet(b.cx,b.cy,b.w)};
+addEventListener('keydown',e=>{if(!ZM.fs)return;if(e.key==='Escape')fsExit();else if(e.key==='+'||e.key==='=')$('zInF').click();else if(e.key==='-'||e.key==='_')$('zOutF').click();else if(e.key==='0')$('zResF').click()});
+(()=>{const art=$('art'),P=new Map();let g=null,lastTap=0;
+  art.addEventListener('wheel',e=>{if(!ZM.fs)return;e.preventDefault();const d=e.deltaMode===1?e.deltaY*16:e.deltaY;zAt(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.012:.0022)))},{passive:false});
+  // Safari trackpad pinch
+  let gs=1;art.addEventListener('gesturestart',e=>{if(!ZM.fs)return;e.preventDefault();gs=1});art.addEventListener('gesturechange',e=>{if(!ZM.fs)return;e.preventDefault();zAt(e.clientX,e.clientY,e.scale/gs);gs=e.scale},{passive:false});
+  art.addEventListener('pointerdown',e=>{if(!ZM.fs||e.target.closest('.zctl'))return;P.set(e.pointerId,[e.clientX,e.clientY]);try{art.setPointerCapture(e.pointerId)}catch(_){}g=null;art.classList.add('panning')});
+  art.addEventListener('pointermove',e=>{if(!ZM.fs||!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);const p=[...P.values()];
+    if(p.length>=2){const mx=(p[0][0]+p[1][0])/2,my=(p[0][1]+p[1][1])/2,dd=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(!g||!g.pinch){g={pinch:1,d:dd}}else{zAt(mx,my,dd/Math.max(g.d,1));g.d=dd}}
+    else{if(!g||g.pinch){g={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy,moved:0};return}const s=zW(0,0)[2];if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>4)g.moved=1;if(ZM.on)zSet(g.cx-(e.clientX-g.x)/s*V.w,g.cy+(e.clientY-g.y)/s*V.w,V.w)}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!P.size)art.classList.remove('panning');
+    if(e.type==='pointerup'&&!P.size&&!(g&&g.moved)&&!(g&&g.pinch)){const n=performance.now();if(n-lastTap<330){zAt(e.clientX,e.clientY,2.5);lastTap=0}else lastTap=n}if(!P.size)g=null};
+  art.addEventListener('pointerup',up);art.addEventListener('pointercancel',up)})();
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
 function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
@@ -393,7 +441,7 @@ function molCard(k){const el=$('molCard'),m=MOL[k];if(!el)return;if(!m){el.hidde
   const leg=Object.entries(cnt).map(([e,n])=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:10px;height:10px;border-radius:50%;background:${CO[e]};display:inline-block;border:1px solid #444"></i>${e} ${n}</span>`).join('');
   el.innerHTML=`<h4>${EX[k].n.replace(/ [(A-Z][A-Za-z₀-₉()]*$/,'')}<span>${m.f}</span></h4><svg viewBox="${x0-p} ${y0-p} ${w} ${h}" font-family="Inter,system-ui,sans-serif">${g}</svg><p>${leg}</p><p>Seen from above, exactly where the magnets go: each circle is one magnet, its letter the atom. Lines are bonds. ${m.note}</p>`;el.hidden=false}
 function load(k){const e=EX[k];ART.length=0;e.m().forEach((a,i)=>{if(MOL[k])a.el=MOL[k].el[i];ART.push(a)});Object.assign(S,{Rot:0,dim:1},e.L,{frame:S.frame});if(e.L.Rot===undefined){const h=180/Math.round(S.N);S.Rot=+((90%h+h)%h).toFixed(3)};gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit();molCard(k)}
-function redraw(fast){if(!fast)fitView();cache.clear();if(!fast)probeShow();NGRID=fast?84:Math.min(340,Math.round(170*Math.max(1,V.w/150)));draw();NGRID=150;if(fast){clearTimeout(fastT);fastT=setTimeout(()=>redraw(false),200)}}
+function redraw(fast){if(!fast&&!ZM.on)fitView();cache.clear();if(!fast)probeShow();NGRID=ZM.fs?(fast?160:fsGrid()):(fast?84:Math.min(340,Math.round(170*Math.max(1,V.w/150))));draw();NGRID=150;if(fast){clearTimeout(fastT);fastT=setTimeout(()=>redraw(false),200)}}
 // ---- overlay
 window.__afterDraw=()=>{let h='';const Ko=V.w/120;if($('app').dataset.outl!=='off'){const O=eye();if(S.Z<O[2]){const k=O[2]/(O[2]-S.Z),r=S.R*k;h+=S.frame==='square'?`<rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="none" stroke="rgba(240,182,90,.35)" stroke-width="${.35*Ko}" stroke-dasharray="${1.5*Ko} ${1.5*Ko}" pointer-events="none"/>`:`<circle r="${r}" fill="none" stroke="rgba(240,182,90,.35)" stroke-width="${.35*Ko}" stroke-dasharray="${1.5*Ko} ${1.5*Ko}" pointer-events="none"/>`}}const showO=$('app').dataset.outl!=='off';if(probe){const p=probe;h+=`<g pointer-events="none" stroke="#f0b65a" stroke-width="${.45*Ko}"><circle cx="${p.x}" cy="${-p.y}" r="${2.2*Ko}" fill="none"/><path d="M${p.x-4*Ko} ${-p.y}h${2.6*Ko}M${p.x+1.4*Ko} ${-p.y}h${2.6*Ko}M${p.x} ${-p.y-4*Ko}v${2.6*Ko}M${p.x} ${-p.y+1.4*Ko}v${2.6*Ko}"/></g>`}ART.forEach((a,i)=>{const c=a.f?'#6f9bff':'#ff6474',r=a.d/2,on=i===sel||(sel>=0&&ART[sel].g&&a.g===ART[sel].g);
   h+=`<g data-i="${i}" class="mg${on?' on':''}"${showO||on?'':' style="opacity:0"'}>${a.di?(()=>{const X=a.x,Y=-a.y,ro=r,ri=a.di/2;return `<path d="M${X-ro} ${Y}a${ro} ${ro} 0 1 0 ${2*ro} 0a${ro} ${ro} 0 1 0 ${-2*ro} 0ZM${X-ri} ${Y}a${ri} ${ri} 0 1 0 ${2*ri} 0a${ri} ${ri} 0 1 0 ${-2*ri} 0Z" fill="${c}" fill-opacity=".28" fill-rule="evenodd" pointer-events="none"/><circle cx="${X}" cy="${Y}" r="${ri}" fill="none" stroke="${c}" stroke-width="${.5*Ko}" pointer-events="none"/>`})():`<circle cx="${a.x}" cy="${-a.y}" r="${r}" fill="${c}" fill-opacity=".12" pointer-events="none"/>`}<circle cx="${a.x}" cy="${-a.y}" r="${Math.max(r,4)}" fill="rgba(0,0,0,.001)" stroke="${c}" stroke-width="${(on?.9:.5)*Ko}" ${on?`stroke-dasharray="${2*Ko} ${1.2*Ko}"`:''}/><text x="${a.x}" y="${a.di?-a.y-(a.d+a.di)/4:-a.y}" font-size="${a.di?Math.max(2.2,Math.min(Ko*4,(a.d-a.di)/2*.75)):Ko*Math.max(3,Math.min(5,r*.6))}" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700">${a.f?'S':'N'}</text></g>`});ov.innerHTML=h;
@@ -436,7 +484,7 @@ $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
 // ---- outlines / focus
 $('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
-$('focus').onclick=()=>{$('app').classList.toggle('focus');$('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
+$('focus').onclick=fsEnter;
 // ---- save / share
 function rdp(pts,eps){if(pts.length<3)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let mi=-1,md=eps;const ax=pts[a][0],ay=pts[a][1],dx=pts[b][0]-ax,dy=pts[b][1]-ay,L2=dx*dx+dy*dy||1e-12;for(let i=a+1;i<b;i++){const u=Math.max(0,Math.min(1,((pts[i][0]-ax)*dx+(pts[i][1]-ay)*dy)/L2)),dd=Math.hypot(pts[i][0]-ax-u*dx,pts[i][1]-ay-u*dy);if(dd>md){md=dd;mi=i}}if(mi>0){keep[mi]=1;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])}
 var CUT=.001,HQ=false,LINE=false,WMAX=.45,FADE=false,EXT=0;
