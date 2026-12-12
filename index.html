@@ -63,6 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .molcard{margin-top:10px;border:1px solid var(--line,#26262c);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}.molcard h4{margin:0 0 2px;font-size:13px;font-weight:650}.molcard h4 span{color:var(--acc,#f0b65a);font-weight:500;margin-left:6px}.molcard svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto}.molcard p{margin:4px 0 0;font-size:12.5px;line-height:1.45;opacity:.8}
 .exg{flex-basis:100%}.exb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.exg.shut .exb{display:none}.exh{cursor:pointer;user-select:none;-webkit-user-select:none}.exh:hover{color:var(--acc,#f0b65a)}.exg+.exg .exh{margin-top:14px}
 #ex .chip.cur{border-color:#f0b65a;color:#f0b65a}
+.navb{display:none}#app.focus .navb{display:flex;align-items:center;justify-content:center;position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:58px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,10,14,.45);color:rgba(233,228,218,.85);font:300 30px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#app.focus .navb:active{background:rgba(240,182,90,.25);color:#f0b65a}.navb.prev{left:6px}.navb.next{right:6px}
 </style>
 </head>
 <body>
@@ -76,7 +77,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="ib" id="share" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span class="lbl">Share</span></button>
     <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
   </header>
-  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
+  <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg><button class="navb prev" id="navPrev" aria-label="Previous example">‹</button><button class="navb next" id="navNext" aria-label="Next example">›</button></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
   <aside class="panel">
     <div class="tabs" role="tablist"><button role="tab" data-p="tCreate" aria-selected="true">Create</button><button role="tab" data-p="tMag" aria-selected="false">Magnets</button><button role="tab" data-p="tLight" aria-selected="false">Light</button><button role="tab" data-p="tPhys" aria-selected="false">Physics</button><button role="tab" data-p="tSave" aria-selected="false">Build</button></div>
     <div class="panes">
@@ -382,7 +383,10 @@ const EX={
 
 {const b=document.getElementById('ledBtn');const up=()=>{b.setAttribute('aria-pressed',EXPLED);b.textContent='LED lights in exports · '+(EXPLED?'on':'off')};up();b.onclick=()=>{EXPLED=!EXPLED;try{localStorage.setItem('fms-expled',EXPLED?'1':'0')}catch(e){}up()}}
 
-addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||sel>=0||e.target.closest('input,select,textarea,[contenteditable]'))return;const ks=[...document.querySelectorAll('#ex button[data-k]')].map(b=>b.dataset.k);if(!ks.length)return;let i=ks.indexOf(curEx);i=i<0?(e.key==='ArrowRight'?0:ks.length-1):(i+(e.key==='ArrowRight'?1:-1)+ks.length)%ks.length;e.preventDefault();load(ks[i]);const b=document.querySelector(`#ex button[data-k="${ks[i]}"]`);if(b&&!b.closest('.exg.shut'))b.scrollIntoView({block:'nearest'})});
+function exStep(d){const ks=[...document.querySelectorAll('#ex button[data-k]')].map(b=>b.dataset.k);if(!ks.length)return null;let i=ks.indexOf(curEx);i=i<0?(d>0?0:ks.length-1):(i+d+ks.length)%ks.length;load(ks[i]);return ks[i]}
+$('navPrev').onclick=e=>{e.stopPropagation();exStep(-1)};$('navNext').onclick=e=>{e.stopPropagation();exStep(1)};
+['navPrev','navNext'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
+addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||sel>=0||e.target.closest('input,select,textarea,[contenteditable]'))return;e.preventDefault();const k=exStep(e.key==='ArrowRight'?1:-1);if(!k)return;const ks=[k],i=0;const b=document.querySelector(`#ex button[data-k="${ks[i]}"]`);if(b&&!b.closest('.exg.shut'))b.scrollIntoView({block:'nearest'})});
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
 function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
