@@ -418,7 +418,7 @@ window.__afterDraw=()=>{let h='';const Ko=V.w/120;if($('app').dataset.outl!=='of
   $('count').textContent=ART.length};
 const members=i=>{const a=ART[i];return a&&a.g?ART.map((b,j)=>j).filter(j=>ART[j].g===a.g):[i]};
 const toA=e=>{const r=ov.getBoundingClientRect();return[(e.clientX-r.left)/r.width*V.w-V.w/2+V.cx,V.cy+V.w/2-(e.clientY-r.top)/r.height*V.w]};
-ov.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-i]');if(!g){sel=-1;const[x,y]=toA(e);probe={x:r2(x),y:r2(y)};probeShow();__afterDraw();return}e.preventDefault();sel=+g.dataset.i;const[x,y]=toA(e);drag={dx:ART[sel].x-x,dy:ART[sel].y-y,moved:false};ov.setPointerCapture(e.pointerId);__afterDraw()});
+ov.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-i]');if(!g){sel=-1;if($('tPhys').classList.contains('on')){const[x,y]=toA(e);probe={x:r2(x),y:r2(y)}}else probe=null;probeShow();__afterDraw();return}e.preventDefault();sel=+g.dataset.i;const[x,y]=toA(e);drag={dx:ART[sel].x-x,dy:ART[sel].y-y,moved:false};ov.setPointerCapture(e.pointerId);__afterDraw()});
 ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=toA(e),a=ART[sel];let px=x+drag.dx,py=y+drag.dy;const lim=58-a.d/2,rr=Math.hypot(px,py);
   if(a.g&&a.n>1){if(rr>lim){px*=lim/rr;py*=lim/rr}const b=-a.k*TAU/a.n,bx=px*Math.cos(b)-py*Math.sin(b),by=px*Math.sin(b)+py*Math.cos(b);ART.forEach(m=>{if(m.g===a.g){const t=m.k*TAU/m.n;m.x=r2(bx*Math.cos(t)-by*Math.sin(t));m.y=r2(bx*Math.sin(t)+by*Math.cos(t))}})}
   else{a.x=r2(Math.max(-lim,Math.min(lim,px)));a.y=r2(Math.max(-lim,Math.min(lim,py)))}drag.moved=true;redraw(true)});
@@ -451,7 +451,7 @@ $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.
   if(Math.random()<.55)ring(sym,Math.min(48,rr+16),Math.max(8,d-4),Math.random()<.5?1:0,alt,ph+Math.PI/sym,g++).forEach(a=>ART.push(a));gid=g;
   const NL=[1,2,3,4,6].map(k=>k*sym*(alt?1:1)).filter(n=>n>=6&&n<=36),nL=NL[Math.floor(Math.random()*NL.length)]||sym*2,step=360/nL;Object.assign(S,{N:nL,R:60+Math.floor(Math.random()*35),Z:-30-Math.floor(Math.random()*60),col:['rainbow','fire','ice','two','rainbow'][Math.floor(Math.random()*5)],Rot:+((90%step)).toFixed(3),dim:1});sel=-1;setUI();redraw(false);commit()};
 // ---- panel tabs (mobile)
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p!=='tPhys'&&probe){probe=null;probeShow();__afterDraw()}});
 // ---- outlines / focus
 $('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
 $('focus').onclick=()=>{$('app').classList.toggle('focus');
@@ -558,7 +558,7 @@ function Bat(x,y){const zc=S.H/2+S.G+S.gb,Br=GR[S.grade],b=S.H/2;let bx=0,by=0,b
 const refr=(v,n)=>{if(n===1)return v;const x=v[0]/n,y=v[1]/n;return[x,y,Math.sign(v[2])*Math.sqrt(Math.max(0,1-x*x-y*y))]};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=v=>{const m=Math.hypot(...v);return v.map(c=>c/m)},deg=v=>v*180/Math.PI,f1=(v,d=1)=>(Math.abs(v)<.5*10**-d?0:v).toFixed(d);
 let probe=null;
-function probeShow(){const el=$('probe');if(!probe||!ART.length){el.hidden=true;$('probeCard').innerHTML='<p class="note">Tap an empty spot on the picture to measure the field there.</p>';return}
+function probeShow(){const el=$('probe');if(!probe||!ART.length){el.hidden=true;$('probeCard').innerHTML='<p class="note">While this tab is open, tap an empty spot on the picture to measure the field there.</p>';return}
   const{x,y}=probe,B=Bat(x,y),bm=Math.hypot(...B),t=B.map(v=>v/bm),tilt=deg(Math.acos(Math.min(1,Math.abs(t[2])))),az=deg(Math.atan2(t[1],t[0])),L=lang(bm/S.B0);
   const E=[0,0,S.D],o=refr(unit([E[0]-x,E[1]-y,E[2]]),S.nRef);let best=null;leds().forEach((l,k)=>{const d=refr(unit([x-l.x,y-l.y,-l.z]),S.nRef),ai=deg(Math.acos(Math.max(-1,Math.min(1,dot(d,t))))),ao=deg(Math.acos(Math.max(-1,Math.min(1,dot(o,t))))),m=Math.abs(ai-ao);if(!best||m<best.m)best={k,ai,ao,m}});
   el.hidden=false;$('probeTxt').innerHTML=`(${f1(x)}, ${f1(y)}) mm · |B| ${f1(bm)} mT · needle tilt ${f1(tilt)}° · ${best.m<1?'<b style="color:var(--acc)">on LED '+(best.k+1)+'’s loop</b>':'nearest loop: LED '+(best.k+1)+', off by '+f1(best.m)+'°'}`;
