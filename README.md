@@ -13,6 +13,10 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v2.1** — turning magnets and a truer yin-yang.
+- **Turning magnets.** Light tab → Turn: Lights or Magnets (magnets turn like a turntable under a still LED ring). Your choice is remembered; Yin and yang and Twin start with turning magnets.
+- **Yin and yang** now has opposite halves (N ring with S dot, S ring with N dot) inside a 96 mm ring; the old same-pole layout is **Twin**, with the two rings touching (figure-8).
+
 **v2** — GPU rendering and motion.
 - **GPU drawing (WebGL 2).** The live picture, PNG and video are drawn on the graphics card, pixel by pixel, from the exact magnet field and the same glow condition as before. The three always match. Brightness scales every pixel evenly (default set between the old PNG and the first GPU version).
 - **Rotating LEDs.** The LED ring turns slowly while the magnets stay still (one full turn per 60 s). Play/pause sits in the top bar.
@@ -21,8 +25,6 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - **Eye button** shows or hides magnets and LEDs (hidden by default).
 - **Full screen** with the focus button: the picture only, on pure black; the design name and pointer appear on mouse movement or design change and fade after 3 s.
 - **Pure black background**; simpler Build tab (template and CSV hold all positions); glow SVG removed.
-- **Turning magnets.** Light tab → Turn: Lights or Magnets (magnets turn like a turntable under a still LED ring). Your choice is remembered; Yin and yang and Twin start with turning magnets.
-- **Yin and yang** now has opposite halves (N ring with S dot, S ring with N dot) inside a 96 mm ring; the old same-pole layout is **Twin**, with the two rings touching (figure-8).
 
 v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Ring magnets, Fractal, Body and nature, Ancient symbols, Religious symbols, Astrology, 43 Molecules, 4 Crystals with small ones enlarged to fill the dish, 12 Elements as Bohr atoms) whose lines all close into loops.
 
