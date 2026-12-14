@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #ex .chip.cur{border-color:#f0b65a;color:#f0b65a}
 .navb{display:flex;align-items:center;justify-content:center;position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:58px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,10,14,.45);color:rgba(233,228,218,.85);font:300 30px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.navb,.navb:active{background:transparent;border-color:transparent;color:transparent}.navb.prev{left:6px}.navb.next{right:6px}
 .exname{display:none}#app.focus .exname:not(:empty){display:block;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 100px);padding:5px 12px;border-radius:99px;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.1);color:#e9e4da;font:500 13px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#app.focus .exname span{color:#8b8778;margin-left:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-#vidLen .chip.on{background:#f0b65a;color:#111}</style>
+#vidLen .chip.on,#motSel .chip.on{background:#f0b65a;color:#111}</style>
 </head>
 <body>
 <div id="app" data-outl="off">
@@ -104,6 +104,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
       </section>
       <section class="pane" id="tLight">
+<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button></div>
         <h3>Colours</h3>
         <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button></div>
         <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option></select></div>
@@ -2185,7 +2186,7 @@ const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
- const MAXL=64,NP=K1+K2+1;let EXPO=window.__expoBase||4.32;window.__setExpo=v=>{EXPO=v};
+ const MAXL=64,NP=K1+K2+1;let MROT=0,TURN=(()=>{try{return localStorage.getItem('fms-turn')}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();let EXPO=window.__expoBase||4.32;window.__setExpo=v=>{EXPO=v};
  /* ---------- shaders: MODE 0 = live field, 1 = write field (t,L), 2 = glow from stored field ---------- */
  const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
@@ -2238,9 +2239,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const MT=gl.createTexture(),PT=gl.createTexture(),pool=[];let sig='',nM=0,FT=null,FB=null;
   const tex=(t,w,h,fmt,ifmt,data)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,gl.FLOAT,data)};
-  function magnets(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,s=JSON.stringify([S.mag,zc,S.H,S.grade,A.map(a=>[a.x,a.y,a.d,a.di||0,a.f?1:0,a.s])]);if(s===sig)return;sig=s;
+  function magnets(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,s=JSON.stringify([S.mag,zc,S.H,S.grade,MROT,A.map(a=>[a.x,a.y,a.d,a.di||0,a.f?1:0,a.s])]);if(s===sig)return;sig=s;const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
    const rowOf={},prof=[],md=new Float32Array(Math.max(1,A.length)*4);
-   A.forEach((a,i)=>{const Pp=profile(a,zc),key=a.d+'|'+(a.di||0);if(rowOf[key]==null){rowOf[key]=prof.length;prof.push(Pp)}md.set([a.x,a.y,a.s!=null?a.s:(a.f?-1:1),rowOf[key]],i*4)});
+   A.forEach((a,i)=>{const key=a.d+'|'+(a.di||0);if(rowOf[key]==null){const ck=[key,zc,S.H,S.grade].join('|');let Pp=PCACHE.get(ck);if(!Pp){Pp=profile(a,zc);PCACHE.set(ck,Pp)}rowOf[key]=prof.length;prof.push(Pp)}md.set([a.x*cr-a.y*sr,a.x*sr+a.y*cr,a.s!=null?a.s:(a.f?-1:1),rowOf[key]],i*4)});
    nM=A.length;const rows=Math.max(1,prof.length),pd=new Float32Array(NP*rows*2);prof.forEach((Pp,r)=>{for(let k=0;k<NP;k++){pd[(r*NP+k)*2]=Pp.br[k];pd[(r*NP+k)*2+1]=Pp.bz[k]}});
    tex(MT,Math.max(1,A.length),1,gl.RGBA,gl.RGBA32F,md);tex(PT,NP,rows,gl.RG,gl.RG32F,pd)}
   function uni(p,W,H,flip,FW,FH,OX,OY){const U=n=>gl.getUniformLocation(p,n),src=leds().slice(0,MAXL),O=eye(),K=V.w/120;gl.useProgram(p);
@@ -2272,19 +2273,23 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    readGet(p,buf){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,p.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,buf);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.deleteSync(p.fence);p.fence=null;p.busy=false;return buf},
    free(){pool.forEach(p=>{if(p.fence)gl.deleteSync(p.fence);gl.deleteBuffer(p.pbo)});if(FT)gl.deleteTexture(FT);if(FB)gl.deleteFramebuffer(FB);FT=FB=null;const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}}
  /* ---------- preview ---------- */
+ const setAng=d=>{if(MOT_()==='magnets'){S.Rot=0;MROT=d}else{S.Rot=d;MROT=0}const o=$('ov');if(o)o.style.transform=MROT?`rotate(${-MROT}deg)`:''};
  const cv=document.createElement('canvas');cv.id='glc';cv.setAttribute('aria-hidden','true');
  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px;pointer-events:none;background:#000';
  $('svg').after(cv);
  let R=null;try{R=makeR(cv)}catch(e){console.error(e)}
  const hs=document.createElement('style');document.head.appendChild(hs);
  function show(){const on=!!R&&S.mag!=='bar';hs.textContent=(on?'#svg{visibility:hidden}.art{background:#000}':'#glc{display:none}')+'#app[data-outl="off"] #svg .led{display:none}#app[data-outl="off"] #ov [stroke="rgba(240,182,90,.35)"]{display:none}'}
- function frame(){if(busy)return;S.Rot=ph*360;show();if(R&&S.mag!=='bar'){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
+ function frame(){if(busy)return;setAng(ph*360);show();if(R&&S.mag!=='bar'){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
  const prev=window.__afterDraw;window.__afterDraw=()=>{if(prev)prev();if(!busy)requestAnimationFrame(frame)};
  /* ---------- play / pause ---------- */
  const PAUSE='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',pb=$$('share');
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
+ window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
+ document.querySelectorAll('#motSel button').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
+ $('ov').style.transformOrigin='50% 50%';
  /* full screen: name and pointer show on mouse move or design change, hide after 3 s of no activity */
  (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let t=0;
   const wake=()=>{if(!fsEl()){app.classList.remove('idle');return}app.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(fsEl())app.classList.add('idle')},3000)};
@@ -2327,7 +2332,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const c2=document.createElement('canvas'),B=makeR(c2),b=new Uint8Array(N*N*4),px=new Uint8Array(N*H*4);for(let y0=0;y0<N;y0+=H){const h=Math.min(H,N-y0);B.band(N,N,y0,h);B.read(N,h,px);b.set(px.subarray(0,N*h*4),y0*N*4)}B.free();
   let n=0,mx=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d){n++;if(d>mx)mx=d}}return{diffValues:n,maxDiff:mx,total:a.length}};
  document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R||S.mag==='bar'){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30);return}
-  busy=true;const wasRun=run;run=false;setPb();try{S.Rot=ph*360;toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
+  busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
    const name=`ferro-mandala-${stamp()}.png`;if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
   catch(e){console.error(e);toast('PNG failed: '+(e.message||e))}finally{busy=false;run=wasRun;setPb();frame()}});
  /* ---------- MP4 export: own hidden renderer, overlapped draw / copy / encode ---------- */
@@ -2351,7 +2356,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   let E=null,enc=null;
   try{const direct=typeof OffscreenCanvas!=='undefined'&&'transferToImageBitmap' in OffscreenCanvas.prototype;
    const ec=direct?new OffscreenCanvas(W,W):document.createElement('canvas');E=makeR(ec);if(!E)throw new Error('no WebGL 2 for export');
-   const FL=!direct,t0=performance.now(),cached=E.cache(W,W,FL),tField=performance.now()-t0;
+   const FL=!direct,t0=performance.now(),cached=MOT_()!=='magnets'&&E.cache(W,W,FL),tField=performance.now()-t0;
    const wr=blobWriter(),{Muxer,StreamTarget}=window.Mp4Muxer;
    const mux=new Muxer({target:new StreamTarget({onData:wr.onData,chunked:true}),video:{codec:C.mux,width:W,height:W,frameRate:FPS},fastStart:false});
    const keep=T>1?[]:null;let err=null;
@@ -2362,12 +2367,12 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
      ptxt.textContent=`${Math.floor(fr*100)} % · ${fr>.02?'about '+fmt(el/fr*(1-fr))+' left':'estimating time left…'}`;
      pdet.textContent=(document.hidden?'⚠ Page hidden: Safari slows exports in hidden tabs and windows. Keep this page in front. ':'')+`${C.label} · frame ${e} of ${NF} · per frame: draw ${Math.round(tDraw/Math.max(1,i))} ms, ${direct?'hand-off':'copy'} ${Math.round(tCopy/Math.max(1,e))} ms, encoder wait ${Math.round(tWait/Math.max(1,e))} ms${direct?' · GPU direct':''}`;await yld()};
    while(e<NF){if(abort)throw'stop';if(err)throw err;
-    S.Rot=e/NF*360;
+    setAng(e/NF*360);
     if(direct){const a=performance.now();if(cached)E.cached(W,W,false);else E.live(W,W,false);i++;
       if(e===0||e===NF-1){if(check())blank++}
       const bm=ec.transferToImageBitmap();tDraw+=performance.now()-a;const c0=performance.now();
       const f=new VideoFrame(bm,{timestamp:Math.round(e*1e6/FPS),duration:Math.round(1e6/FPS)});bm.close();enc.encode(f,{keyFrame:e%(FPS*2)===0});f.close();tCopy+=performance.now()-c0;e++}
-    else{while(i<NF&&fly.length<3){S.Rot=i/NF*360;const a=performance.now();if(cached)E.cached(W,W,true);else E.live(W,W,true);fly.push(E.readStart(W,W));tDraw+=performance.now()-a;i++}
+    else{while(i<NF&&fly.length<3){setAng(i/NF*360);const a=performance.now();if(cached)E.cached(W,W,true);else E.live(W,W,true);fly.push(E.readStart(W,W));tDraw+=performance.now()-a;i++}
       const p=fly[0];while(!E.readReady(p)){await yld();if(abort)throw'stop'}
       const a=performance.now();E.readGet(p,buf);fly.shift();tCopy+=performance.now()-a;
       if(e===0||e===NF-1){let s=0;for(let q=0;q<buf.length;q+=4*997)s+=buf[q]+buf[q+1]+buf[q+2];if(s===0)blank++}
@@ -2430,7 +2435,8 @@ const EX={
  triquetra:{n:'Triquetra',g:6,m:()=>[...ring(3,34,12,0,false,Math.PI/2,1),...ring(3,14,9,1,false,-Math.PI/2,2)],L:{N:18,R:84,Z:-55,col:'ice'}},
  valknut:{n:'Valknut',g:6,m:()=>{const out=[];for(let k=0;k<3;k++){const ca=Math.PI/2+k*2*Math.PI/3,cx=10*Math.cos(ca),cy=10*Math.sin(ca);for(let v=0;v<3;v++){const a=ca+Math.PI+v*2*Math.PI/3+Math.PI/9;out.push({x:r2(cx+26*Math.cos(a)),y:r2(cy+26*Math.sin(a)),d:8,f:0})}}return out},L:{N:18,R:88,Z:-60,col:'fire'}},
  suncross:{n:'Sun cross',g:6,m:()=>[{x:0,y:0,d:64,di:52,f:0},{x:0,y:0,d:10,f:0},...ring(4,15,9,0,false,Math.PI/2,1)],L:{N:16,R:90,Z:-60,col:'fire'}},
- yinyang:{n:'Yin and yang',g:6,m:()=>[{x:0,y:15,d:26,di:10,f:0},{x:0,y:15,d:6,f:1},{x:0,y:-15,d:26,di:10,f:0},{x:0,y:-15,d:6,f:1}],L:{N:16,R:84,Z:-55,col:'two'}},
+ yinyang:{n:'Yin and yang',g:6,turn:'magnets',m:()=>[{x:0,y:15,d:26,di:10,f:0},{x:0,y:15,d:6,f:1},{x:0,y:-15,d:26,di:10,f:1},{x:0,y:-15,d:6,f:0},{x:0,y:0,d:96,di:90,f:0}],L:{N:16,R:84,Z:-55,col:'two'}},
+ twin:{n:'Twin',g:6,turn:'magnets',m:()=>[{x:0,y:13,d:26,di:10,f:0},{x:0,y:13,d:6,f:1},{x:0,y:-13,d:26,di:10,f:0},{x:0,y:-13,d:6,f:1}],L:{N:16,R:84,Z:-55,col:'two'}},
  ennea:{n:'Enneagram',g:6,m:()=>ring(9,34,10,0,false,Math.PI/2,1).map((a,k)=>k%3===0?{...a,d:14}:a),L:{N:18,R:86,Z:-55,col:'rainbow'}},
  triplemoon:{n:'Triple moon',g:6,m:()=>{const out=[{x:0,y:0,d:22,f:0}];for(const sx of [-1,1])for(const t of [-1,0,1]){const a=t*0.75,r=30;out.push({x:r2(sx*(14+r*Math.cos(a))),y:r2(r*Math.sin(a)),d:t===0?10:8,f:0})}return out},L:{N:16,R:86,Z:-55,col:'ice'}},
  galcw:{n:'Galaxy vortex, clockwise',g:6,m:()=>{const out=[{x:0,y:0,d:12,f:0}];for(let k=0;k<3;k++)for(let s=0;s<6;s++){const a=Math.PI/2+k*2*Math.PI/3-s*0.55,r=12*Math.pow(1.22,s);out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d:r2(Math.max(5,7-.4*s)),f:0})}return out},L:{N:18,R:86,Z:-55,col:'ice'}},

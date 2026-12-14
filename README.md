@@ -21,6 +21,8 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - **Eye button** shows or hides magnets and LEDs (hidden by default).
 - **Full screen** with the focus button: the picture only, on pure black; the design name and pointer appear on mouse movement or design change and fade after 3 s.
 - **Pure black background**; simpler Build tab (template and CSV hold all positions); glow SVG removed.
+- **Turning magnets.** Light tab → Turn: Lights or Magnets (magnets turn like a turntable under a still LED ring). Your choice is remembered; Yin and yang and Twin start with turning magnets.
+- **Yin and yang** now has opposite halves (N ring with S dot, S ring with N dot) inside a 96 mm ring; the old same-pole layout is **Twin**, with the two rings touching (figure-8).
 
 v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Ring magnets, Fractal, Body and nature, Ancient symbols, Religious symbols, Astrology, 43 Molecules, 4 Crystals with small ones enlarged to fill the dish, 12 Elements as Bohr atoms) whose lines all close into loops.
 
