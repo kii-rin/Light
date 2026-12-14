@@ -13,6 +13,15 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v2** — GPU rendering and motion.
+- **GPU drawing (WebGL 2).** The live picture, PNG and video are drawn on the graphics card, pixel by pixel, from the exact magnet field and the same glow condition as before. The three always match. Brightness scales every pixel evenly (default set between the old PNG and the first GPU version).
+- **Rotating LEDs.** The LED ring turns slowly while the magnets stay still (one full turn per 60 s). Play/pause sits in the top bar.
+- **Video export (MP4).** One full turn that loops seamlessly, as **4K master (HEVC, 3840 px)** or **H.264 2160 px** (plays everywhere). Length 1, 10 or 60 turns: extra turns reuse the encoded frames, so they add almost no time (file size grows with length). Progress with time left, and a Stop button.
+- **PNG 2000 / 4000 / 8K** from the GPU, drawn in bands under Safari's canvas limit and written as one PNG (bands are pixel-identical to a single render).
+- **Eye button** shows or hides magnets and LEDs (hidden by default).
+- **Full screen** with the focus button: the picture only, on pure black; the design name and pointer appear on mouse movement or design change and fade after 3 s.
+- **Pure black background**; simpler Build tab (template and CSV hold all positions); glow SVG removed.
+
 v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Ring magnets, Fractal, Body and nature, Ancient symbols, Religious symbols, Astrology, 43 Molecules, 4 Crystals with small ones enlarged to fill the dish, 12 Elements as Bohr atoms) whose lines all close into loops.
 
 ## Features
@@ -20,8 +29,8 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 - LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colours, brightness
 - Measure: tap any point to read the exact field (Bx, By, Bz, |B|), needle tilt, and how close it is to each LED's glow condition
 - Physics settings: magnet grade, magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
-- Build sheet: magnet and LED coordinates, CSV export, 1:1 printable placement template
-- Undo/redo, autosave, share links, SVG and PNG (2000/4000 px) export
+- Build files: 1:1 printable placement template and CSV of all magnet, LED and eye positions
+- Undo/redo, autosave, precise-lines SVG, GPU PNG (2000/4000/8K) and MP4 video export
 
 ## Model
 Units are millimetres; origin at the centre of the fluid layer; z points toward the viewer.
@@ -58,4 +67,4 @@ The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 
 ### Export precision (v1.4)
 - **SVG · precise lines** is traced: each glow line is followed along the exact field (every node lies on the line) and written directly as cubic curves within 0.02 mm. One continuous closed path per line; files are 5–8× smaller than the old grid version.
 - **PNG** is computed on a finer grid as the size grows (2000 px → 600 cells, 4000 px → 1000, 8K → 2000) and now offers **8K (8192 px)**. Very large images can exceed phone browser limits; use a computer for 8K.
-- The live preview and the glow SVG are unchanged.
+- Since v2 the live preview and PNG are drawn by the GPU; the precise-lines SVG is unchanged.
