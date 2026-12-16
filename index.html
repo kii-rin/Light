@@ -2290,22 +2290,25 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
  document.querySelectorAll('#motSel button').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
  $('ov').style.transformOrigin='50% 50%';
- /* full screen: name and pointer show on mouse move or design change, hide after 3 s of no activity */
- (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let t=0;
-  const wake=()=>{if(!fsEl()){app.classList.remove('idle');return}app.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(fsEl())app.classList.add('idle')},3000)};
+ /* full screen: real where the browser allows it (Mac, iPad, Android), full-screen style view elsewhere (iPhone Safari) */
+ (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,full=()=>!!fsEl()||app.classList.contains('pfs');let t=0;
+  const x=document.createElement('button');x.id='fsx';x.type='button';x.setAttribute('aria-label','Leave full screen');x.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';app.appendChild(x);
+  const wake=()=>{if(!full()){app.classList.remove('idle');return}app.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(full())app.classList.add('idle')},3000)};
   ['mousemove','mousedown','keydown','touchstart'].forEach(e=>document.addEventListener(e,wake,{passive:true}));
-  const on=()=>{if(fsEl()){app.classList.add('idle');}else{clearTimeout(t);app.classList.remove('idle')}};
-  document.addEventListener('fullscreenchange',on);document.addEventListener('webkitfullscreenchange',on);
-  new MutationObserver(wake).observe($('exName'),{childList:true,characterData:true,subtree:true});window.__wake=wake})();
-
- /* real full screen with the focus button (falls back to the focus view if the browser or viewer refuses) */
- (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  new MutationObserver(wake).observe($('exName'),{childList:true,characterData:true,subtree:true});window.__wake=wake;
+  const enterP=()=>{app.classList.add('pfs');app.classList.add('idle');window.scrollTo(0,0);requestAnimationFrame(()=>dispatchEvent(new Event('resize')))};
+  const leave=()=>{clearTimeout(t);app.classList.remove('idle');if(fsEl()){const q=document.exitFullscreen||document.webkitExitFullscreen;if(q){try{const p=q.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+   if(app.classList.contains('pfs')){app.classList.remove('pfs');if(app.classList.contains('focus'))$$('focus').click();requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}};
   $$('focus').addEventListener('click',()=>{const on=app.classList.contains('focus');
-   if(on&&!fsEl()){const r=app.requestFullscreen||app.webkitRequestFullscreen;if(r){try{const p=r.call(app);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
-   else if(!on&&fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x){try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}});
-  const left=()=>{if(!fsEl()&&app.classList.contains('focus'))$$('focus').click()};
-  document.addEventListener('fullscreenchange',left);document.addEventListener('webkitfullscreenchange',left);
-  const st=document.createElement('style');st.textContent=['#app:fullscreen','#app:-webkit-full-screen'].map(f=>`${f}{background:#000;width:100%;height:100%}${f} header.bar,${f} .navb{display:none!important}${f} .exname:not(:empty){display:block!important;position:fixed!important;left:auto!important;top:auto!important;right:28px!important;bottom:22px!important;transform:none!important;max-width:40vw!important;background:transparent!important;border:0!important;padding:0!important;color:rgba(233,228,218,.55)!important;font:500 14px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.02em;transition:opacity .6s;opacity:1}${f}.idle .exname{opacity:0}${f}.idle,${f}.idle *{cursor:none!important}${f} .exname span{color:rgba(139,135,120,.6)}${f} .stagearea{min-height:100vh;padding:0;background:#000}${f} .art{width:min(100vw,100vh)!important;border-radius:0}${f} #glc{border-radius:0}`).join('');document.head.appendChild(st)})();
+   if(on&&!full()){const r=app.requestFullscreen||app.webkitRequestFullscreen;let p=null;if(r){try{p=r.call(app)}catch(e){p=null}}
+    if(p&&p.then)p.then(()=>{app.classList.add('idle')},enterP);else if(!r)enterP();else setTimeout(()=>{if(!fsEl())enterP()},300)}
+   else if(!on&&full())leave()});
+  x.onclick=e=>{e.stopPropagation();leave()};
+  const chg=()=>{if(fsEl()){app.classList.add('idle')}else if(!app.classList.contains('pfs')){clearTimeout(t);app.classList.remove('idle');if(app.classList.contains('focus'))$$('focus').click()}};
+  document.addEventListener('fullscreenchange',chg);document.addEventListener('webkitfullscreenchange',chg);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&app.classList.contains('pfs'))leave()});
+  const F=['#app:fullscreen','#app:-webkit-full-screen','#app.pfs'];
+  const st=document.createElement('style');st.textContent='#fsx{display:none}#app.pfs{position:fixed;inset:0;z-index:9999;overflow:hidden}'+F.map(f=>`${f}{background:#000;width:100%;height:100%}${f} header.bar{display:none!important}${f} #fsx{display:grid;place-items:center;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:10000;width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.08);color:rgba(233,228,218,.7);transition:opacity .6s;opacity:1}${f}.idle #fsx{opacity:0;pointer-events:none}${f} .exname:not(:empty){display:block!important;position:fixed!important;left:auto!important;top:auto!important;right:28px!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;transform:none!important;max-width:60vw!important;background:transparent!important;border:0!important;padding:0!important;color:rgba(233,228,218,.55)!important;font:500 14px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.02em;transition:opacity .6s;opacity:1}${f}.idle .exname{opacity:0}${f}.idle,${f}.idle *{cursor:none!important}${f} .exname span{color:rgba(139,135,120,.6)}${f} .stagearea{min-height:100vh;min-height:100dvh;padding:0;background:#000;display:flex;align-items:center;justify-content:center}${f} .art{width:min(100vw,100vh)!important;width:min(100vw,100dvh)!important;border-radius:0}${f} #glc{border-radius:0}`).join('');document.head.appendChild(st)})();
 
  window.__mt=p=>{ph=p;run=false;setPb();frame()};
  function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame()}requestAnimationFrame(loop)}

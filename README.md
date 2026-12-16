@@ -13,6 +13,10 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v2.2** — full screen on phones.
+- **iPhone:** Safari can't go real full screen, so the focus button opens a full-screen view instead (no top bar, pure black, picture only). Add the app to the Home Screen to hide Safari's bars too.
+- **Android and all full screens:** tapping the left or right edge changes the design; a ✕ (top right, fades after 3 s) leaves full screen.
+
 **v2.1** — turning magnets and a truer yin-yang.
 - **Turning magnets.** Light tab → Turn: Lights or Magnets (magnets turn like a turntable under a still LED ring). Your choice is remembered; Yin and yang and Twin start with turning magnets.
 - **Yin and yang** now has opposite halves (N ring with S dot, S ring with N dot) inside a 96 mm ring; the old same-pole layout is **Twin**, with the two rings touching (figure-8).
