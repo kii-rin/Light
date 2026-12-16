@@ -104,7 +104,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
       </section>
       <section class="pane" id="tLight">
-<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button></div>
+<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
         <h3>Colours</h3>
         <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button></div>
         <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option></select></div>
@@ -2287,8 +2287,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
- window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
- document.querySelectorAll('#motSel button').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
+ window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
+ $$('turnReset').onclick=()=>{TURN=null;try{localStorage.removeItem('fms-turn')}catch(e){}ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
+ document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
  $('ov').style.transformOrigin='50% 50%';
  /* full screen: real where the browser allows it (Mac, iPad, Android), full-screen style view elsewhere (iPhone Safari) */
  (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,full=()=>!!fsEl()||app.classList.contains('pfs');let t=0;
@@ -2300,7 +2301,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const leave=()=>{clearTimeout(t);app.classList.remove('idle');if(fsEl()){const q=document.exitFullscreen||document.webkitExitFullscreen;if(q){try{const p=q.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
    if(app.classList.contains('pfs')){app.classList.remove('pfs');if(app.classList.contains('focus'))$$('focus').click();requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}};
   $$('focus').addEventListener('click',()=>{const on=app.classList.contains('focus');
-   if(on&&!full()){const r=app.requestFullscreen||app.webkitRequestFullscreen;let p=null;if(r){try{p=r.call(app)}catch(e){p=null}}
+   if(on&&!full()){const r=app.requestFullscreen||app.webkitRequestFullscreen;if(!r||document.fullscreenEnabled===false||(document.fullscreenEnabled===undefined&&document.webkitFullscreenEnabled===false)){enterP();return}let p=null;if(r){try{p=r.call(app)}catch(e){p=null}}
     if(p&&p.then)p.then(()=>{app.classList.add('idle')},enterP);else if(!r)enterP();else setTimeout(()=>{if(!fsEl())enterP()},300)}
    else if(!on&&full())leave()});
   x.onclick=e=>{e.stopPropagation();leave()};

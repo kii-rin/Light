@@ -16,6 +16,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 **v2.2** — full screen on phones.
 - **iPhone:** Safari can't go real full screen, so the focus button opens a full-screen view instead (no top bar, pure black, picture only). Add the app to the Home Screen to hide Safari's bars too.
 - **Android and all full screens:** tapping the left or right edge changes the design; a ✕ (top right, fades after 3 s) leaves full screen.
+- **Reset** (Light tab, next to Turn): back to the starting pose and the default turn, paused — reset, then export for a consistent image. PNG always saves exactly the frame you see.
 
 **v2.1** — turning magnets and a truer yin-yang.
 - **Turning magnets.** Light tab → Turn: Lights or Magnets (magnets turn like a turntable under a still LED ring). Your choice is remembered; Yin and yang and Twin start with turning magnets.
