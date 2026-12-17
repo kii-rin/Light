@@ -13,6 +13,12 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v3** — sound.
+- **Speaker button** (top bar) turns sound on; it plays while the design turns.
+- **A singing bowl rings each time glowing lines touch and reconnect.** The moment is calculated from the same maths as the picture: for each LED the lines are where f = u·t − v·t = 0, and two lines touch exactly when a saddle point of f passes through 0. No guessing from the image, so sound and picture stay in step.
+- **Bigger rips ring louder.** The size of the loops that rip, taken from the curvature at the touching point, sets how hard the bowl is struck: big outer loops ring fully, small inner ones barely tap. Each sound sits left or right where the touch happens.
+- **One bowl, 288 Hz** (D in 432 tuning), with the soft, slightly beating overtones of a real bowl.
+
 **v2.2** — full screen on phones.
 - **iPhone:** Safari can't go real full screen, so the focus button opens a full-screen view instead (no top bar, pure black, picture only). Add the app to the Home Screen to hide Safari's bars too.
 - **Android and all full screens:** tapping the left or right edge changes the design; a ✕ (top right, fades after 3 s) leaves full screen.
@@ -40,6 +46,7 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 - Physics settings: magnet grade, magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
 - Build files: 1:1 printable placement template and CSV of all magnet, LED and eye positions
 - Undo/redo, autosave, precise-lines SVG, GPU PNG (2000/4000/8K) and MP4 video export
+- Sound: a singing bowl rung by the touching lines as the design turns
 
 ## Model
 Units are millimetres; origin at the centre of the fluid layer; z points toward the viewer.
