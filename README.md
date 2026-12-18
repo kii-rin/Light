@@ -16,6 +16,8 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 **v3.5 (stable)** — sound tuned.
 - **Touches further from the centre ring louder.** The innermost layer plays at 1/(number of layers), so busy designs stay as loud as simple ones.
 - **Medium volume**, with a limiter so overlapping strikes stay clean.
+- **Easier design changes:** the left and right tap areas run the full height of the picture, and swiping left or right changes the design.
+- **Full screen shows the design's name** for 3 seconds when it opens.
 
 **v3** — sound.
 - **Speaker button** (top bar) turns sound on; it plays while the design turns.

@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .molcard{margin-top:10px;border:1px solid var(--line,#26262c);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}.molcard h4{margin:0 0 2px;font-size:13px;font-weight:650}.molcard h4 span{color:var(--acc,#f0b65a);font-weight:500;margin-left:6px}.molcard svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto}.molcard p{margin:4px 0 0;font-size:12.5px;line-height:1.45;opacity:.8}
 .exg{flex-basis:100%}.exb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.exg.shut .exb{display:none}.exh{cursor:pointer;user-select:none;-webkit-user-select:none}.exh:hover{color:var(--acc,#f0b65a)}.exg+.exg .exh{margin-top:14px}
 #ex .chip.cur{border-color:#f0b65a;color:#f0b65a}
-.navb{display:flex;align-items:center;justify-content:center;position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:58px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,10,14,.45);color:rgba(233,228,218,.85);font:300 30px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.navb,.navb:active{background:transparent;border-color:transparent;color:transparent}.navb.prev{left:6px}.navb.next{right:6px}
+.navb{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;z-index:4;width:16%;min-width:56px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,10,14,.45);color:rgba(233,228,218,.85);font:300 30px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.navb,.navb:active{background:transparent;border-color:transparent;color:transparent}.navb.prev{left:0}.navb.next{right:0}
 .exname{display:none}#app.focus .exname:not(:empty){display:block;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 100px);padding:5px 12px;border-radius:99px;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.1);color:#e9e4da;font:500 13px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#app.focus .exname span{color:#8b8778;margin-left:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 #vidLen .chip.on,#motSel .chip.on{background:#f0b65a;color:#111}</style>
 </head>
@@ -2297,15 +2297,15 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const wake=()=>{if(!full()){app.classList.remove('idle');return}app.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(full())app.classList.add('idle')},3000)};
   ['mousemove','mousedown','keydown','touchstart'].forEach(e=>document.addEventListener(e,wake,{passive:true}));
   new MutationObserver(wake).observe($('exName'),{childList:true,characterData:true,subtree:true});window.__wake=wake;
-  const enterP=()=>{app.classList.add('pfs');app.classList.add('idle');window.scrollTo(0,0);requestAnimationFrame(()=>dispatchEvent(new Event('resize')))};
+  const enterP=()=>{app.classList.add('pfs');wake();window.scrollTo(0,0);requestAnimationFrame(()=>dispatchEvent(new Event('resize')))};
   const leave=()=>{clearTimeout(t);app.classList.remove('idle');if(fsEl()){const q=document.exitFullscreen||document.webkitExitFullscreen;if(q){try{const p=q.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
    if(app.classList.contains('pfs')){app.classList.remove('pfs');if(app.classList.contains('focus'))$$('focus').click();requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}};
   $$('focus').addEventListener('click',()=>{const on=app.classList.contains('focus');
    if(on&&!full()){const r=app.requestFullscreen||app.webkitRequestFullscreen;if(!r||document.fullscreenEnabled===false||(document.fullscreenEnabled===undefined&&document.webkitFullscreenEnabled===false)){enterP();return}let p=null;if(r){try{p=r.call(app)}catch(e){p=null}}
-    if(p&&p.then)p.then(()=>{app.classList.add('idle')},enterP);else if(!r)enterP();else setTimeout(()=>{if(!fsEl())enterP()},300)}
+    if(p&&p.then)p.then(wake,enterP);else if(!r)enterP();else setTimeout(()=>{if(!fsEl())enterP()},300)}
    else if(!on&&full())leave()});
   x.onclick=e=>{e.stopPropagation();leave()};
-  const chg=()=>{if(fsEl()){app.classList.add('idle')}else if(!app.classList.contains('pfs')){clearTimeout(t);app.classList.remove('idle');if(app.classList.contains('focus'))$$('focus').click()}};
+  const chg=()=>{if(fsEl()){wake()}else if(!app.classList.contains('pfs')){clearTimeout(t);app.classList.remove('idle');if(app.classList.contains('focus'))$$('focus').click()}};
   document.addEventListener('fullscreenchange',chg);document.addEventListener('webkitfullscreenchange',chg);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&app.classList.contains('pfs'))leave()});
   const F=['#app:fullscreen','#app:-webkit-full-screen','#app.pfs'];
@@ -2566,7 +2566,12 @@ const EX={
 {const b=document.getElementById('ledBtn');const up=()=>{b.setAttribute('aria-pressed',EXPLED);b.textContent='LED lights in exports · '+(EXPLED?'on':'off')};up();b.onclick=()=>{EXPLED=!EXPLED;try{localStorage.setItem('fms-expled',EXPLED?'1':'0')}catch(e){}up()}}
 
 function exStep(d){const ks=[...document.querySelectorAll('#ex button[data-k]')].map(b=>b.dataset.k);if(!ks.length)return null;let i=ks.indexOf(curEx);i=i<0?(d>0?0:ks.length-1):(i+d+ks.length)%ks.length;load(ks[i]);return ks[i]}
-$('navPrev').onclick=e=>{e.stopPropagation();exStep(-1)};$('navNext').onclick=e=>{e.stopPropagation();exStep(1)};
+let SWT=0;$('navPrev').onclick=e=>{e.stopPropagation();if(performance.now()-SWT>400)exStep(-1)};
+{let sw=null;const art=$('art');/* swipe left/right on the picture changes the design (not when the touch starts on a magnet) */
+ art.addEventListener('pointerdown',e=>{sw=e.pointerType!=='mouse'&&!e.target.closest('g[data-i]')?{x:e.clientX,y:e.clientY,t:performance.now()}:null},{passive:true,capture:true});
+ art.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)&&dt<700){SWT=performance.now();exStep(dx<0?1:-1)}},{passive:true,capture:true});
+ art.addEventListener('pointercancel',()=>sw=null)}$('navNext').onclick=e=>{e.stopPropagation();if(performance.now()-SWT>400)exStep(1)};
 ['navPrev','navNext'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
 addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||sel>=0||e.target.closest('input,select,textarea,[contenteditable]'))return;e.preventDefault();const k=exStep(e.key==='ArrowRight'?1:-1);if(!k)return;const ks=[k],i=0;const b=document.querySelector(`#ex button[data-k="${ks[i]}"]`);if(b&&!b.closest('.exg.shut'))b.scrollIntoView({block:'nearest'})});
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
