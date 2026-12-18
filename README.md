@@ -16,10 +16,12 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 **v4** — instructions.
 - **Instructions box** (Build tab): paste a job and press **Run** to apply it and export. **Copy current** fills the box with what's on screen (design, magnets one per line, lights, physics, pose, export), ready to edit.
 - **Format** (JSON, every part optional):
-  `{"name": "Flower test", "design": "flower", "magnets": [{"x": 0, "y": 0, "d": 14, "pole": "N"}], "lights": {"count": 12, "radius": 78, "height": -50, "colors": "rainbow", "frame": "circle", "turn": "lights"}, "physics": {"magnetHeight": 10, "gap": 3, "glass": 1, "eyeDistance": 300, "refraction": 1, "grade": "N52", "brightness": 100}, "pose": 0.25, "export": {"type": "mp4", "quality": "4k", "turns": 10}}`
+  `{"name": "Flower test", "magnets": [{"x": 0, "y": 0, "d": 14, "pole": "N"}], "lights": {"count": 12, "radius": 78, "height": -50, "colors": "rainbow", "frame": "circle", "turn": "lights"}, "physics": {"magnetHeight": 10, "gap": 3, "glass": 1, "eyeDistance": 300, "refraction": 1, "brightness": 100}, "pose": 0.25, "export": {"type": "mp4", "quality": "4k", "turns": 10}}`
   - `export`: `{"type": "png", "size": 2000 | 4000 | 8192}`, `{"type": "svg"}`, or `{"type": "mp4", "quality": "4k" | "h264", "turns": 1 | 10 | 60}`.
   - `pose` is the position in the turn (0–1). `inner` on a magnet makes it a ring.
-- The exported file takes the job's `name`. Mistakes get a clear message and change nothing.
+- `design` (optional) starts from a design's defaults. Magnets are always N52.
+- The exported file takes the job's `name`, and **Copy current** keeps that name until another design is picked. Mistakes get a clear message and change nothing.
+- When the box is empty it shows a complete example with every setting.
 - The same text is meant for a server tool later (`window.fmsJob(text)` runs a job from a script).
 
 **v3.5 (stable)** — sound tuned.

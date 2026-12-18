@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #ex .chip.cur{border-color:#f0b65a;color:#f0b65a}
 .navb{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;z-index:4;width:16%;min-width:56px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,10,14,.45);color:rgba(233,228,218,.85);font:300 30px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.navb,.navb:active{background:transparent;border-color:transparent;color:transparent}.navb.prev{left:0}.navb.next{right:0}
 .exname{display:none}#app.focus .exname:not(:empty){display:block;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 100px);padding:5px 12px;border-radius:99px;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.1);color:#e9e4da;font:500 13px/1.3 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#app.focus .exname span{color:#8b8778;margin-left:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-#vidLen .chip.on,#motSel .chip.on{background:#f0b65a;color:#111}</style>
+#vidLen .chip.on,#motSel .chip.on{background:#f0b65a;color:#111}#jobTxt:placeholder-shown{min-height:360px!important}</style>
 </head>
 <body>
 <div id="app" data-outl="off">
@@ -118,7 +118,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <section class="pane" id="tPhys">
         <h3>Measure</h3><div id="probeCard"></div>
         <h3>Your setup</h3>
-        <label class="f">Magnet grade<select id="pGr"><option value="N35">N35 · Br ≈ 1.19 T</option><option value="N42">N42 · Br ≈ 1.30 T</option><option value="N52">N52 · Br ≈ 1.44 T</option></select></label>
+        
         <label class="f">Magnet height H · <b id="vpH"></b><input type="range" id="pH" min="2" max="25" step="1"></label>
         <label class="f">Gap from magnet tops to the cell, G · <b id="vpG"></b><input type="range" id="pG" min="0" max="20" step="0.5"></label>
         <label class="f">Bottom glass to fluid, g · <b id="vpGb"></b><input type="range" id="pGb" min="0.2" max="4" step="0.1"></label>
@@ -161,9 +161,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="vidProg" hidden><div style="height:10px;border-radius:6px;background:#22242c;overflow:hidden;margin-top:6px"><div id="vidBar" style="height:100%;width:0;background:#f0b65a;border-radius:6px"></div></div>
 <p id="vidPct" style="margin:8px 0 2px;font-weight:700"></p><p class="note" id="vidDet"></p><div class="chips" style="margin-top:8px"><button class="chip wide" id="vidStop">Stop export</button></div></div>
 <h3>Instructions</h3>
-<textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"design": "flower", "export": {"type": "png", "size": 4000}}' style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
+<textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{&#10; &quot;name&quot;: &quot;My design&quot;,&#10; &quot;magnets&quot;: [&#10;  {&quot;x&quot;: 0, &quot;y&quot;: 0, &quot;d&quot;: 14, &quot;pole&quot;: &quot;N&quot;},&#10;  {&quot;x&quot;: 26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;pole&quot;: &quot;S&quot;},&#10;  {&quot;x&quot;: -26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;inner&quot;: 4}&#10; ],&#10; &quot;lights&quot;: {&#10;  &quot;count&quot;: 12, &quot;radius&quot;: 78, &quot;height&quot;: -50,&#10;  &quot;colors&quot;: &quot;rainbow&quot;, &quot;frame&quot;: &quot;circle&quot;,&#10;  &quot;turn&quot;: &quot;lights&quot;},&#10; &quot;physics&quot;: {&#10;  &quot;magnetHeight&quot;: 10, &quot;gap&quot;: 3, &quot;glass&quot;: 1,&#10;  &quot;eyeDistance&quot;: 300, &quot;refraction&quot;: 1,&#10;  &quot;brightness&quot;: 100},&#10; &quot;pose&quot;: 0,&#10; &quot;export&quot;: {&quot;type&quot;: &quot;png&quot;, &quot;size&quot;: 4000}&#10;}" style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
 <div class="chips" style="margin-top:8px"><button class="chip wide" id="jobCopy">Copy current</button><button class="chip wide" id="jobRun">Run</button></div>
-<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p>
+<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white, two, fire, ice.</p>
         
         
         
@@ -2250,12 +2250,13 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
   JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
-  COLS=['rainbow','white','two','fire','ice'],GRADES=['N35','N42','N52'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
+  COLS=['rainbow','white','two','fire','ice'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
+ let JNAME=null,JNAMEX=undefined;/* the last job's name, kept until another design is picked */
  const r3=v=>Math.round(v*1e4)/1e4,r6=v=>Math.round(v*1e6)/1e6;
- function jobNow(){const j={name:(EX[curEx]&&EX[curEx].n)||'custom'};if(curEx&&EX[curEx])j.design=curEx;
+ function jobNow(){const j={name:(JNAME&&curEx===JNAMEX)?JNAME:((EX[curEx]&&EX[curEx].n)||'custom')};
   j.magnets=ART.map(a=>{const m={x:r3(a.x),y:r3(a.y),d:a.d,pole:a.f?'S':'N'};if(a.di)m.inner=a.di;return m});
   j.lights={count:S.N,radius:S.R,height:S.Z,colors:S.col,frame:S.frame,turn:MOT_()==='magnets'?'magnets':'lights'};
-  j.physics={magnetHeight:S.H,gap:S.G,glass:S.gb,eyeDistance:S.D,refraction:S.nRef,grade:S.grade,brightness:Math.round(S.dim*100)};
+  j.physics={magnetHeight:S.H,gap:S.G,glass:S.gb,eyeDistance:S.D,refraction:S.nRef,brightness:Math.round(S.dim*100)};
   j.pose=r6(ph);j.export={type:'png',size:4000};return j}
  function jobRun(txt){let j;try{j=JSON.parse(txt)}catch(e){throw'Not valid instructions: '+e.message}
   if(!j||typeof j!=='object'||Array.isArray(j))throw'Instructions must be one { … } block.';
@@ -2272,7 +2273,6 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   if(L.frame!=null){if(L.frame!=='circle'&&L.frame!=='square')throw'lights.frame must be "circle" or "square".';set.frame=L.frame}
   let turn=null;if(L.turn!=null){if(L.turn!=='lights'&&L.turn!=='magnets')throw'lights.turn must be "lights" or "magnets".';turn=L.turn==='magnets'?'magnets':'leds'}
   Object.entries(JOBP).forEach(([k,[s,lo,hi]])=>{if(P[k]!=null)set[s]=num(P[k],'physics.'+k,lo,hi)});
-  if(P.grade!=null){if(!GRADES.includes(P.grade))throw'physics.grade must be one of: '+GRADES.join(', ')+'.';set.grade=P.grade}
   if(P.brightness!=null)set.dim=num(P.brightness,'physics.brightness',20,160)/100;
   const pose=j.pose!=null?num(j.pose,'pose',0,1):null;
   let ex=null;if(j.export!=null){const E=j.export,t=String(E.type||'').toLowerCase();
@@ -2286,6 +2286,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   if(mags){ART.length=0;mags.forEach(a=>ART.push(a));curEx=null;document.querySelectorAll('#ex button.cur').forEach(b=>b.classList.remove('cur'));$('exName').textContent=j.name||'Custom'}
   Object.assign(S,set);if(turn){TURN=turn;__turnUI()}
   gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit();
+  JNAME=j.name||null;JNAMEX=curEx;if(j.name)$('exName').textContent=j.name;
   ph=pose!=null?pose:0;run=false;setPb();frame();
   if(ex){JOBNAME=(j.name||'').replace(/[^\w .-]/g,'').trim();
    if(ex.t==='png')document.querySelector(`[data-png="${ex.z}"]`).click();
@@ -2574,7 +2575,7 @@ let SWT=0;$('navPrev').onclick=e=>{e.stopPropagation();if(performance.now()-SWT>
 addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||sel>=0||e.target.closest('input,select,textarea,[contenteditable]'))return;e.preventDefault();const k=exStep(e.key==='ArrowRight'?1:-1);if(!k)return;const ks=[k],i=0;const b=document.querySelector(`#ex button[data-k="${ks[i]}"]`);if(b&&!b.closest('.exg.shut'))b.scrollIntoView({block:'nearest'})});
 const LK=['frame','N','R','Z','Rot','col','dim','G','H','grade','gb','D','nRef','B0'];const GR={N35:1190,N42:1300,N52:1440};
 const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]])),gid});
-function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
+function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});S.grade='N52';/* magnets are N52 */gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
 // ---- undo / redo / autosave
 const U=[],Rd=[];let lastS=null;
 function commit(){sheet();const s=JSON.stringify(state());if(s===lastS)return;if(lastS!==null){U.push(lastS);if(U.length>80)U.shift();Rd.length=0}lastS=s;try{localStorage.setItem('fms-state',s)}catch(e){}hist()}
@@ -2762,9 +2763,8 @@ function probeShow(){const el=$('probe');if(!probe||!ART.length){el.hidden=true;
 $('frm').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b||b.dataset.f===S.frame)return;S.frame=b.dataset.f;setUI();redraw(false);commit()};
 // ---- physics parameters
 const PP=[['pH','H',v=>v+' mm'],['pGb','gb',v=>(+v).toFixed(1)+' mm'],['pD','D',v=>v+' mm'],['pNr','nRef',v=>(+v).toFixed(2)],['pB0','B0',v=>v+' mT'],['pG','G',v=>v+' mm']];
-function physUI(){PP.forEach(([id,k,fm])=>{$(id).value=S[k];$('v'+id).textContent=fm(S[k])});$('pGr').value=S.grade;$('zcTxt').textContent=(S.H/2+S.G+S.gb).toFixed(1)}
+function physUI(){PP.forEach(([id,k,fm])=>{$(id).value=S[k];$('v'+id).textContent=fm(S[k])});$('zcTxt').textContent=(S.H/2+S.G+S.gb).toFixed(1)}
 PP.forEach(([id,k,fm])=>{$(id).oninput=e=>{S[k]=+e.target.value;$('v'+id).textContent=fm(S[k]);$('zcTxt').textContent=(S.H/2+S.G+S.gb).toFixed(1);redraw(true)};$(id).onchange=()=>{redraw(false);commit()}});
-$('pGr').onchange=e=>{S.grade=e.target.value;redraw(false);commit()};
 // ---- build sheet
 function sheet(){const zc=S.H/2+S.G+S.gb;
   $('shMag').innerHTML='<tr><th>#</th><th>x</th><th>y</th><th>Ø</th><th>Pole up</th></tr>'+ART.map((a,i)=>`<tr><td>${i+1}</td><td>${f1(a.x,1)}</td><td>${f1(a.y,1)}</td><td>${a.d}${a.di?' / '+a.di:''}</td><td>${a.f?'S':'N'}</td></tr>`).join('');
