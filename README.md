@@ -18,6 +18,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - **A singing bowl rings each time glowing lines touch and reconnect.** The moment is calculated from the same maths as the picture: for each LED the lines are where f = u·t − v·t = 0, and two lines touch exactly when a saddle point of f passes through 0. No guessing from the image, so sound and picture stay in step.
 - **Bigger rips ring louder.** The size of the loops that rip, taken from the curvature at the touching point, sets how hard the bowl is struck: big outer loops ring fully, small inner ones barely tap. Each sound sits left or right where the touch happens. A clearly bigger rip always rings, even right after a smaller one; the smallest touches stay audible.
 - **Picking a design starts from its defaults.** Settings changed while exploring (Physics, light frame, colours, brightness) no longer carry over to the next design; only the Turn choice (Lights or Magnets) is remembered.
+- **Normal loudness:** the biggest strikes peak just under full volume (a limiter keeps overlaps clean), so the device volume sets how loud it is. On iPhone it plays like media, so the silent switch doesn't mute it (newer Safari).
 - **One bowl, 288 Hz** (D in 432 tuning), with the soft, slightly beating overtones of a real bowl.
 
 **v2.2** — full screen on phones.

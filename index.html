@@ -2320,7 +2320,8 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  const SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>',SPK_ON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
  let snd=false,AC=null,OUT=null,SG=null,SGP=0,SE={key:'',smax:0,last:-9,lsz:0};const SGN=100;
  const sb=$$('snd'),setSb=()=>{sb.innerHTML=snd?SPK_ON:SPK_OFF;sb.setAttribute('aria-label',snd?'Sound on':'Sound off');sb.setAttribute('aria-pressed',snd)};setSb();
- sb.onclick=()=>{snd=!snd;if(snd&&!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;OUT=AC.createGain();OUT.gain.value=.8;OUT.connect(comp);comp.connect(AC.destination)}
+ sb.onclick=()=>{snd=!snd;if(snd&&!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}/* iPhone: play like media, even on silent */
+  AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.2;/* normal loudness; limiter keeps overlaps clean */OUT=AC.createGain();OUT.gain.value=5;OUT.connect(lim);lim.connect(AC.destination)}
   if(AC&&AC.state==='suspended')AC.resume();setSb();if(snd&&!run)toast('Press play to hear it')};
  function sgField(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,O=eye(),key=JSON.stringify([S.mag,zc,S.H,S.grade,S.B0,S.nRef,O,V.w,A.map(a=>[a.x,a.y,a.d,a.f,a.s])]);if(SG&&SG.key===key)return SG;
   const n=SGN,h=V.w/n,N=n*n,T=new Float32Array(N*3),Lr=new Float32Array(N),PX=new Float32Array(N),PY=new Float32Array(N),UT=new Float32Array(N);
