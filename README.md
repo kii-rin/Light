@@ -62,7 +62,7 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 - Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
 - LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colours, brightness
 - Measure: tap any point to read the exact field (Bx, By, Bz, |B|), needle tilt, and how close it is to each LED's glow condition
-- Physics settings: magnet grade, magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
+- Physics settings: magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
 - Build files: 1:1 printable placement template and CSV of all magnet, LED and eye positions
 - Undo/redo, autosave, precise-lines SVG, GPU PNG (2000/4000/8K) and MP4 video export
 - Sound: a singing bowl rung by the touching lines as the design turns
@@ -70,7 +70,7 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 ## Model
 Units are millimetres; origin at the centre of the fluid layer; z points toward the viewer.
 
-**Magnets.** Upright cylinders (or rings) with uniform axial magnetisation, remanence Br (N35 1.19 T, N42 1.30 T, N52 1.44 T), centred at depth z_c = H/2 + G + g below the fluid. The field of each is computed exactly (Derby & Olbert, *Am. J. Phys.* 78, 229 (2010)). With ρ the distance from the axis, z the height above the magnet centre, a the radius, b = H/2, z± = z ± b:
+**Magnets.** Upright cylinders (or rings) with uniform axial magnetisation, grade N52, remanence Br = 1.44 T, centred at depth z_c = H/2 + G + g below the fluid. The field of each is computed exactly (Derby & Olbert, *Am. J. Phys.* 78, 229 (2010)). With ρ the distance from the axis, z the height above the magnet centre, a the radius, b = H/2, z± = z ± b:
 
 ```
 B_rho = (Br/pi) [ a+ C(k+,1,1,-1) - a- C(k-,1,1,-1) ]
