@@ -160,6 +160,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <p class="note" id="vidEst"></p><p class="note" id="vidNote">Loops seamlessly. LEDs show only if the eye is on.</p></div>
 <div id="vidProg" hidden><div style="height:10px;border-radius:6px;background:#22242c;overflow:hidden;margin-top:6px"><div id="vidBar" style="height:100%;width:0;background:#f0b65a;border-radius:6px"></div></div>
 <p id="vidPct" style="margin:8px 0 2px;font-weight:700"></p><p class="note" id="vidDet"></p><div class="chips" style="margin-top:8px"><button class="chip wide" id="vidStop">Stop export</button></div></div>
+<h3>Instructions</h3>
+<textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"design": "flower", "export": {"type": "png", "size": 4000}}' style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
+<div class="chips" style="margin-top:8px"><button class="chip wide" id="jobCopy">Copy current</button><button class="chip wide" id="jobRun">Run</button></div>
+<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p>
         
         
         
@@ -2134,6 +2138,8 @@ $('zIn').onclick=()=>{zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{zoomAt(V.cx,
 
 // =============== Ferro Mandala Studio ===============
 const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
+/* a job's name becomes the next exported file's name */
+let JOBNAME='';const jobFile=n=>{if(!JOBNAME)return n;const r=JOBNAME+n.slice(n.lastIndexOf('.'));JOBNAME='';return r};
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
@@ -2241,6 +2247,55 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
  $$('turnReset').onclick=()=>{TURN=null;try{localStorage.removeItem('fms-turn')}catch(e){}ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
  document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
+ /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
+ const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
+  JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
+  COLS=['rainbow','white','two','fire','ice'],GRADES=['N35','N42','N52'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
+ const r3=v=>Math.round(v*1e4)/1e4,r6=v=>Math.round(v*1e6)/1e6;
+ function jobNow(){const j={name:(EX[curEx]&&EX[curEx].n)||'custom'};if(curEx&&EX[curEx])j.design=curEx;
+  j.magnets=ART.map(a=>{const m={x:r3(a.x),y:r3(a.y),d:a.d,pole:a.f?'S':'N'};if(a.di)m.inner=a.di;return m});
+  j.lights={count:S.N,radius:S.R,height:S.Z,colors:S.col,frame:S.frame,turn:MOT_()==='magnets'?'magnets':'lights'};
+  j.physics={magnetHeight:S.H,gap:S.G,glass:S.gb,eyeDistance:S.D,refraction:S.nRef,grade:S.grade,brightness:Math.round(S.dim*100)};
+  j.pose=r6(ph);j.export={type:'png',size:4000};return j}
+ function jobRun(txt){let j;try{j=JSON.parse(txt)}catch(e){throw'Not valid instructions: '+e.message}
+  if(!j||typeof j!=='object'||Array.isArray(j))throw'Instructions must be one { … } block.';
+  const num=(v,what,lo,hi)=>{if(typeof v!=='number'||!isFinite(v))throw what+' must be a number.';if(v<lo||v>hi)throw what+` must be between ${lo} and ${hi}.`;return v};
+  /* check everything first, change nothing until it all passes */
+  let key=null;if(j.design!=null){const q=String(j.design).toLowerCase().trim();key=Object.keys(EX).find(k=>k.toLowerCase()===q||(EX[k].n||'').toLowerCase()===q);if(!key)throw`Unknown design "${j.design}". Use a design's name as shown in the list.`}
+  let mags=null;if(j.magnets!=null){if(!Array.isArray(j.magnets)||!j.magnets.length)throw'"magnets" must be a list with at least one magnet.';
+   mags=j.magnets.map((m,i)=>{const w=`Magnet ${i+1}`;if(!m||typeof m!=='object')throw w+' must be { "x":…, "y":…, "d":… }.';const a={x:num(m.x,w+' x',-200,200),y:num(m.y,w+' y',-200,200),d:num(m.d,w+' size d',1,150)};
+    const p=String(m.pole==null?'N':m.pole).toUpperCase();if(p!=='N'&&p!=='S')throw w+' pole must be "N" or "S".';a.f=p==='S'?1:0;
+    if(m.inner!=null){a.di=num(m.inner,w+' inner',.5,a.d-.5)}return a})}
+  const L=j.lights||{},P=j.physics||{},set={};
+  Object.entries(JOBL).forEach(([k,[s,lo,hi]])=>{if(L[k]!=null)set[s]=num(L[k],'lights.'+k,lo,hi)});
+  if(L.colors!=null){if(!COLS.includes(L.colors))throw'lights.colors must be one of: '+COLS.join(', ')+'.';set.col=L.colors}
+  if(L.frame!=null){if(L.frame!=='circle'&&L.frame!=='square')throw'lights.frame must be "circle" or "square".';set.frame=L.frame}
+  let turn=null;if(L.turn!=null){if(L.turn!=='lights'&&L.turn!=='magnets')throw'lights.turn must be "lights" or "magnets".';turn=L.turn==='magnets'?'magnets':'leds'}
+  Object.entries(JOBP).forEach(([k,[s,lo,hi]])=>{if(P[k]!=null)set[s]=num(P[k],'physics.'+k,lo,hi)});
+  if(P.grade!=null){if(!GRADES.includes(P.grade))throw'physics.grade must be one of: '+GRADES.join(', ')+'.';set.grade=P.grade}
+  if(P.brightness!=null)set.dim=num(P.brightness,'physics.brightness',20,160)/100;
+  const pose=j.pose!=null?num(j.pose,'pose',0,1):null;
+  let ex=null;if(j.export!=null){const E=j.export,t=String(E.type||'').toLowerCase();
+   if(t==='png'){const z=E.size==null?4000:E.size;if(!PNGS.includes(z))throw'export.size for PNG must be one of: '+PNGS.join(', ')+'.';ex={t,z}}
+   else if(t==='svg')ex={t};
+   else if(t==='mp4'){const qu=String(E.quality||'4k').toLowerCase(),tu=E.turns==null?1:E.turns;if(qu!=='4k'&&qu!=='h264')throw'export.quality for MP4 must be "4k" or "h264".';if(!TURNS.includes(tu))throw'export.turns must be one of: '+TURNS.join(', ')+'.';ex={t,qu,tu}}
+   else throw'export.type must be "png", "svg" or "mp4".'}
+  if(j.name!=null&&typeof j.name!=='string')throw'"name" must be text.';
+  /* apply */
+  if(key)load(key);
+  if(mags){ART.length=0;mags.forEach(a=>ART.push(a));curEx=null;document.querySelectorAll('#ex button.cur').forEach(b=>b.classList.remove('cur'));$('exName').textContent=j.name||'Custom'}
+  Object.assign(S,set);if(turn){TURN=turn;__turnUI()}
+  gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit();
+  ph=pose!=null?pose:0;run=false;setPb();frame();
+  if(ex){JOBNAME=(j.name||'').replace(/[^\w .-]/g,'').trim();
+   if(ex.t==='png')document.querySelector(`[data-png="${ex.z}"]`).click();
+   else if(ex.t==='svg')$('saveSvg').click();
+   else{document.querySelector(`#vidLen [data-t="${ex.tu}"]`).click();$$(ex.qu==='4k'?'vid4k':'vid2k').click()}}
+  return ex?'Exporting '+(ex.t==='png'?'PNG '+ex.z+' px':ex.t==='svg'?'SVG':'MP4 '+(ex.qu==='4k'?'4K':'H.264')+', '+ex.tu+' turn'+(ex.tu>1?'s':''))+'…':'Applied. Add "export" to save a file.'}
+ const jobText=j=>'{\n'+Object.entries(j).map(([k,v])=>' '+JSON.stringify(k)+': '+(Array.isArray(v)?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v))).join(',\n')+'\n}';/* one magnet per line */
+ $$('jobCopy').onclick=()=>{$$('jobTxt').value=jobText(jobNow());$$('jobMsg').textContent='Filled with what\'s on screen. Edit it, then Run.'};
+ $$('jobRun').onclick=()=>{const m=$$('jobMsg');try{m.textContent=jobRun($$('jobTxt').value);m.style.color=''}catch(e){m.textContent=String(e);m.style.color='#ff8a8a'}};
+ window.fmsJob=txt=>jobRun(typeof txt==='string'?txt:JSON.stringify(txt));/* for the server tool */
  $('ov').style.transformOrigin='50% 50%';
  /* full screen: real where the browser allows it (Mac, iPad, Android), full-screen style view elsewhere (iPhone Safari) */
  (()=>{const app=$('app'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,full=()=>!!fsEl()||app.classList.contains('pfs');let t=0;
@@ -2321,9 +2376,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    await w.close();await rd;const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,N);dv.setUint32(4,N);ih[8]=8;ih[9]=2;
    const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',ih)];for(const z of out)parts.push(...chunk('IDAT',z));parts.push(...chunk('IEND',new Uint8Array(0)));
    return new Blob(parts,{type:'image/png'})}finally{E.free()}}
- document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30);return}
+ document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,jobFile(`ferro-mandala-${stamp()}.png`));toast('PNG saved')}}),30);return}
   busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
-   const name=`ferro-mandala-${stamp()}.png`;if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
+   const name=jobFile(`ferro-mandala-${stamp()}.png`);if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
   catch(e){console.error(e);toast('PNG failed: '+(e.message||e))}finally{busy=false;run=wasRun;setPb();frame()}});
  /* ---------- MP4 export: own hidden renderer, overlapped draw / copy / encode ---------- */
  
@@ -2372,7 +2427,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    ptxt.textContent='Finishing…';await enc.flush();
    if(T>1){const TURN=Math.round(NF*1e6/FPS);for(let r=1;r<T;r++){if(abort)throw'stop';for(const[d,type,ts,du]of keep)mux.addVideoChunkRaw(d,type,ts+r*TURN,du);ptxt.textContent=`Adding turn ${r+1} of ${T}…`;await yld()}}
    mux.finalize();const blob=wr.blob();
-   const name=((document.querySelector('#ex button.cur')?.textContent)||'ferro-mandala').replace(/[^\w .-]/g,'').trim()+' rotating LEDs '+(W>3000?'4K':W+'px')+(T>1?' '+T*per/60+' min':'')+'.mp4';
+   const name0=((document.querySelector('#ex button.cur')?.textContent)||'ferro-mandala').replace(/[^\w .-]/g,'').trim()+' rotating LEDs '+(W>3000?'4K':W+'px')+(T>1?' '+T*per/60+' min':'')+'.mp4',name=jobFile(name0);
    const secs=(performance.now()-t0)/1000;
    prog.hidden=true;vbox.hidden=false;vn.textContent=`Ready: ${C.label}, ${T>1?T*per/60+' min':per+' s'}, ${Math.round(blob.size/1e6)} MB, made in ${fmt(secs)}${blank?' · warning: blank end frame':''}`;
    if(dlc){try{await dlc.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('Could not save the video')}}
@@ -2690,7 +2745,7 @@ function svgText(px=2000){const s=$('svg').cloneNode(true);if(!EXPLED)s.querySel
 if(px==='100%'){s.setAttribute('style','position:absolute;inset:0;margin:auto;width:100vmin;height:100vmin;max-width:100%;max-height:100%');const vb=s.getAttribute('viewBox').split(' '),bg=s.querySelector('rect[fill="#05060a"]');if(bg){bg.setAttribute('x',vb[0]);bg.setAttribute('y',vb[1]);bg.setAttribute('width',vb[2]);bg.setAttribute('height',vb[3])}}s.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);if($('app').dataset.outl!=='off'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=noLed(ov.innerHTML).replace(/ class="mg on"/g,' class="mg"').replace(/ stroke-dasharray="[^"]*"/g,'').replace(/font-family="[^"]*"/g,'font-family="Helvetica,Arial,sans-serif"').replace(/<g pointer-events="none" stroke="#f0b65a".*?<\/g>/,'');s.appendChild(g)}return new XMLSerializer().serializeToString(s)}
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
+$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),jobFile(`ferro-mandala-${stamp()}.svg`));toast('SVG saved')},30)};
 function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size/4)));hiRes(()=>{txt=svgText(size)},g);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x){toast('This browser can’t make an image that large; try 4000 px or a computer');return}x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
 const decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}

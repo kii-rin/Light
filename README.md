@@ -13,6 +13,15 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4** — instructions.
+- **Instructions box** (Build tab): paste a job and press **Run** to apply it and export. **Copy current** fills the box with what's on screen (design, magnets one per line, lights, physics, pose, export), ready to edit.
+- **Format** (JSON, every part optional):
+  `{"name": "Flower test", "design": "flower", "magnets": [{"x": 0, "y": 0, "d": 14, "pole": "N"}], "lights": {"count": 12, "radius": 78, "height": -50, "colors": "rainbow", "frame": "circle", "turn": "lights"}, "physics": {"magnetHeight": 10, "gap": 3, "glass": 1, "eyeDistance": 300, "refraction": 1, "grade": "N52", "brightness": 100}, "pose": 0.25, "export": {"type": "mp4", "quality": "4k", "turns": 10}}`
+  - `export`: `{"type": "png", "size": 2000 | 4000 | 8192}`, `{"type": "svg"}`, or `{"type": "mp4", "quality": "4k" | "h264", "turns": 1 | 10 | 60}`.
+  - `pose` is the position in the turn (0–1). `inner` on a magnet makes it a ring.
+- The exported file takes the job's `name`. Mistakes get a clear message and change nothing.
+- The same text is meant for a server tool later (`window.fmsJob(text)` runs a job from a script).
+
 **v3.5 (stable)** — sound tuned.
 - **Touches further from the centre ring louder.** The innermost layer plays at 1/(number of layers), so busy designs stay as loud as simple ones.
 - **Medium volume**, with a limiter so overlapping strikes stay clean.
