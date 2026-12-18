@@ -44,7 +44,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--mute);font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.fx p{margin:6px 0;font-size:14px;color:var(--ink)}.fx .eq{font-family:'STIX Two Math','Cambria Math',Georgia,serif;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-x:auto}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tb th{color:var(--mute);font-weight:600}.tbw{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}#probe{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);width:min(100%,calc(100dvh - 56px - 32px));min-height:44px}#probe span{flex:1}#probe[hidden]{display:none}.stagearea{flex-direction:column}
+.fx p{margin:6px 0;font-size:14px;color:var(--ink)}.fx .eq{font-family:'STIX Two Math','Cambria Math',Georgia,serif;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-x:auto}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tb th{color:var(--mute);font-weight:600}#probe{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);width:min(100%,calc(100dvh - 56px - 32px));min-height:44px}#probe span{flex:1}#probe[hidden]{display:none}.stagearea{flex-direction:column}
 .exh{flex-basis:100%;font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}.exh:first-child{margin-top:0}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <button class="ib" id="outl" aria-pressed="false" aria-label="Show magnets and lights"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="ib" id="focus" aria-pressed="false" aria-label="Focus view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="ib" id="share" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span class="lbl">Share</span></button><button class="ib" id="snd" aria-label="Sound off" aria-pressed="false"></button>
+    <button class="ib" id="playBtn" aria-label="Pause"></button><button class="ib" id="snd" aria-label="Sound off" aria-pressed="false"></button>
     <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
   </header>
   <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg><button class="navb prev" id="navPrev" aria-label="Previous example">‹</button><button class="navb next" id="navNext" aria-label="Next example">›</button><div class="exname" id="exName" aria-live="polite"></div></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </aside>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div hidden><div class="stage"></div><input id="pT" value="0"><b id="vT"></b><b id="vG"></b><select id="pM"><option value="custom">custom</option></select><span id="tag"></span><button id="zOut"></button><button id="zR"></button><button id="zIn"></button></div>
+<div hidden><div class="stage"></div><input id="pT" value="0"><b id="vT"></b><b id="vG"></b><select id="pM"><option value="custom">custom</option></select><button id="zOut"></button><button id="zR"></button><button id="zIn"></button></div>
 <script>"use strict";
 var Mp4Muxer = (() => {
   var __defProp = Object.defineProperty;
@@ -2056,7 +2056,7 @@ function cylB(a,b,Br,rho,z){const B0=Br/Math.PI,zp=z+b,zm=z-b;
 </script>
 <script>
 {
-const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=120,B0=16,SIG=.022,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id),W=120,B0=16,SIG=.022,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={labels:false,mag:'pole',single:false,rect:false,N:8,R:58,Z:-40,Rot:0,col:'rainbow',T:0,A:0,D:300,G:3,needles:false,dim:1,picks:[]};
 const hue=h=>[.5+.5*Math.cos(2*Math.PI*h),.5+.5*Math.cos(2*Math.PI*(h-1/3)),.5+.5*Math.cos(2*Math.PI*(h-2/3))];
 function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];default:return hue(k/n)}}
@@ -2071,10 +2071,7 @@ const ARR={
  hex:Array.from({length:6},(_,k)=>({x:28*Math.cos(k*Math.PI/3),y:28*Math.sin(k*Math.PI/3),d:16,f:k%2})),
  tufaile:[...Array.from({length:6},(_,k)=>({x:40*Math.cos(Math.PI/2+k*Math.PI/3),y:40*Math.sin(Math.PI/2+k*Math.PI/3),d:20,f:k%2?0:1})),
           ...Array.from({length:6},(_,k)=>({x:17*Math.cos(Math.PI/2+k*Math.PI/3),y:17*Math.sin(Math.PI/2+k*Math.PI/3),d:10,f:k%2?1:0}))]};
-const NAMES={pole:'One pole',ring:'Ring magnet',nested:'Nested rings · N · S · N',pairA:'Two magnets attracting · N beside S',pairR:'Two magnets repelling · N beside N',quad:'Four magnets · N S N S square',hex:'Six magnets · alternating ring',tufaile:'Twelve magnets · Tufaile Fig. 1 layout',bar:'Bar magnet on its side'};
-const BAR=()=>Phys.build({shape:'block',grade:'N52',w:10,l:25,t:10,x:0,y:0,rot:0,axis:'plane'});
-const physOf=a=>a.di?Phys.build({shape:'ring',grade:'N52',d:a.d,di:a.di,l:10,x:a.x,y:a.y,rot:0,axis:'vert',flip:!!a.f}):Phys.build({shape:'cylinder',grade:'N52',d:a.d,l:10,x:a.x,y:a.y,rot:0,axis:'vert',flip:!!a.f});
-const msC={};const mags=()=>msC[S.mag]||(msC[S.mag]=S.mag==='bar'?[BAR()]:ARR[S.mag].map(physOf));
+
 // radial profile of one upright magnet at the glass: B_rho(r), B_z(r); fine near, coarser far
 const PF={},R1=60,H1=.02,R2=240,H2=.2,K1=Math.round(R1/H1),K2=Math.round((R2-R1)/H2);
 function profile(a,zc){const key=[a.d,a.di||0,zc,S.H,S.grade].join('|');if(PF[key])return PF[key];const Br=GR[S.grade],b=S.H/2,n=K1+K2+1,br=new Float64Array(n),bz=new Float64Array(n);
@@ -2085,13 +2082,12 @@ function prof(P,r,out){let u,k;if(r<R1){u=r/H1}else{u=K1+(r-R1)/H2}if(u>K1+K2-2)
 function region(){const t=S.rect?1:Math.max(.25,Math.cos(S.T*Math.PI/180)),a=-S.A*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   let X=V.cx,Y=-V.cy;const u=c*X+s*Y,v=-s*X+c*Y,u2=u/t;X=c*u2-s*v;Y=s*u2+c*v;return[X-V.w/2,-Y+V.w/2,V.w]}
 function fieldFor(G){const N=NGRID,[gx0,gy1,gw]=region(),key=[S.mag,G.toFixed(1),N,gx0.toPrecision(8),gy1.toPrecision(8),gw.toPrecision(8)].join('|');if(cache.has(key))return cache.get(key);if(cache.size>40)cache.clear();
-  const ms=[],zc=S.H/2+G+S.gb,x0=gx0,y1=gy1,d=gw/(N-1),F=new Float32Array(N*N*3),ok=new Uint8Array(N*N),Bv=[0,0,0];
-  if(S.mag!=='bar'){const L=ARR[S.mag].map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),o=[0,0];
+  const zc=S.H/2+G+S.gb,x0=gx0,y1=gy1,d=gw/(N-1),F=new Float32Array(N*N*3),ok=new Uint8Array(N*N);
+  {const L=ARR[S.mag].map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),o=[0,0];
     for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const x=x0+i*d,q=j*N+i;let bx=0,by=0,bz=0;
       for(const l of L){const dx=x-l.a.x,dy=y-l.a.y,r=Math.hypot(dx,dy);prof(l.P,r,o);if(r>0){bx+=l.sg*o[0]*dx/r;by+=l.sg*o[0]*dy/r}bz+=l.sg*o[1]}
       F[q*3]=bx;F[q*3+1]=by;F[q*3+2]=bz;ok[q]=1}}}
-  else for(let j=0;j<N;j++)for(let i=0;i<N;i++){const B=Phys.field(ms,x0+i*d,y1-j*d,zc,Bv),q=j*N+i;if(B){F[q*3]=B[0];F[q*3+1]=B[1];F[q*3+2]=B[2];ok[q]=1}}
-  const f={F,ok,N,x0,y1,d,ms,m:ms[0],zc};cache.set(key,f);return f}
+  const f={F,ok,N,x0,y1,d,zc};cache.set(key,f);return f}
 function eye(){const t=S.T*Math.PI/180,a=S.A*Math.PI/180;return[S.D*Math.sin(t)*Math.cos(a),S.D*Math.sin(t)*Math.sin(a),S.D*Math.cos(t)]}
 const rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')})`;
 function loops(fd,src){const{F,ok,N,x0,y1,d}=fd,O=eye(),f=new Float32Array(N*N),Lw=new Float32Array(N*N),out=[],K=V.w/120,dec=Math.max(2,Math.ceil(-Math.log10(K))+2),WB=(HQ?[WMAX]:[.15,.23,.32,WMAX]).map(v=>v*K),OB=HQ?Array.from({length:40},(_,i)=>Math.pow((i+1)/40,1.6)):Array.from({length:12},(_,i)=>Math.pow((i+1)/12,1.6));
@@ -2116,77 +2112,32 @@ function draw(){const K=V.w/120,vb=`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`,
     h+=`<g stroke-width="${.55*K}" stroke-linecap="round">${p}</g>${dots}`}
   S.picks.forEach(pk=>{h+=`<circle cx="${pk[0]}" cy="${-pk[1]}" r="${2.2*K}" fill="none" stroke="#ffd27a" stroke-width="${.6*K}"/>`});
   h+=`</g>`;const svg=$('svg');svg.setAttribute('viewBox',vb);zui();svg.innerHTML=h;if(window.__afterDraw)__afterDraw()}
-// cone sketches for step 4
-function sketch(id,x,y,s){const fd=fieldFor(S.G),B=Phys.field(fd.ms,x,y,fd.zc,[0,0,0]),bm=Math.hypot(...B),t=B.map(v=>v/bm),O=eye(),o=[O[0]-x,O[1]-y,O[2]],on=Math.hypot(...o),dv=[x-s.x,y-s.y,-s.z],dn=Math.hypot(...dv);
-  const inc=Math.acos(Math.abs(dv.reduce((a,v,i)=>a+v*t[i],0)/dn)),eA=Math.acos(Math.abs(o.reduce((a,v,i)=>a+v*t[i],0)/on));
-  const sv=$(id),Wd=sv.clientWidth||160,Hh=150,cx=Wd/2,cy=Hh*.55,r=Math.min(Wd,Hh)*.42,tA=Math.atan2(t[2],Math.hypot(t[0],t[1])),dir=a=>[Math.cos(a),-Math.sin(a)];const nd=dir(tA),c1=dir(tA+inc),c2=dir(tA-inc),ea=dir(tA+eA),col=rgb(s.c);
-  sv.setAttribute('viewBox',`0 0 ${Wd} ${Hh}`);
-  sv.innerHTML=`<line x1="${cx-nd[0]*r*.5}" y1="${cy-nd[1]*r*.5}" x2="${cx+nd[0]*r*.5}" y2="${cy+nd[1]*r*.5}" stroke="#eceef2" stroke-width="4" stroke-linecap="round"/><line x1="${cx-c1[0]*r}" y1="${cy-c1[1]*r}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="2"/><path d="M${cx} ${cy}L${cx+c1[0]*r} ${cy+c1[1]*r}M${cx} ${cy}L${cx+c2[0]*r} ${cy+c2[1]*r}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+ea[0]*r}" y2="${cy+ea[1]*r}" stroke="#ffd27a" stroke-width="2"/><circle cx="${cx+ea[0]*r}" cy="${cy+ea[1]*r}" r="5" fill="none" stroke="#ffd27a" stroke-width="2"/>`;
-  return[inc*180/Math.PI,eA*180/Math.PI]}
-function findOnLoop(s){const fd=fieldFor(S.G),O=eye();let best=null;for(let a=0;a<360;a+=4)for(let r=12;r<55;r+=.5){const x=r*Math.cos(a*Math.PI/180),y=r*Math.sin(a*Math.PI/180),B=Phys.field(fd.ms,x,y,fd.zc,[0,0,0]);if(!B)continue;const bm=Math.hypot(...B),t=B.map(v=>v/bm),o=[O[0]-x,O[1]-y,O[2]],on=Math.hypot(...o),dv=[x-s.x,y-s.y,-s.z],dn=Math.hypot(...dv),g=Math.abs(o.reduce((q,v,i)=>q+v*t[i],0)/on-dv.reduce((q,v,i)=>q+v*t[i],0)/dn);if(lang(bm/B0)>.3&&(!best||g<best.g))best={x,y,g}}return best}
-// tweening + per-step scripts
-let paused=false,target={},tw=null,loopFn=null,raf=0,last=0;
-const lerp=(a,b,t)=>a+(b-a)*t;
-function go(cfg,fn){cfg=Object.assign({mag:'pole',single:false,rect:false,labels:false},cfg);if(!cfg.keepView){V.cx=0;V.cy=0;V.w=120}delete cfg.keepView;const from={...S},keys=Object.keys(cfg).filter(k=>typeof cfg[k]==='number');Object.keys(cfg).forEach(k=>{if(typeof cfg[k]!=='number')S[k]=cfg[k]});
-  tw={from,to:cfg,keys,t0:performance.now(),dur:reduce?1:900};loopFn=fn||null;if(!raf)raf=requestAnimationFrame(tick)}
-function tick(now){raf=0;let busy=false;
-  if(tw){const f=Math.min(1,(now-tw.t0)/tw.dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;tw.keys.forEach(k=>{S[k]=k==='G'?(f<1?tw.from.G:tw.to.G):lerp(tw.from[k],tw.to[k],e)});if(f>=1)tw=null;busy=true}
-  if(loopFn&&!reduce&&!paused){loopFn(now);busy=true}
-  NGRID=busy?120:170;draw();if(busy)raf=requestAnimationFrame(tick);else{NGRID=170;draw()}}
-const T0=()=>performance.now();
-const STEPS=[];const STEPS0=[
- ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[]},now=>{S.Rot=(now/60)%360});$('tag').textContent='8 LEDs · one magnet pole'},
- ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:.12,needles:true,picks:[]});$('tag').textContent='Needle directions along the glass'},
- ()=>{go({N:1,R:55,Z:-40,T:0,A:0,G:3,dim:1,col:'white',needles:false,picks:[]},now=>{S.Rot=(now/40)%360});$('tag').textContent='One LED circling the ring'},
- ()=>{go({N:1,R:55,Z:-40,T:0,A:0,G:3,dim:1,col:'white',needles:false,Rot:0});setTimeout(()=>{const s=leds()[0],on=findOnLoop(s),rr=Math.hypot(on.x,on.y),aa=Math.atan2(on.y,on.x)+Math.PI*.55,off={x:rr*.8*Math.cos(aa),y:rr*.8*Math.sin(aa)};S.picks=[[on.x,on.y],[off.x,off.y]];const a=sketch('skOn',on.x,on.y,s),b=sketch('skOff',off.x,off.y,s);$('capOn').textContent=`On the loop: ${a[0].toFixed(0)}° in, ${a[1].toFixed(0)}° to eye, glows`;$('capOff').textContent=`Off the loop: ${b[0].toFixed(0)}° in, ${b[1].toFixed(0)}° to eye, dark`;draw()},reduce?0:950);$('tag').textContent='Two test points'},
- ()=>{const seq=[1,2,4,8];let i=0,t=T0();go({N:1,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{if(now-t>1400){i=(i+1)%seq.length;t=now;S.N=seq[i]}$('tag').textContent=Math.round(S.N)+' LED'+(S.N>1?'s':'')})},
- ()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{S.Z=-80+60*Math.sin(now/1300);$('tag').textContent=`Lights ${Math.round(-S.Z)} mm below the cell`})},
- ()=>{go({N:8,R:58,Z:-40,T:35,A:0,G:3,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{S.A=(now/45)%360;$('tag').textContent=`Eye tilted 35°, from ${Math.round(S.A)}°`})},
- ()=>{const seq=[2,6,12,6];let i=0,t=T0();go({N:8,R:58,Z:-40,T:0,A:0,G:2,dim:1,col:'rainbow',needles:false,picks:[],Rot:0},now=>{if(now-t>1800){i=(i+1)%seq.length;t=now;S.G=seq[i]}$('tag').textContent=`Magnet ${S.G} mm below the cell`})},
- ()=>{go({N:8,R:60,Z:40,T:0,A:0,G:3,dim:1,col:'ice',needles:false,picks:[],Rot:0},now=>{S.Rot=(now/80)%360});$('tag').textContent='Lights 40 mm above the cell'},
- ()=>{go({N:24,R:80,Z:-60,T:0,A:0,G:3,dim:1,col:'fire',needles:false,picks:[]},now=>{S.Rot=(now/90)%360});$('tag').textContent='24 LEDs'},
- ()=>{go({labels:true,mag:$('pM').value,N:+$('pN').value,Z:+$('pZ').value,R:+$('pR').value,T:+$('pT').value,A:$('pM').value==='bar'?90:0,G:+$('pG').value,dim:1,col:$('pC').value,needles:false,picks:[],Rot:0});play();$('tag').textContent='Your mandala'}];
-STEPS0.forEach((f,i)=>STEPS[i]=f);
-STEPS[11]=()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',rect:true,picks:[],Rot:0},now=>{S.T=44.5-44.5*Math.cos(now/1800);$('tag').textContent=`Eye tilted ${Math.round(S.T)}° (drawn face-on)`})};
-STEPS[12]=()=>{const seq=[[2,'a point'],[18,'a circle'],[27,'an ellipse'],[53,'an open curve'],[69,'a parabola'],[77,'a wider parabola']];let i=0,t=performance.now();
-  go({mag:'bar',single:true,N:1,T:2,A:90,G:3,dim:1,col:'white',rect:true,picks:[],Rot:0},now=>{if(now-t>2200){i=(i+1)%seq.length;t=now;S.T=seq[i][0]}$('tag').textContent=`Eye at ${seq[i][0]}° · photos showed ${seq[i][1]}`})};
-STEPS[13]=()=>{go({N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0});$('tag').textContent='8 LEDs · one magnet pole';start3d()};
-const DT=[16,0];
-STEPS[14]=()=>{let ph=0,t0=performance.now();const lerpV=z=>{V.w=120/z;V.cx=DT[0]*(1-1/z);V.cy=DT[1]*(1-1/z)};
-  go({mag:'ring',N:8,R:58,Z:-40,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0},now=>{const e=now-t0;
-   if(ph===0){$('tag').textContent='Ring magnet · 8 LEDs';if(e>3500){ph=1;t0=now;S.mag='nested'}}
-   else if(ph===1){$('tag').textContent='Nested rings · N · S · N';if(e>3500){ph=2;t0=now}}
-   else if(ph===2){const f=Math.min(1,e/6000),z=Math.pow(40,f*f*(3-2*f));lerpV(z);$('tag').textContent=`Diving in · ${z<10?z.toFixed(1):Math.round(z)}×`;if(e>8500){ph=3;t0=now}}
-   else{const f=Math.min(1,e/2500),z=Math.pow(40,1-f*f*(3-2*f));lerpV(z);$('tag').textContent='Back out';if(f>=1){ph=0;t0=now;S.mag='ring';V.cx=V.cy=0;V.w=120}}})};
-STEPS[15]=()=>{const seq=['pairA','pairR','quad','hex','tufaile'];let i=0,t0=performance.now();
-  go({mag:seq[0],labels:true,N:12,R:78,Z:-50,T:0,A:0,G:3,dim:1,col:'rainbow',picks:[],Rot:0},now=>{if(now-t0>4200){i=(i+1)%seq.length;t0=now;S.mag=seq[i]}S.Rot=(now/120)%360;$('tag').textContent=NAMES[S.mag]})};
 function play(){const f=[['N','pN',v=>v],['Z','pZ',v=>(v>0?'+':'')+v+' mm'],['R','pR',v=>v+' mm'],['T','pT',v=>v+'°'],['G','pG',v=>v+' mm']];f.forEach(([k,id,fm])=>$('v'+k).textContent=fm(+$(id).value))}
-[['pN','N'],['pZ','Z'],['pR','R'],['pT','T'],['pG','G']].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;loopFn=null;tw=null;play();draw()});$('pM').onchange=e=>{S.mag=e.target.value;S.A=e.target.value==='bar'?90:0;draw()};
+[['pN','N'],['pZ','Z'],['pR','R'],['pT','T'],['pG','G']].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;play();draw()});$('pM').onchange=e=>{S.mag=e.target.value;S.A=0;draw()};
 const stage=document.querySelector('.stage'),svgE=$('svg');let zt=0;
 function zui(){const z=120/V.w;$('zR').textContent=(z<10?(+z.toFixed(1)):Math.round(z))+'×';stage.classList.toggle('zoomed',V.w<119.9)}
 function setView(cx,cy,w){w=Math.min(120,Math.max(.12,w));if(w>=119.9){cx=0;cy=0;w=120}const lim=60;V.cx=Math.max(-lim,Math.min(lim,cx));V.cy=Math.max(-lim,Math.min(lim,cy));V.w=w;
-  svgE.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);zui();clearTimeout(zt);zt=setTimeout(()=>{if(!raf)draw()},80)}
-function stopAuto(){if(cur===14){loopFn=null;tw=null}}
+  svgE.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);zui();clearTimeout(zt);zt=setTimeout(draw,80)}
 const toW=(x,y)=>{const r=svgE.getBoundingClientRect();return[V.cx-V.w/2+(x-r.left)/r.width*V.w,V.cy+V.w/2-(y-r.top)/r.height*V.w,(x-r.left)/r.width,(y-r.top)/r.height]};
 function zoomAt(px,py,f){const w=Math.min(120,Math.max(.12,V.w/f)),k=w/V.w;setView(px-(px-V.cx)*k,py-(py-V.cy)*k,w)}
-stage.addEventListener('wheel',e=>{e.preventDefault();stopAuto();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,Math.exp(-e.deltaY*.0015))},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,Math.exp(-e.deltaY*.0015))},{passive:false});
 const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zbar'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2||V.w<119.9){try{stage.setPointerCapture(e.pointerId)}catch(_){}}g0=null});
 stage.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);const pts=[...P.values()];
-  if(pts.length===2){const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2,dist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);if(!g0){const[ax,ay]=toW(mx,my);g0={dist,w:V.w,ax,ay}}stopAuto();
+  if(pts.length===2){const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2,dist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);if(!g0){const[ax,ay]=toW(mx,my);g0={dist,w:V.w,ax,ay}}
     const w=Math.min(120,Math.max(.12,g0.w*g0.dist/Math.max(dist,1))),[, ,fx,fy]=toW(mx,my);setView(g0.ax-(fx-.5)*w,g0.ay+(fy-.5)*w,w)}
-  else if(pts.length===1&&V.w<119.9){if(!g0){g0={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy}}if(g0.x===undefined)return;stopAuto();const r=svgE.getBoundingClientRect();setView(g0.cx-(e.clientX-g0.x)/r.width*V.w,g0.cy+(e.clientY-g0.y)/r.height*V.w,V.w)}});
+  else if(pts.length===1&&V.w<119.9){if(!g0){g0={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy}}if(g0.x===undefined)return;const r=svgE.getBoundingClientRect();setView(g0.cx-(e.clientX-g0.x)/r.width*V.w,g0.cy+(e.clientY-g0.y)/r.height*V.w,V.w)}});
 const up=e=>{if(!P.has(e.pointerId))return;const moved=g0&&g0.x!==undefined&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)>6;P.delete(e.pointerId);g0=null;
-  if(e.type==='pointerup'&&P.size===0&&!moved){const n=performance.now();if(n-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){stopAuto();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,3);tapT=0}else{tapT=n;tapX=e.clientX;tapY=e.clientY}}};
+  if(e.type==='pointerup'&&P.size===0&&!moved){const n=performance.now();if(n-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,3);tapT=0}else{tapT=n;tapX=e.clientX;tapY=e.clientY}}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-$('zIn').onclick=()=>{stopAuto();zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{stopAuto();zoomAt(V.cx,V.cy,1/2.5)};$('zR').onclick=()=>{stopAuto();setView(0,0,120)};$('pC').onchange=e=>{S.col=e.target.value;draw()};
+$('zIn').onclick=()=>{zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{zoomAt(V.cx,V.cy,1/2.5)};$('zR').onclick=()=>{setView(0,0,120)};$('pC').onchange=e=>{S.col=e.target.value;draw()};
 
 // =============== Ferro Mandala Studio ===============
 const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
- const MAXL=64,NP=K1+K2+1;let MROT=0,TURN=(()=>{try{return localStorage.getItem('fms-turn')}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();let EXPO=window.__expoBase||4.32;window.__setExpo=v=>{EXPO=v};
+ const MAXL=64,NP=K1+K2+1;let MROT=0,TURN=(()=>{try{return localStorage.getItem('fms-turn')}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
  /* ---------- shaders: MODE 0 = live field, 1 = write field (t,L), 2 = glow from stored field ---------- */
  const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
@@ -2279,11 +2230,11 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  $('svg').after(cv);
  let R=null;try{R=makeR(cv)}catch(e){console.error(e)}
  const hs=document.createElement('style');document.head.appendChild(hs);
- function show(){const on=!!R&&S.mag!=='bar';hs.textContent=(on?'#svg{visibility:hidden}.art{background:#000}':'#glc{display:none}')+'#app[data-outl="off"] #svg .led{display:none}#app[data-outl="off"] #ov [stroke="rgba(240,182,90,.35)"]{display:none}'}
- function frame(){if(busy)return;setAng(ph*360);show();if(R&&S.mag!=='bar'){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
+ function show(){const on=!!R;hs.textContent=(on?'#svg{visibility:hidden}.art{background:#000}':'#glc{display:none}')+'#app[data-outl="off"] #svg .led{display:none}#app[data-outl="off"] #ov [stroke="rgba(240,182,90,.35)"]{display:none}'}
+ function frame(){if(busy)return;setAng(ph*360);show();if(R){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
  const prev=window.__afterDraw;window.__afterDraw=()=>{if(prev)prev();if(!busy)requestAnimationFrame(frame)};
  /* ---------- play / pause ---------- */
- const PAUSE='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',pb=$$('share');
+ const PAUSE='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',pb=$$('playBtn');
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
@@ -2296,7 +2247,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const x=document.createElement('button');x.id='fsx';x.type='button';x.setAttribute('aria-label','Leave full screen');x.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';app.appendChild(x);
   const wake=()=>{if(!full()){app.classList.remove('idle');return}app.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(full())app.classList.add('idle')},3000)};
   ['mousemove','mousedown','keydown','touchstart'].forEach(e=>document.addEventListener(e,wake,{passive:true}));
-  new MutationObserver(wake).observe($('exName'),{childList:true,characterData:true,subtree:true});window.__wake=wake;
+  new MutationObserver(wake).observe($('exName'),{childList:true,characterData:true,subtree:true});
   const enterP=()=>{app.classList.add('pfs');wake();window.scrollTo(0,0);requestAnimationFrame(()=>dispatchEvent(new Event('resize')))};
   const leave=()=>{clearTimeout(t);app.classList.remove('idle');if(fsEl()){const q=document.exitFullscreen||document.webkitExitFullscreen;if(q){try{const p=q.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
    if(app.classList.contains('pfs')){app.classList.remove('pfs');if(app.classList.contains('focus'))$$('focus').click();requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}};
@@ -2311,7 +2262,6 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const F=['#app:fullscreen','#app:-webkit-full-screen','#app.pfs'];
   const st=document.createElement('style');st.textContent='#fsx{display:none}#app.pfs{position:fixed;inset:0;z-index:9999;overflow:hidden}'+F.map(f=>`${f}{background:#000;width:100%;height:100%}${f} header.bar{display:none!important}${f} #fsx{display:grid;place-items:center;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:10000;width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.08);color:rgba(233,228,218,.7);transition:opacity .6s;opacity:1}${f}.idle #fsx{opacity:0;pointer-events:none}${f} .exname:not(:empty){display:block!important;position:fixed!important;left:auto!important;top:auto!important;right:28px!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;transform:none!important;max-width:60vw!important;background:transparent!important;border:0!important;padding:0!important;color:rgba(233,228,218,.55)!important;font:500 14px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.02em;transition:opacity .6s;opacity:1}${f}.idle .exname{opacity:0}${f}.idle,${f}.idle *{cursor:none!important}${f} .exname span{color:rgba(139,135,120,.6)}${f} .stagearea{min-height:100vh;min-height:100dvh;padding:0;background:#000;display:flex;align-items:center;justify-content:center}${f} .art{width:min(100vw,100vh)!important;width:min(100vw,100dvh)!important;border-radius:0}${f} #glc{border-radius:0}`).join('');document.head.appendChild(st)})();
 
- window.__mt=p=>{ph=p;run=false;setPb();frame()};
 
  /* ---------- sound: a singing bowl rings each time glowing lines touch ----------
     For each light the glowing lines are where f = u·t − v·t = 0, the same maths as the picture.
@@ -2342,7 +2292,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    cur.forEach(s=>{let best=null,bd=9;pv.forEach(p=>{const d=Math.abs(p.i-s.i)+Math.abs(p.j-s.j);if(d<bd){bd=d;best=p}});
     const clear=Math.abs(s.f)>s.eps?Math.sign(s.f):0;/* hysteresis: only a clear crossing counts */
     s.sg=best&&bd<=2?best.sg:0;
-    if(clear){if(s.sg&&clear!==s.sg){const q=s.j*n+s.i,x=G.PX[q],y=G.PY[q],w=G.Lr[q]/(G.lmax||1)*lum,h2=G.h*G.h,fxx=(f[q+1]-2*f[q]+f[q-1])/h2,fyy=(f[q+n]-2*f[q]+f[q-n])/h2,fxy=(f[q+n+1]-f[q+n-1]-f[q-n+1]+f[q-n-1])/(4*h2),sz=1/Math.sqrt(Math.sqrt(Math.abs(fxx*fyy-fxy*fxy))+1e-9);if(w>=.02)ev.push({sz,x:x*Math.cos(mr)-y*Math.sin(mr),y:x*Math.sin(mr)+y*Math.cos(mr),mx:x,my:y,w,led:k,up:clear>0})}s.sg=clear}});
+    if(clear){if(s.sg&&clear!==s.sg){const q=s.j*n+s.i,x=G.PX[q],y=G.PY[q];if(G.Lr[q]/(G.lmax||1)*lum>=.02)ev.push({x:x*Math.cos(mr)-y*Math.sin(mr),mx:x,my:y})}s.sg=clear}});
    G.prev.set(k,cur)});return ev}
  /* singing bowl at 288 Hz (D in 432 tuning), soft overtones at the ratios of a real bowl, each a slightly split pair */
  const BOWL_R=[1,2.76,5.40,8.93],BOWL_A=[1,.28,.07,.015],BOWL_D=[9,5,2.6,1.4];
@@ -2355,8 +2305,6 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   let best=-1,px=0;ev.forEach(x=>{const r=Math.hypot(x.mx,x.my);SE.Rmax=Math.max(SE.Rmax,r);const v=Math.max(1/SE.NL,r/SE.Rmax);if(v>best){best=v;px=x.x}});
   const t=AC.currentTime;if(t-SE.last<.06&&best<SE.lv*1.25)return;/* a clearly louder touch always rings */SE.last=t;SE.lv=best;bowl(288,px/(V.w*.5)*.8,t,best)}
  function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}requestAnimationFrame(loop)}
- /* ---------- test hook: stored field vs live field, same pixels? ---------- */
- window.__cmpCache=(W=512)=>{const c=document.createElement('canvas'),E=makeR(c),a=new Uint8Array(W*W*4),b=new Uint8Array(W*W*4);E.live(W,W,true);E.read(W,W,a);const ok=E.cache(W,W,true);E.cached(W,W,true);E.read(W,W,b);let mx=0,n=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d){n++;if(d>mx)mx=d}}E.free();return{cacheOk:ok,maxDiff:mx,diffValues:n,total:a.length}};
  let dlc=null;(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).then(d=>{dlc=d}).catch(()=>{});
  /* ---------- PNG export from the GPU: bands under Safari's canvas limit, written by our own PNG encoder ---------- */
  const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2373,11 +2321,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    await w.close();await rd;const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,N);dv.setUint32(4,N);ih[8]=8;ih[9]=2;
    const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',ih)];for(const z of out)parts.push(...chunk('IDAT',z));parts.push(...chunk('IEND',new Uint8Array(0)));
    return new Blob(parts,{type:'image/png'})}finally{E.free()}}
- window.__pngGPU=pngGPU;
- window.__bandCheck=(N=1024,H=128)=>{const c1=document.createElement('canvas'),A=makeR(c1),a=new Uint8Array(N*N*4);A.live(N,N,true);A.read(N,N,a);A.free();
-  const c2=document.createElement('canvas'),B=makeR(c2),b=new Uint8Array(N*N*4),px=new Uint8Array(N*H*4);for(let y0=0;y0<N;y0+=H){const h=Math.min(H,N-y0);B.band(N,N,y0,h);B.read(N,h,px);b.set(px.subarray(0,N*h*4),y0*N*4)}B.free();
-  let n=0,mx=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d){n++;if(d>mx)mx=d}}return{diffValues:n,maxDiff:mx,total:a.length}};
- document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R||S.mag==='bar'){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30);return}
+ document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30);return}
   busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
    const name=`ferro-mandala-${stamp()}.png`;if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
   catch(e){console.error(e);toast('PNG failed: '+(e.message||e))}finally{busy=false;run=wasRun;setPb();frame()}});
@@ -2402,12 +2346,12 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   let E=null,enc=null;
   try{const direct=typeof OffscreenCanvas!=='undefined'&&'transferToImageBitmap' in OffscreenCanvas.prototype;
    const ec=direct?new OffscreenCanvas(W,W):document.createElement('canvas');E=makeR(ec);if(!E)throw new Error('no WebGL 2 for export');
-   const FL=!direct,t0=performance.now(),cached=MOT_()!=='magnets'&&E.cache(W,W,FL),tField=performance.now()-t0;
+   const FL=!direct,t0=performance.now(),cached=MOT_()!=='magnets'&&E.cache(W,W,FL);
    const wr=blobWriter(),{Muxer,StreamTarget}=window.Mp4Muxer;
    const mux=new Muxer({target:new StreamTarget({onData:wr.onData,chunked:true}),video:{codec:C.mux,width:W,height:W,frameRate:FPS},fastStart:false});
    const keep=T>1?[]:null;let err=null;
    enc=new VideoEncoder({output:(c,m)=>{mux.addVideoChunk(c,m);if(keep){const d=new Uint8Array(c.byteLength);c.copyTo(d);keep.push([d,c.type,c.timestamp,c.duration])}},error:e=>{err=e}});enc.configure(cfg);
-   const buf=direct?null:new Uint8Array(W*W*4),fly=[],probe=null;let i=0,e=0,tDraw=0,tCopy=0,tWait=0,blank=0,lastUI=0,hidT=0,hid0=0;
+   const buf=direct?null:new Uint8Array(W*W*4),fly=[];let i=0,e=0,tDraw=0,tCopy=0,tWait=0,blank=0,lastUI=0;
    const check=()=>E.readRows(W)===0;
    const ui=async(now)=>{lastUI=now;const fr=e/NF,el=(now-t0)/1000;bar.style.width=(fr*100).toFixed(1)+'%';
      ptxt.textContent=`${Math.floor(fr*100)} % · ${fr>.02?'about '+fmt(el/fr*(1-fr))+' left':'estimating time left…'}`;
@@ -2431,7 +2375,6 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    const name=((document.querySelector('#ex button.cur')?.textContent)||'ferro-mandala').replace(/[^\w .-]/g,'').trim()+' rotating LEDs '+(W>3000?'4K':W+'px')+(T>1?' '+T*per/60+' min':'')+'.mp4';
    const secs=(performance.now()-t0)/1000;
    prog.hidden=true;vbox.hidden=false;vn.textContent=`Ready: ${C.label}, ${T>1?T*per/60+' min':per+' s'}, ${Math.round(blob.size/1e6)} MB, made in ${fmt(secs)}${blank?' · warning: blank end frame':''}`;
-   window.__lastVideo={name,size:blob.size,label:C.label,cached,direct,secs,draw:tDraw/NF,copy:tCopy/NF,wait:tWait/NF,field:tField,blank,turns:T,blob};
    if(dlc){try{await dlc.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('Could not save the video')}}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
   }catch(x){if(x==='stop'){vn.textContent='Export stopped.'}else{console.error(x);toast('Video failed: '+(x.message||x));vn.textContent=NOTE}}
@@ -2657,10 +2600,10 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 $('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
 $('focus').onclick=()=>{$('app').classList.toggle('focus');
 $('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
-// ---- save / share
+// ---- save
 function rdp(pts,eps){if(pts.length<3)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let mi=-1,md=eps;const ax=pts[a][0],ay=pts[a][1],dx=pts[b][0]-ax,dy=pts[b][1]-ay,L2=dx*dx+dy*dy||1e-12;for(let i=a+1;i<b;i++){const u=Math.max(0,Math.min(1,((pts[i][0]-ax)*dx+(pts[i][1]-ay)*dy)/L2)),dd=Math.hypot(pts[i][0]-ax-u*dx,pts[i][1]-ay-u*dy);if(dd>md){md=dd;mi=i}}if(mi>0){keep[mi]=1;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])}
 var CUT=.001,HQ=false,LINE=false,WMAX=.45,FADE=false,EXT=0;
-function fitView(){const kv={...V},n=NGRID;V.cx=0;V.cy=0;V.w=440;NGRID=110;cache.clear();EXT=0;if(S.dim>0&&ART.length)loops(fieldFor(S.G),leds());NGRID=n;cache.clear();const half=Math.max(30,Math.min(220,EXT+5));let m=0;ART.forEach(a=>m=Math.max(m,Math.abs(a.x)+a.d/2+3,Math.abs(a.y)+a.d/2+3));const O=eye();leds().forEach(s=>{if(s.z>=O[2])return;const k=O[2]/(O[2]-s.z);m=Math.max(m,Math.abs(O[0]+k*(s.x-O[0]))+6,Math.abs(O[1]+k*(s.y-O[1]))+6)});m=Math.min(m,230);V.cx=0;V.cy=0;V.w=2*Math.max(half,m);if(ov)ov.setAttribute('viewBox',`${-V.w/2} ${-V.w/2} ${V.w} ${V.w}`)}
+function fitView(){const n=NGRID;V.cx=0;V.cy=0;V.w=440;NGRID=110;cache.clear();EXT=0;if(S.dim>0&&ART.length)loops(fieldFor(S.G),leds());NGRID=n;cache.clear();const half=Math.max(30,Math.min(220,EXT+5));let m=0;ART.forEach(a=>m=Math.max(m,Math.abs(a.x)+a.d/2+3,Math.abs(a.y)+a.d/2+3));const O=eye();leds().forEach(s=>{if(s.z>=O[2])return;const k=O[2]/(O[2]-s.z);m=Math.max(m,Math.abs(O[0]+k*(s.x-O[0]))+6,Math.abs(O[1]+k*(s.y-O[1]))+6)});m=Math.min(m,230);V.cx=0;V.cy=0;V.w=2*Math.max(half,m);if(ov)ov.setAttribute('viewBox',`${-V.w/2} ${-V.w/2} ${V.w} ${V.w}`)}
 function chain(segs){const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),m=new Map();segs.forEach((s,i)=>{for(const k of [key(s[0],s[1]),key(s[2],s[3])]){let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}});const used=new Uint8Array(segs.length),out=[];
  for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=1;const head=[],tail=[[segs[i][2],segs[i][3]]];let st=[segs[i][0],segs[i][1]];
   for(const dir of [0,1]){let e=dir?st:tail[tail.length-1];for(;;){const k=key(e[0],e[1]),c=(m.get(k)||[]).find(j=>!used[j]);if(c===undefined)break;used[c]=1;const s=segs[c];e=key(s[0],s[1])===k?[s[2],s[3]]:[s[0],s[1]];(dir?head:tail).push(e)}}
@@ -2723,7 +2666,7 @@ const fmt=v=>{const r=Math.round(v*100)/100;return(Object.is(r,-0)?0:r).toString
 function pathD(line){const N=line.nodes,P=q=>fmt(q[0])+' '+fmt(-q[1]);let d='M'+P(N[0].p);const n=N.length-(line.closed?0:1);
   for(let i=0;i<n;i++){const a=N[i],b=N[(i+1)%N.length];if(!a.c1||!b.c2){d+='L'+P(b.p);continue}d+='C'+P(a.c1)+' '+P(b.c2)+' '+P(b.p)}return d+(line.closed?'Z':'')}
 return{traceLED,pathD}})();
-function lineSvg(px){if(S.mag!=='bar'&&S.dim>0)return tracedSvg(px);const n=NGRID;LINE=true;cache.clear();NGRID=Math.min(1000,Math.round(600*Math.max(1,V.w/150)));let ps;try{ps=S.dim>0?loops(fieldFor(S.G),leds()):[]}finally{LINE=false;NGRID=n;cache.clear()}
+function lineSvg(px){if(S.dim>0)return tracedSvg(px);const n=NGRID;LINE=true;cache.clear();NGRID=Math.min(1000,Math.round(600*Math.max(1,V.w/150)));let ps;try{ps=S.dim>0?loops(fieldFor(S.G),leds()):[]}finally{LINE=false;NGRID=n;cache.clear()}
  const col=c=>rgb(c.map(v=>.3+.7*v)),f=v=>(+v.toFixed(3)).toString();let b=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${-V.w/2} ${-V.w/2} ${V.w} ${V.w}"><title>Ferro Mandala: glow condition curves (mm)</title><rect x="${-V.w/2}" y="${-V.w/2}" width="${V.w}" height="${V.w}" fill="#05060a"/><g fill="none" stroke-width="${(.28*V.w/120).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round">`;
  const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),closedOnly=segs=>{const ok=new Set();for(const s of chain(segs)){if(Math.hypot(s[0][0]-s[s.length-1][0],s[0][1]-s[s.length-1][1])<1e-6)s.forEach(q=>ok.add(key(q[0],q[1])))}return segs.filter(s=>ok.has(key(s[0],s[1]))&&ok.has(key(s[2],s[3])))};
  for(const p of ps)p.raw=closedOnly(p.raw);
@@ -2747,12 +2690,9 @@ function svgText(px=2000){const s=$('svg').cloneNode(true);if(!EXPLED)s.querySel
 if(px==='100%'){s.setAttribute('style','position:absolute;inset:0;margin:auto;width:100vmin;height:100vmin;max-width:100%;max-height:100%');const vb=s.getAttribute('viewBox').split(' '),bg=s.querySelector('rect[fill="#05060a"]');if(bg){bg.setAttribute('x',vb[0]);bg.setAttribute('y',vb[1]);bg.setAttribute('width',vb[2]);bg.setAttribute('height',vb[3])}}s.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);if($('app').dataset.outl!=='off'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=noLed(ov.innerHTML).replace(/ class="mg on"/g,' class="mg"').replace(/ stroke-dasharray="[^"]*"/g,'').replace(/font-family="[^"]*"/g,'font-family="Helvetica,Arial,sans-serif"').replace(/<g pointer-events="none" stroke="#f0b65a".*?<\/g>/,'');s.appendChild(g)}return new XMLSerializer().serializeToString(s)}
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-if($('saveSvgGlow'))$('saveSvgGlow').onclick=()=>{toast('Rendering…');setTimeout(()=>{let txt;hiRes(()=>{txt=svgText('100%')});dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-glow-${stamp()}.svg`);toast('Glow SVG saved')},30)};$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
+$('fadeBtn').onclick=()=>{FADE=!FADE;$('fadeBtn').setAttribute('aria-pressed',FADE);$('fadeBtn').textContent='Fade line ends in SVG · '+(FADE?'on':'off')};$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),`ferro-mandala-${stamp()}.svg`);toast('SVG saved')},30)};
 function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size/4)));hiRes(()=>{txt=svgText(size)},g);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x){toast('This browser can’t make an image that large; try 4000 px or a computer');return}x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
-document.querySelectorAll('[data-png]').forEach(b=>b.onclick=()=>{toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,`ferro-mandala-${stamp()}.png`);toast('PNG saved')}}),30)});
-const enc=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-$('share').onclick=async()=>{const st=state();st.m=st.m.map(a=>[a.x,a.y,a.d,a.f,a.g||0,a.k||0,a.n||0]);const url=location.href.split('#')[0]+'#s='+enc(JSON.stringify(st));
-  try{if(navigator.share&&innerWidth<820){await navigator.share({title:'My ferro mandala',url});return}await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){history.replaceState(null,'','#s='+url.split('#s=')[1]);toast('Link is in the address bar')}};
+const decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 // ---- exact field at a point (direct, no table)
 function Bat(x,y){const zc=S.H/2+S.G+S.gb,Br=GR[S.grade],b=S.H/2;let bx=0,by=0,bz=0;for(const a of ART){const dx=x-a.x,dy=y-a.y,r=Math.max(1e-6,Math.hypot(dx,dy)),sg=a.f?-1:1;let[p,q]=cylB(a.d/2,b,Br,r,zc);if(a.di){const[p2,q2]=cylB(a.di/2,b,Br,r,zc);p-=p2;q-=q2}bx+=sg*p*dx/r;by+=sg*p*dy/r;bz+=sg*q}return[bx,by,bz]}

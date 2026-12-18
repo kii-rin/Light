@@ -18,6 +18,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - **Medium volume**, with a limiter so overlapping strikes stay clean.
 - **Easier design changes:** the left and right tap areas run the full height of the picture, and swiping left or right changes the design.
 - **Full screen shows the design's name** for 3 seconds when it opens.
+- **Code cleanup:** removed leftovers from earlier versions (the old guided explainer, the bar magnet, share-link code, glow-SVG export, test hooks). Nothing changes in use; the file is about 11 KB smaller.
 
 **v3** — sound.
 - **Speaker button** (top bar) turns sound on; it plays while the design turns.
