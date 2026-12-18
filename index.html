@@ -2318,9 +2318,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
     Two lines touch and reconnect exactly when a saddle point of f passes through 0.
     The size of the loops that rip (from the curvature there) sets how hard the bowl is struck. */
  const SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>',SPK_ON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
- let snd=false,AC=null,OUT=null,SG=null,SGP=0,SE={key:'',smax:0,last:-9,lsz:0};const SGN=100;
+ let snd=false,AC=null,OUT=null,SG=null,SGP=0,SE={key:'',last:-9,lv:0};const SGN=100;
  const sb=$$('snd'),setSb=()=>{sb.innerHTML=snd?SPK_ON:SPK_OFF;sb.setAttribute('aria-label',snd?'Sound on':'Sound off');sb.setAttribute('aria-pressed',snd)};setSb();
- sb.onclick=()=>{snd=!snd;if(snd&&!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.2;/* normal loudness; limiter keeps overlaps clean */OUT=AC.createGain();OUT.gain.value=5;OUT.connect(lim);lim.connect(AC.destination)}
+ sb.onclick=()=>{snd=!snd;if(snd&&!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.2;/* normal loudness; limiter keeps overlaps clean */OUT=AC.createGain();OUT.gain.value=3.2;OUT.connect(lim);lim.connect(AC.destination)}
   if(AC&&AC.state==='suspended')AC.resume();setSb();if(snd&&!run)toast('Press play to hear it')};
  function sgField(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,O=eye(),key=JSON.stringify([S.mag,zc,S.H,S.grade,S.B0,S.nRef,O,V.w,A.map(a=>[a.x,a.y,a.d,a.f,a.s])]);if(SG&&SG.key===key)return SG;
   const n=SGN,h=V.w/n,N=n*n,T=new Float32Array(N*3),Lr=new Float32Array(N),PX=new Float32Array(N),PY=new Float32Array(N),UT=new Float32Array(N);
@@ -2349,9 +2349,11 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  function bowl(f,pan,t,vel){let out=OUT;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,pan));p.connect(OUT);out=p}
   BOWL_R.forEach((R,k)=>[0,1].forEach(j=>{const o=AC.createOscillator(),g=AC.createGain(),d=BOWL_D[k]/4*.6;o.frequency.value=f*R+(j?(.6+.5*k):0);o.connect(g);g.connect(out);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07*BOWL_A[k]*vel,t+.015);g.gain.setTargetAtTime(0,t+.015,d);o.start(t);o.stop(t+.015+d*6)}))}
- function soundTick(){if(!snd||!AC)return;const ev=saddleEvents();if(SE.key!==SG.key)SE={key:SG.key,smax:0,last:-9,lsz:0};if(!ev.length)return;
-  let big=ev[0];ev.forEach(x=>{if(x.sz>big.sz)big=x});SE.smax=Math.max(big.sz,SE.smax*.9995);/* biggest rip so far in this design, slowly forgotten */
-  const t=AC.currentTime;if(t-SE.last<.06&&big.sz<SE.lsz*1.25)return;/* a clearly bigger rip always rings */SE.last=t;SE.lsz=big.sz;bowl(288,big.x/(V.w*.5)*.8,t,.08+.92*Math.pow(Math.min(1,big.sz/SE.smax),2.2))}
+ function soundTick(){if(!snd||!AC)return;const ev=saddleEvents();
+  if(SE.key!==SG.key){const A=ARR[S.mag]||[];SE={key:SG.key,last:-9,lv:0,NL:new Set(A.map(a=>Math.round(Math.hypot(a.x,a.y)/3))).size+1,Rmax:Math.max(10,1.4*Math.max(0,...A.map(a=>Math.hypot(a.x,a.y))))}}
+  if(!ev.length)return;/* further from the centre = louder; the innermost layer is 1/(number of layers) */
+  let best=-1,px=0;ev.forEach(x=>{const r=Math.hypot(x.mx,x.my);SE.Rmax=Math.max(SE.Rmax,r);const v=Math.max(1/SE.NL,r/SE.Rmax);if(v>best){best=v;px=x.x}});
+  const t=AC.currentTime;if(t-SE.last<.06&&best<SE.lv*1.25)return;/* a clearly louder touch always rings */SE.last=t;SE.lv=best;bowl(288,px/(V.w*.5)*.8,t,best)}
  function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}requestAnimationFrame(loop)}
  /* ---------- test hook: stored field vs live field, same pixels? ---------- */
  window.__cmpCache=(W=512)=>{const c=document.createElement('canvas'),E=makeR(c),a=new Uint8Array(W*W*4),b=new Uint8Array(W*W*4);E.live(W,W,true);E.read(W,W,a);const ok=E.cache(W,W,true);E.cached(W,W,true);E.read(W,W,b);let mx=0,n=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d){n++;if(d>mx)mx=d}}E.free();return{cacheOk:ok,maxDiff:mx,diffValues:n,total:a.length}};
