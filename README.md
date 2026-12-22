@@ -13,6 +13,11 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.2** — pen-plotter SVG.
+- **SVG export is layered by pen colour:** one layer per exact colour, labelled with a colour name and hex (e.g. "1 · violet #b552ea"), readable as layers in Inkscape and AxiDraw-style plotters. The export message and the file's description list the pens in order.
+- **Order for dark paper:** dimmest colours first, brightest last, so bright ink lands on top. Inside each layer lines go from the outside in, each starting where the pen just stopped. Line positions are unchanged.
+- **Gold and Silver lights** added to the colour choices (also `"gold"` / `"silver"` in Instructions).
+
 **v4.1** — cleanup.
 - **Physics → How close to a real cell:** rewritten in four short points. The shapes come from the real field, not design; the glow rule is the same reflection test published ferrocell simulations use to match photos; one LED over one magnet draws a circle within 2–3 %, egg-shaped when the LED is low.
 - **Exports:** PNG 2000 px button and "Fade line ends in SVG" removed; LED lights in exports are off by default; MP4 buttons are now 2K (H.264) left, 4K (HEVC) right.
