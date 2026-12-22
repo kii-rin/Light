@@ -13,6 +13,8 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.4** — Silver/gold lights: one colour choice where LEDs alternate silver and gold (replaces the separate Gold and Silver). SVG export gives two pens, gold then silver. Instructions: `"colors": "silvergold"`.
+
 **v4.3** — SVG ready for Silhouette / Illustrator.
 - **US Letter page:** the SVG is 8.5 × 11 in (215.9 × 279.4 mm), design centred and scaled to fit a 7.5 in square, lines 0.4 mm. No background rectangle, so cutters and plotters only draw the lines.
 - **Illustrator-friendly groups:** no blend mode (lines were showing as transparent), one top-level group per pen named like `pen-1_pale-sky-blue_afe4ff`; in Illustrator use Layers menu → Release to Layers (Sequence) to turn them into layers. Clearer colour names (true greys only are "silver").
@@ -21,7 +23,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 **v4.2** — pen-plotter SVG.
 - **SVG export is layered by pen colour:** one layer per exact colour, labelled with a colour name and hex (e.g. "1 · violet #b552ea"), readable as layers in Inkscape and AxiDraw-style plotters. The export message and the file's description list the pens in order.
 - **Order for dark paper:** dimmest colours first, brightest last, so bright ink lands on top. Inside each layer lines go from the outside in, each starting where the pen just stopped. Line positions are unchanged.
-- **Gold and Silver lights** added to the colour choices (also `"gold"` / `"silver"` in Instructions).
+- **Gold and Silver lights** added to the colour choices (combined into Silver/gold in v4.4).
 
 **v4.1** — cleanup.
 - **Physics → How close to a real cell:** rewritten in four short points. The shapes come from the real field, not design; the glow rule is the same reflection test published ferrocell simulations use to match photos; one LED over one magnet draws a circle within 2–3 %, egg-shaped when the LED is low.
