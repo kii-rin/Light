@@ -13,6 +13,11 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.1** — cleanup.
+- **Physics → How close to a real cell:** rewritten in four short points. The shapes come from the real field, not design; the glow rule is the same reflection test published ferrocell simulations use to match photos; one LED over one magnet draws a circle within 2–3 %, egg-shaped when the LED is low.
+- **Exports:** PNG 2000 px button and "Fade line ends in SVG" removed; LED lights in exports are off by default; MP4 buttons are now 2K (H.264) left, 4K (HEVC) right.
+- **Designs:** removed four near-copies (Cyclohexane, Ammonia, Sulfur trioxide, Borazine), each within 2 mm of another design's layout. 112 designs.
+
 **v4** — instructions.
 - **Instructions box** (Build tab): paste a job and press **Run** to apply it and export. **Copy current** fills the box with what's on screen (design, magnets one per line, lights, physics, pose, export), ready to edit.
 - **Format** (JSON, every part optional):
