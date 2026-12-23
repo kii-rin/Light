@@ -14,6 +14,10 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Version
 
+**v4.13** — About tab.
+- **About** tab: what this project is, the Ferrocell and its inventor Timm A. Vanderelli, why the lines appear, and credits for the research and tools used.
+- Physics tab cites Gardi and Snyder 2024 by name; video library license notice restored.
+
 **v4.12** — new name, cleanup.
 - **Renamed to Magnetic Field Simulator** (page title, header, exports, installed app name).
 - **Leftovers removed:** an old zoom system and hidden stand-in controls that no longer did anything, settings that were saved but never read back, and the unused `cyl.js` file.
