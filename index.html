@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ferro Mandala Studio</title>
+<title>Magnetic Field Simulator</title>
 <meta name="description" content="Make light art with a virtual ferrocell: arrange magnets, set a ring of LEDs, and save the computed pattern as SVG or PNG.">
 <meta name="theme-color" content="#0c0d11"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,13 +15,13 @@ button{font:inherit;color:inherit}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr);height:100dvh}
 .bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 10px 0 16px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);background:var(--bg)}
 .brand{display:flex;align-items:center;gap:10px;font:700 17px Archivo,Inter,sans-serif;margin-right:auto;white-space:nowrap}
-.brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c);box-shadow:0 0 12px rgba(240,182,90,.5)}
+.brand i{flex:none;width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c);box-shadow:0 0 12px rgba(240,182,90,.5)}
 .ib{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer}
 .ib:hover{background:var(--panel2)}.ib:disabled{opacity:.35;cursor:default;background:none}
 .ib[aria-pressed=true]{background:var(--panel2);border-color:var(--line)}
 .ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.pri{background:var(--acc);color:#1b1408;font-weight:600}
-.lbl{font-size:14px}@media(max-width:560px){.lbl{display:none}}@media(max-width:440px){.brand span{display:none}.bar{gap:2px;padding-left:12px}}
+.lbl{font-size:14px}@media(max-width:560px){.lbl{display:none}}@media(max-width:680px){.brand span{display:none}.bar{gap:2px;padding-left:12px}}
 .stagearea{display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative}
 .art{position:relative;width:min(100%,calc(100dvh - 56px - 32px));aspect-ratio:1/1;background:#05060a;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -71,7 +71,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <body>
 <div id="app" data-outl="off">
   <header class="bar">
-    <div class="brand"><i aria-hidden="true"></i><span>Ferro Mandala</span></div>
+    <div class="brand"><i aria-hidden="true"></i><span>Magnetic Field Simulator</span></div>
     <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <button class="ib" id="outl" aria-pressed="false" aria-label="Show magnets and lights"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </aside>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div hidden><div class="stage"></div><input id="pT" value="0"><b id="vT"></b><b id="vG"></b><select id="pM"><option value="custom">custom</option></select><button id="zOut"></button><button id="zR"></button><button id="zIn"></button></div>
+
 <script>"use strict";
 var Mp4Muxer = (() => {
   var __defProp = Object.defineProperty;
@@ -2118,40 +2118,23 @@ function draw(){const K=V.w/120,vb=`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`,
   if(S.needles){const{F,ok,N,x0,y1,d}=fd,st=Math.round(N/16);let p='',dots='';for(let j=st>>1;j<N;j+=st)for(let i=st>>1;i<N;i+=st){const q=j*N+i;if(!ok[q])continue;const bx=F[q*3],by=F[q*3+1],bz=F[q*3+2],hh=Math.hypot(bx,by),mm=Math.hypot(hh,bz)||1,len=st*d*.45*(hh/mm),x=x0+i*d,y=y1-j*d,a=Math.min(1,lang(mm/B0)*1.3);if(hh/mm<.12)dots+=`<circle cx="${x}" cy="${-y}" r="${.45*K}" fill="rgba(255,255,255,${a})"/>`;else p+=`<path d="M${x-bx/hh*len} ${-(y-by/hh*len)}L${x+bx/hh*len} ${-(y+by/hh*len)}" stroke="rgba(255,255,255,${a.toFixed(2)})"/>`}
     h+=`<g stroke-width="${.55*K}" stroke-linecap="round">${p}</g>${dots}`}
   S.picks.forEach(pk=>{h+=`<circle cx="${pk[0]}" cy="${-pk[1]}" r="${2.2*K}" fill="none" stroke="#ffd27a" stroke-width="${.6*K}"/>`});
-  h+=`</g>`;const svg=$('svg');svg.setAttribute('viewBox',vb);zui();svg.innerHTML=h;if(window.__afterDraw)__afterDraw()}
-function play(){const f=[['N','pN',v=>v],['Z','pZ',v=>(v>0?'+':'')+v+' mm'],['R','pR',v=>v+' mm'],['T','pT',v=>v+'°'],['G','pG',v=>v+' mm']];f.forEach(([k,id,fm])=>$('v'+k).textContent=fm(+$(id).value))}
-[['pN','N'],['pZ','Z'],['pR','R'],['pT','T'],['pG','G']].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;play();draw()});$('pM').onchange=e=>{S.mag=e.target.value;S.A=0;draw()};
-const stage=document.querySelector('.stage'),svgE=$('svg');let zt=0;
-function zui(){const z=120/V.w;$('zR').textContent=(z<10?(+z.toFixed(1)):Math.round(z))+'×';stage.classList.toggle('zoomed',V.w<119.9)}
-function setView(cx,cy,w){w=Math.min(120,Math.max(.12,w));if(w>=119.9){cx=0;cy=0;w=120}const lim=60;V.cx=Math.max(-lim,Math.min(lim,cx));V.cy=Math.max(-lim,Math.min(lim,cy));V.w=w;
-  svgE.setAttribute('viewBox',`${V.cx-V.w/2} ${-V.cy-V.w/2} ${V.w} ${V.w}`);zui();clearTimeout(zt);zt=setTimeout(draw,80)}
-const toW=(x,y)=>{const r=svgE.getBoundingClientRect();return[V.cx-V.w/2+(x-r.left)/r.width*V.w,V.cy+V.w/2-(y-r.top)/r.height*V.w,(x-r.left)/r.width,(y-r.top)/r.height]};
-function zoomAt(px,py,f){const w=Math.min(120,Math.max(.12,V.w/f)),k=w/V.w;setView(px-(px-V.cx)*k,py-(py-V.cy)*k,w)}
-stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,Math.exp(-e.deltaY*.0015))},{passive:false});
-const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zbar'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2||V.w<119.9){try{stage.setPointerCapture(e.pointerId)}catch(_){}}g0=null});
-stage.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);const pts=[...P.values()];
-  if(pts.length===2){const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2,dist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);if(!g0){const[ax,ay]=toW(mx,my);g0={dist,w:V.w,ax,ay}}
-    const w=Math.min(120,Math.max(.12,g0.w*g0.dist/Math.max(dist,1))),[, ,fx,fy]=toW(mx,my);setView(g0.ax-(fx-.5)*w,g0.ay+(fy-.5)*w,w)}
-  else if(pts.length===1&&V.w<119.9){if(!g0){g0={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy}}if(g0.x===undefined)return;const r=svgE.getBoundingClientRect();setView(g0.cx-(e.clientX-g0.x)/r.width*V.w,g0.cy+(e.clientY-g0.y)/r.height*V.w,V.w)}});
-const up=e=>{if(!P.has(e.pointerId))return;const moved=g0&&g0.x!==undefined&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)>6;P.delete(e.pointerId);g0=null;
-  if(e.type==='pointerup'&&P.size===0&&!moved){const n=performance.now();if(n-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){const[px,py]=toW(e.clientX,e.clientY);zoomAt(px,py,3);tapT=0}else{tapT=n;tapX=e.clientX;tapY=e.clientY}}};
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-$('zIn').onclick=()=>{zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{zoomAt(V.cx,V.cy,1/2.5)};$('zR').onclick=()=>{setView(0,0,120)};$('pC').onchange=e=>{S.col=e.target.value;draw()};
+  h+=`</g>`;const svg=$('svg');svg.setAttribute('viewBox',vb);svg.innerHTML=h;if(window.__afterDraw)__afterDraw()}
+function play(){const f=[['N','pN',v=>v],['Z','pZ',v=>(v>0?'+':'')+v+' mm'],['R','pR',v=>v+' mm']];f.forEach(([k,id,fm])=>$('v'+k).textContent=fm(+$(id).value))}
+$('pC').onchange=e=>{S.col=e.target.value;draw()};
 
-// =============== Ferro Mandala Studio ===============
+// =============== Magnetic Field Simulator ===============
 const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
-/* a job's name becomes the next exported file's name */
-let JOBNAME='',PNGW=0;const jobFile=n=>{if(!JOBNAME)return n;const r=JOBNAME+n.slice(n.lastIndexOf('.'));JOBNAME='';return r};
+/* a job's name becomes the exported files' name */
+let JOBNAME='',PNGW=0;
 /* export file names: design (or job) name + light colors, e.g. "Flower - Silver-gold - 4000px.png" */
 const COLNAME={direction:'Direction',rainbow:'Rainbow',white:'Warm white',pure:'White',two:'Magenta-cyan',fire:'Fire',ice:'Ice',silvergold:'Silver-gold'};
 const clean=t=>(t||'').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim();
-function designName(){return clean(JOBNAME)||clean(document.querySelector('#ex button.cur')?.textContent)||'Ferro Mandala'}
+function designName(){return clean(JOBNAME)||clean(document.querySelector('#ex button.cur')?.textContent)||'Magnetic Field Simulator'}
 function fileName(ext,extra,withColour=true){const n=designName();JOBNAME='';return[n,withColour?COLNAME[S.col]||clean(S.col):'',extra].filter(Boolean).join(' - ')+'.'+ext}
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
- const MAXL=64,NP=K1+K2+1;let DOFF=0,MROT=0,PULSE=(()=>{try{return null==='on'}catch(e){return false}})(),TURN=(()=>{try{return null}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
+ const MAXL=64,NP=K1+K2+1;let MROT=0,PULSE=false,TURN=null,TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
  /* ---------- shaders: MODE 0 = live field, 1 = write field (t,L), 2 = glow from stored field ---------- */
  const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
@@ -2262,9 +2245,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
  window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE);p.textContent='Pulse · '+(PULSE?'on':'off')}};__turnUI();
- $$('turnReset').onclick=()=>{TURN=null;try{localStorage.removeItem('fms-turn')}catch(e){}ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
- document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
- $('pulseBtn').onclick=()=>{PULSE=!PULSE;try{localStorage.setItem('fms-pulse',PULSE?'on':'off')}catch(e){}__turnUI();frame()};
+ $$('turnReset').onclick=()=>{TURN=null;ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
+ document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;__turnUI();frame()});
+ $('pulseBtn').onclick=()=>{PULSE=!PULSE;__turnUI();frame()};
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
   JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
@@ -2389,7 +2372,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const ck=AC.createBufferSource(),hp=AC.createBiquadFilter(),cg=AC.createGain();ck.buffer=nb;hp.type='highpass';hp.frequency.value=2500;cg.gain.setValueAtTime(.18*amp,t);cg.gain.setTargetAtTime(0,t+.002,.006);ck.connect(hp);hp.connect(cg);cg.connect(OUT);ck.start(t);ck.stop(t+.05)}
  /* the drum hits exactly when each new glow appears around the N side (the start of every pulse, 20 per turn), scheduled ahead for the device's sound delay */
  let PU=-1;function pulseDrum(){const on=snd&&AC&&PULSE&&run&&!busy;if(!on){PU=-1;return}
-  const W=20*PPH,u=((W%1)+1)%1,k=(Math.floor(W)+1)%20,dt=(1-u)*per/20,lat=(AC.outputLatency||.06)+(AC.baseLatency||.01)-.016-DOFF/1000;
+  const W=20*PPH,u=((W%1)+1)%1,k=(Math.floor(W)+1)%20,dt=(1-u)*per/20,lat=(AC.outputLatency||.06)+(AC.baseLatency||.01)-.016;
   if(k!==PU&&dt<.35){PU=k;drum(AC.currentTime+Math.max(.005,dt-lat),.9)}}
  function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}pulseDrum();requestAnimationFrame(loop)}
  let dlc=null;(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).then(d=>{dlc=d}).catch(()=>{});
@@ -2471,7 +2454,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
 });
 
 Object.assign(S,{frame:'circle',H:10,grade:'N52',gb:1,D:300,nRef:1,B0:16,labels:false,mag:'custom',single:false,rect:false,N:12,R:78,Z:-50,Rot:0,col:'rainbow',T:0,A:0,G:3,needles:false,dim:1,picks:[]});const DEF0={...S};/* defaults every design starts from */
-const ov=$('ov');let KEEPC=(()=>{try{return null||''}catch(e){return ''}})();let curEx=null;let EXPLED=false,TBG=false;let sel=-1,drag=null,fastT=0,gid=1,symN=1,symAlt=false;
+const ov=$('ov');let KEEPC='';let curEx=null;let EXPLED=false,TBG=false;let sel=-1,drag=null,fastT=0,gid=1,symN=1,symAlt=false;
 const r2=v=>+v.toFixed(2);
 function ring(n,r,d,f0,alt,ph,g){const out=[];for(let k=0;k<n;k++){const a=ph+k*TAU/n;out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d,f:alt?(f0+k)%2:f0,g,k,n})}return out}
 const EX={
@@ -2606,10 +2589,10 @@ const state=()=>({m:ART.map(a=>({...a})),L:Object.fromEntries(LK.map(k=>[k,S[k]]
 function apply(st){ART.length=0;st.m.forEach(a=>ART.push({...a}));LK.forEach(k=>{if(st.L[k]!==undefined)S[k]=st.L[k]});S.grade='N52';/* magnets are N52 */gid=st.gid||(Math.max(0,...ART.map(a=>a.g||0))+1);sel=-1;setUI();redraw(false)}
 // ---- undo / redo / autosave
 const U=[],Rd=[];let lastS=null;
-function commit(){sheet();const s=JSON.stringify(state());if(s===lastS)return;if(lastS!==null){U.push(lastS);if(U.length>80)U.shift();Rd.length=0}lastS=s;try{localStorage.setItem('fms-state',s)}catch(e){}hist()}
+function commit(){sheet();const s=JSON.stringify(state());if(s===lastS)return;if(lastS!==null){U.push(lastS);if(U.length>80)U.shift();Rd.length=0}lastS=s;hist()}
 function hist(){$('undo').disabled=!U.length;$('redo').disabled=!Rd.length}
-$('undo').onclick=()=>{if(!U.length)return;Rd.push(lastS);lastS=U.pop();apply(JSON.parse(lastS));try{localStorage.setItem('fms-state',lastS)}catch(e){}hist()};
-$('redo').onclick=()=>{if(!Rd.length)return;U.push(lastS);lastS=Rd.pop();apply(JSON.parse(lastS));try{localStorage.setItem('fms-state',lastS)}catch(e){}hist()};
+$('undo').onclick=()=>{if(!U.length)return;Rd.push(lastS);lastS=U.pop();apply(JSON.parse(lastS));hist()};
+$('redo').onclick=()=>{if(!Rd.length)return;U.push(lastS);lastS=Rd.pop();apply(JSON.parse(lastS));hist()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
 // ---- UI sync
 function setUI(){physUI();document.querySelectorAll('#frm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.frame));$('lR').textContent=S.frame==='square'?'Frame half-side':'Ring radius';$('pN').value=S.N;$('pR').value=S.R;$('pZ').value=S.Z;$('pG').value=S.G;$('pC').value=S.col;$('pRot').value=Math.round(S.Rot);$('pDim').value=Math.round(S.dim*100);play();$('vRot').textContent=Math.round(S.Rot)+'°';$('vDim').textContent=Math.round(S.dim*100)+'%';
@@ -2669,11 +2652,11 @@ $('pSize').oninput=e=>{if(sel<0)return;const d=+e.target.value;members(sel).forE
 $('pRot').oninput=e=>{S.Rot=+e.target.value;$('vRot').textContent=S.Rot+'°';redraw(true)};$('pRot').onchange=()=>commit();
 $('pDim').oninput=e=>{S.dim=+e.target.value/100;$('vDim').textContent=e.target.value+'%';redraw(true)};$('pDim').onchange=()=>commit();
 $('pC').onchange=e=>{S.col=e.target.value;setUI();redraw(false);commit()};
-$('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')});if(KEEPC){KEEPC=b.dataset.c;try{localStorage.setItem('fms-keepcol',KEEPC)}catch(_){}}}};
+$('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')});if(KEEPC)KEEPC=b.dataset.c;}};
 {const kb=$('keepCol'),up=()=>{kb.classList.toggle('on',!!KEEPC);kb.setAttribute('aria-pressed',!!KEEPC)};up();
- kb.onclick=()=>{KEEPC=KEEPC?'':S.col;try{KEEPC?localStorage.setItem('fms-keepcol',KEEPC):localStorage.removeItem('fms-keepcol')}catch(_){}up()}}
-{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal','Body and nature','Ancient symbols','Astrology','Molecules','Elements','Religious symbols','Crystals'],ORD=[0,1,2,3,4,5,6,10,7,8,11,9];/* every restart starts from the defaults: nothing is read back from earlier visits */let shut=null;try{shut=JSON.parse(null)}catch(e){}if(!Array.isArray(shut))shut=T.map((_,i)=>i);try{if(!null){if(!shut.includes(11))shut.push(11);localStorage.setItem('fms-g11','1');localStorage.setItem('fms-shut2',JSON.stringify(shut))}}catch(e){}try{if(!null){if(!shut.includes(10))shut.push(10);localStorage.setItem('fms-g10','1');localStorage.setItem('fms-shut2',JSON.stringify(shut))}}catch(e){}$('ex').innerHTML=ORD.map(gi=>[T[gi],gi]).map(([h,gi])=>`<div class="exg${shut.includes(gi)?' shut':''}" data-gi="${gi}"><div class="exh" role="button" tabindex="0" aria-expanded="${!shut.includes(gi)}">${h}</div><div class="exb">`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')+'</div></div>').join('')}
-const exToggle=h=>{const g=h.closest('.exg');g.classList.toggle('shut');h.setAttribute('aria-expanded',!g.classList.contains('shut'));try{localStorage.setItem('fms-shut2',JSON.stringify([...document.querySelectorAll('#ex .exg.shut')].map(x=>+x.dataset.gi)))}catch(e){}};
+ kb.onclick=()=>{KEEPC=KEEPC?'':S.col;up()}}
+{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal','Body and nature','Ancient symbols','Astrology','Molecules','Elements','Religious symbols','Crystals'],ORD=[0,1,2,3,4,5,6,10,7,8,11,9];/* every restart starts from the defaults: nothing is read back from earlier visits */const shut=T.map((_,i)=>i);/* every group starts closed */$('ex').innerHTML=ORD.map(gi=>[T[gi],gi]).map(([h,gi])=>`<div class="exg${shut.includes(gi)?' shut':''}" data-gi="${gi}"><div class="exh" role="button" tabindex="0" aria-expanded="${!shut.includes(gi)}">${h}</div><div class="exb">`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')+'</div></div>').join('')}
+const exToggle=h=>{const g=h.closest('.exg');g.classList.toggle('shut');h.setAttribute('aria-expanded',!g.classList.contains('shut'));};
 $('ex').onkeydown=e=>{const h=e.target.closest('.exh');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();exToggle(h)}};
 $('ex').onclick=e=>{const h=e.target.closest('.exh');if(h){exToggle(h);return}const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
 $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.length=0;let g=1;if(Math.random()<.6)ART.push({x:0,y:0,d:12+2*Math.floor(Math.random()*5),f:Math.random()<.5?1:0});
@@ -2753,7 +2736,7 @@ function pathD(line){const N=line.nodes,P=q=>fmt(q[0])+' '+fmt(-q[1]);let d='M'+
   for(let i=0;i<n;i++){const a=N[i],b=N[(i+1)%N.length];if(!a.c1||!b.c2){d+='L'+P(b.p);continue}d+='C'+P(a.c1)+' '+P(b.c2)+' '+P(b.p)}return d+(line.closed?'Z':'')}
 return{traceLED,pathD}})();
 function lineSvg(px){if(S.dim>0)return tracedSvg(px);const n=NGRID;LINE=true;cache.clear();NGRID=Math.min(1000,Math.round(600*Math.max(1,V.w/150)));let ps;try{ps=S.dim>0?loops(fieldFor(S.G),leds()):[]}finally{LINE=false;NGRID=n;cache.clear()}
- const col=c=>rgb(c.map(v=>.3+.7*v)),f=v=>(+v.toFixed(3)).toString();let b=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${-V.w/2} ${-V.w/2} ${V.w} ${V.w}"><title>Ferro Mandala: glow condition curves (mm)</title><rect x="${-V.w/2}" y="${-V.w/2}" width="${V.w}" height="${V.w}" fill="#05060a"/><g fill="none" stroke-width="${(.28*V.w/120).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round">`;
+ const col=c=>rgb(c.map(v=>.3+.7*v)),f=v=>(+v.toFixed(3)).toString();let b=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${-V.w/2} ${-V.w/2} ${V.w} ${V.w}"><title>Magnetic Field Simulator: glow condition curves (mm)</title><rect x="${-V.w/2}" y="${-V.w/2}" width="${V.w}" height="${V.w}" fill="#05060a"/><g fill="none" stroke-width="${(.28*V.w/120).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round">`;
  const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),closedOnly=segs=>{const ok=new Set();for(const s of chain(segs)){if(Math.hypot(s[0][0]-s[s.length-1][0],s[0][1]-s[s.length-1][1])<1e-6)s.forEach(q=>ok.add(key(q[0],q[1])))}return segs.filter(s=>ok.has(key(s[0],s[1]))&&ok.has(key(s[2],s[3])))};
  for(const p of ps)p.raw=closedOnly(p.raw);
  const D=segs=>chain(segs).map(pts=>'M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')).join('');
@@ -2774,7 +2757,7 @@ function tracedSvg(px){const o={tol:.02,hmax:8,seedN:240},C=c=>c.map(v=>.3+.7*v)
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const ly of L)for(const l of ly.lines)for(const n of l.nodes){const x=n.p[0],y=-n.p[1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(!(x1>x0))x0=-V.w/2,x1=V.w/2,y0=-V.w/2,y1=V.w/2;
  const PW=215.9,PH=279.4,FIT=177.8,k=FIT/Math.max(x1-x0,y1-y0),bx=(x0+x1)/2,by=(y0+y1)/2;
- let b=`<?xml version="1.0" encoding="UTF-8"?>\n<!--\n  ${designName()} · ${COLNAME[S.col]||S.col} lights · Ferro Mandala Studio\n  US Letter, design centered, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in, 0.4 mm lines.\n  Pen colors, draw in this order (dimmest first, brightest last, each from the outside in):\n${L.map((l,i)=>`    ${i+1}. ${penName(l.c)}  ${l.h}`).join('\n')}\n-->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${PW}mm" height="${PH}mm" viewBox="0 0 ${PW} ${PH}"><title>Ferro Mandala: glow condition curves (mm), traced along the exact field; cubic curves within ${o.tol} mm</title><desc>Pen order (one layer per color, draw top to bottom): ${L.map((l,i)=>`${i+1}. ${penName(l.c)} ${l.h}`).join('; ')}. Inside each layer lines go from the outside in. US Letter, centered, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in (scale ${k.toFixed(4)} of the real cell in mm).</desc><g id="design" transform="translate(${PW/2} ${PH/2}) scale(${k.toFixed(6)}) translate(${(-bx).toFixed(4)} ${(-by).toFixed(4)})">`;const sw=(.4/k).toFixed(4);
+ let b=`<?xml version="1.0" encoding="UTF-8"?>\n<!--\n  ${designName()} · ${COLNAME[S.col]||S.col} lights · Magnetic Field Simulator\n  US Letter, design centered, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in, 0.4 mm lines.\n  Pen colors, draw in this order (dimmest first, brightest last, each from the outside in):\n${L.map((l,i)=>`    ${i+1}. ${penName(l.c)}  ${l.h}`).join('\n')}\n-->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${PW}mm" height="${PH}mm" viewBox="0 0 ${PW} ${PH}"><title>Magnetic Field Simulator: glow condition curves (mm), traced along the exact field; cubic curves within ${o.tol} mm</title><desc>Pen order (one layer per color, draw top to bottom): ${L.map((l,i)=>`${i+1}. ${penName(l.c)} ${l.h}`).join('; ')}. Inside each layer lines go from the outside in. US Letter, centered, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in (scale ${k.toFixed(4)} of the real cell in mm).</desc><g id="design" transform="translate(${PW/2} ${PH/2}) scale(${k.toFixed(6)}) translate(${(-bx).toFixed(4)} ${(-by).toFixed(4)})">`;const sw=(.4/k).toFixed(4);
  let pen=null,up=0;
  L.forEach((ly,i)=>{const R=l=>Math.max(...l.nodes.map(n=>Math.hypot(n.p[0]-cx,n.p[1]-cy)));const ls=ly.lines.map(l=>({l,r:R(l)})).sort((a,b)=>b.r-a.r);
   b+=`<g id="pen-${i+1}_${penName(ly.c).replace(/ /g,'-')}_${ly.h.slice(1)}" inkscape:groupmode="layer" inkscape:label="${i+1} · ${penName(ly.c)} ${ly.h}" fill="none" stroke="${ly.h}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">`;
@@ -2821,7 +2804,7 @@ $('dlTpl').onclick=()=>{let ext=(S.frame==='square'?S.R*1.0:S.R)+6;ART.forEach(a
   b+=`<path d="M-6 0H6M0 -6V6" stroke="#000" stroke-width=".25"/>${S.frame==='square'?`<rect x="${-S.R}" y="${-S.R}" width="${2*S.R}" height="${2*S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`:`<circle r="${S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`}`;
   ART.forEach((a,i)=>{b+=`<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`:'')+`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/3)}" text-anchor="middle" dominant-baseline="central" fill="${a.f?'#2459c9':'#cf2a3e'}">${a.el||(a.f?'S':'N')}${i+1}</text>`});
   leds().forEach((l,k)=>{b+=`<circle cx="${l.x.toFixed(2)}" cy="${(-l.y).toFixed(2)}" r="1.2" fill="#000"/><text x="${(l.x*(1+4/S.R)).toFixed(2)}" y="${(-l.y*(1+4/S.R)).toFixed(2)}" font-size="2.6" text-anchor="middle" dominant-baseline="central">${k+1}</text>`});
-  const y0=W/2+4;b+=`<path d="M${-W/2+6} ${y0}h10" stroke="#000" stroke-width=".4"/><text x="${-W/2+6}" y="${y0+4}" font-size="2.8">10 mm</text><text x="${-W/2+22}" y="${y0+1}" font-size="2.8">Print at 100 % (actual size). Ferro Mandala build template. Grade ${S.grade}, magnets ${S.H} mm tall, tops ${S.G} mm below the cell.</text><text x="${-W/2+22}" y="${y0+5}" font-size="2.8">LED ring r = ${S.R} mm at ${S.Z} mm from the fluid layer (negative = below). Eye ${S.D} mm above the fluid on the center line. Magnet labels: ${ART.some(a=>a.el)?'atom + number; all magnets north pole up':'pole facing up + number'}.</text></svg>`;
+  const y0=W/2+4;b+=`<path d="M${-W/2+6} ${y0}h10" stroke="#000" stroke-width=".4"/><text x="${-W/2+6}" y="${y0+4}" font-size="2.8">10 mm</text><text x="${-W/2+22}" y="${y0+1}" font-size="2.8">Print at 100 % (actual size). Magnetic Field Simulator build template. Grade ${S.grade}, magnets ${S.H} mm tall, tops ${S.G} mm below the cell.</text><text x="${-W/2+22}" y="${y0+5}" font-size="2.8">LED ring r = ${S.R} mm at ${S.Z} mm from the fluid layer (negative = below). Eye ${S.D} mm above the fluid on the center line. Magnet labels: ${ART.some(a=>a.el)?'atom + number; all magnets north pole up':'pole facing up + number'}.</text></svg>`;
   dl(new Blob([b],{type:'image/svg+xml'}),fileName('svg','placement template',false));toast('Template saved')};
 $('probeX').onclick=()=>{probe=null;probeShow();__afterDraw()};
 // ---- start

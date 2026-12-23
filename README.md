@@ -1,7 +1,7 @@
-# Ferro Mandala Studio
+# Magnetic Field Simulator
 
 **Live sites**
-- Ferro Mandala Studio: https://kii-rin.github.io/Light/
+- Magnetic Field Simulator: https://kii-rin.github.io/Light/
 - Magnetic Orbitals, interactive: https://kii-rin.github.io/Magnetic-orbitals/
 
 **Repositories**
@@ -13,6 +13,10 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+
+**v4.12** — new name, cleanup.
+- **Renamed to Magnetic Field Simulator** (page title, header, exports, installed app name).
+- **Leftovers removed:** an old zoom system and hidden stand-in controls that no longer did anything, settings that were saved but never read back, and the unused `cyl.js` file.
 
 **v4.11** — transparent background, LED preview.
 - **Transparent background (PNG)** switch under LED lights in exports: PNG exports keep only the lines, with no black background. MP4 can't be transparent; SVG already has no background.
