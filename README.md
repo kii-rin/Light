@@ -13,6 +13,10 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.9** — fresh start, kept color.
+- **Keep this color for every design** (Light tab, under the colors): while on, picking another design keeps the current color, so designs can be compared in the same color.
+- **Every restart starts from the defaults:** Flower, its own colors, Lights turning, Pulse off, drum timing 0, LED lights in exports off, design groups collapsed. Nothing is read back from earlier visits; shared links still open the exact design.
+
 **v4.8** — Pulse and Direction.
 - **Direction** color: lines are red where the field points up (out of N faces) and blue where it points down (into S faces). Instructions: `"colors": "direction"`.
 - **Pulse** (Light tab, next to Lights / Magnets, works with either): one glow per beat, every 3 s (20 per turn, loops stay seamless). It starts around the N magnets, runs along the paths, and is drained as it reaches the S side; its reach grows outward from the magnets, so far-out lines don't flash on the beat. Soft start and end; the whole line pulses so it stays sharp; the glare over the poles stays still. Instructions: `"lights": {"pulse": true}`.
