@@ -14,21 +14,22 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Version
 **v4.5** — export names and sizing.
-- **File names** use the design (or job) name and light colours: `Flower - Silver-gold - 4000px.png`, `Flower - Silver-gold - 4K - 10 min.mp4`, `Flower.svg`, `Flower - build.csv`, `Flower - placement template.svg`.
-- **SVG:** a readable note at the top lists the pens in drawing order and the true size; the drawn lines are scaled so their longer side is exactly 7 in, centred on the Letter page.
+- **File names** use the design (or job) name and light colors: `Flower - Silver-gold - 4000px.png`, `Flower - Silver-gold - 4K - 10 min.mp4`, `Flower.svg`, `Flower - build.csv`, `Flower - placement template.svg`.
+- **SVG:** a readable note at the top lists the pens in drawing order and the true size; the drawn lines are scaled so their longer side is exactly 7 in, centered on the Letter page.
 - **Solid white** lights next to Warm white (`"pure"` in Instructions).
+- **American English** throughout the app and README (color, center, gray, millimeters …).
 
-**v4.4** — Silver/gold lights: one colour choice where LEDs alternate silver and gold (replaces the separate Gold and Silver). SVG export gives two pens, gold then silver. Instructions: `"colors": "silvergold"`.
+**v4.4** — Silver/gold lights: one color choice where LEDs alternate silver and gold (replaces the separate Gold and Silver). SVG export gives two pens, gold then silver. Instructions: `"colors": "silvergold"`.
 
 **v4.3** — SVG ready for Silhouette / Illustrator.
-- **US Letter page:** the SVG is 8.5 × 11 in (215.9 × 279.4 mm), design centred and scaled to fit a 7.5 in square, lines 0.4 mm. No background rectangle, so cutters and plotters only draw the lines.
-- **Illustrator-friendly groups:** no blend mode (lines were showing as transparent), one top-level group per pen named like `pen-1_pale-sky-blue_afe4ff`; in Illustrator use Layers menu → Release to Layers (Sequence) to turn them into layers. Clearer colour names (true greys only are "silver").
+- **US Letter page:** the SVG is 8.5 × 11 in (215.9 × 279.4 mm), design centered and scaled to fit a 7.5 in square, lines 0.4 mm. No background rectangle, so cutters and plotters only draw the lines.
+- **Illustrator-friendly groups:** no blend mode (lines were showing as transparent), one top-level group per pen named like `pen-1_pale-sky-blue_afe4ff`; in Illustrator use Layers menu → Release to Layers (Sequence) to turn them into layers. Clearer color names (true grays only are "silver").
 - **Downloads inside Claude:** exports also work when the app is opened as a Claude artifact; elsewhere they download as before.
 
 **v4.2** — pen-plotter SVG.
-- **SVG export is layered by pen colour:** one layer per exact colour, labelled with a colour name and hex (e.g. "1 · violet #b552ea"), readable as layers in Inkscape and AxiDraw-style plotters. The export message and the file's description list the pens in order.
-- **Order for dark paper:** dimmest colours first, brightest last, so bright ink lands on top. Inside each layer lines go from the outside in, each starting where the pen just stopped. Line positions are unchanged.
-- **Gold and Silver lights** added to the colour choices (combined into Silver/gold in v4.4).
+- **SVG export is layered by pen color:** one layer per exact color, labelled with a color name and hex (e.g. "1 · violet #b552ea"), readable as layers in Inkscape and AxiDraw-style plotters. The export message and the file's description list the pens in order.
+- **Order for dark paper:** dimmest colors first, brightest last, so bright ink lands on top. Inside each layer lines go from the outside in, each starting where the pen just stopped. Line positions are unchanged.
+- **Gold and Silver lights** added to the color choices (combined into Silver/gold in v4.4).
 
 **v4.1** — cleanup.
 - **Physics → How close to a real cell:** rewritten in four short points. The shapes come from the real field, not design; the glow rule is the same reflection test published ferrocell simulations use to match photos; one LED over one magnet draws a circle within 2–3 %, egg-shaped when the LED is low.
@@ -47,7 +48,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - The same text is meant for a server tool later (`window.fmsJob(text)` runs a job from a script).
 
 **v3.5 (stable)** — sound tuned.
-- **Touches further from the centre ring louder.** The innermost layer plays at 1/(number of layers), so busy designs stay as loud as simple ones.
+- **Touches further from the center ring louder.** The innermost layer plays at 1/(number of layers), so busy designs stay as loud as simple ones.
 - **Medium volume**, with a limiter so overlapping strikes stay clean.
 - **Easier design changes:** the left and right tap areas run the full height of the picture, and swiping left or right changes the design.
 - **Full screen shows the design's name** for 3 seconds when it opens.
@@ -57,7 +58,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 - **Speaker button** (top bar) turns sound on; it plays while the design turns.
 - **A singing bowl rings each time glowing lines touch and reconnect.** The moment is calculated from the same maths as the picture: for each LED the lines are where f = u·t − v·t = 0, and two lines touch exactly when a saddle point of f passes through 0. No guessing from the image, so sound and picture stay in step.
 - **Each sound sits left or right** where the touch happens.
-- **Picking a design starts from its defaults.** Settings changed while exploring (Physics, light frame, colours, brightness) no longer carry over to the next design; only the Turn choice (Lights or Magnets) is remembered.
+- **Picking a design starts from its defaults.** Settings changed while exploring (Physics, light frame, colors, brightness) no longer carry over to the next design; only the Turn choice (Lights or Magnets) is remembered.
 - **One bowl, 288 Hz** (D in 432 tuning), with the soft, slightly beating overtones of a real bowl.
 
 **v2.2** — full screen on phones.
@@ -82,7 +83,7 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 
 ## Features
 - Drag, add, flip, resize magnets; symmetry groups (2–8) that move together
-- LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colours, brightness
+- LEDs on a circle (default) or evenly spaced along a square frame: count, size, height, turn, colors, brightness
 - Measure: tap any point to read the exact field (Bx, By, Bz, |B|), needle tilt, and how close it is to each LED's glow condition
 - Physics settings: magnet height H, gap G, bottom glass g, eye/camera distance D, fluid refractive index n, alignment field B0
 - Build files: 1:1 printable placement template and CSV of all magnet, LED and eye positions
@@ -90,9 +91,9 @@ v1.7: 115 examples in twelve groups (Classic, Sacred geometry, Mathematical, Rin
 - Sound: a singing bowl rung by the touching lines as the design turns
 
 ## Model
-Units are millimetres; origin at the centre of the fluid layer; z points toward the viewer.
+Units are millimeters; origin at the center of the fluid layer; z points toward the viewer.
 
-**Magnets.** Upright cylinders (or rings) with uniform axial magnetisation, grade N52, remanence Br = 1.44 T, centred at depth z_c = H/2 + G + g below the fluid. The field of each is computed exactly (Derby & Olbert, *Am. J. Phys.* 78, 229 (2010)). With ρ the distance from the axis, z the height above the magnet centre, a the radius, b = H/2, z± = z ± b:
+**Magnets.** Upright cylinders (or rings) with uniform axial magnetization, grade N52, remanence Br = 1.44 T, centered at depth z_c = H/2 + G + g below the fluid. The field of each is computed exactly (Derby & Olbert, *Am. J. Phys.* 78, 229 (2010)). With ρ the distance from the axis, z the height above the magnet center, a the radius, b = H/2, z± = z ± b:
 
 ```
 B_rho = (Br/pi) [ a+ C(k+,1,1,-1) - a- C(k-,1,1,-1) ]
@@ -117,7 +118,7 @@ The picture draws f = 0 for every LED (marching squares on a 170×170 grid over 
 
 **Line ends.** Lines are followed until the needles' alignment L drops below 0.1 % (about 0.05 mT), far enough that every line in the included examples closes into a complete loop; faint parts fade with L on screen and in PNG.
 
-**Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: only complete, closed glow-condition loops f = 0 (no open line ends), as clean, continuous vector paths in millimetres (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect; an optional "Fade line ends" switch makes each line dim with needle alignment L instead of stopping where L < 4 %. SVG · glow: the same soft, fading look as the PNG kept as vector shapes (blur filter and screen blending; best in a web browser). PNG: the on-screen look, drawn natively at 2000 or 4000 px.
+**Export.** Both are re-rendered on a 600×600 grid (0.2 mm cells). SVG: only complete, closed glow-condition loops f = 0 (no open line ends), as clean, continuous vector paths in millimeters (one path per LED, uniform 0.28 mm stroke, screen blending so crossings brighten), with no glow effect; an optional "Fade line ends" switch makes each line dim with needle alignment L instead of stopping where L < 4 %. SVG · glow: the same soft, fading look as the PNG kept as vector shapes (blur filter and screen blending; best in a web browser). PNG: the on-screen look, drawn natively at 2000 or 4000 px.
 
 **Accuracy.** The field formula is exact for ideal magnets and agrees with the on-axis closed form and the far-field dipole. Line *positions* depend on geometry (magnet positions and sizes, H, G, g, LED positions, eye position) and n, not on magnet strength. Points for LEDs and eye, the needle scattering model, and the fluid's refractive index are the main approximations; widths and brightness are not quantitative.
 
