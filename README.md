@@ -13,6 +13,10 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.10** — Pulse tidy-up.
+- **Pulse has its own switch** (Pulse · on/off) below Turn, so it isn't mistaken for a turn mode, with a short note: Pulse shows the field's flow direction (its magnetic flux): out of the N side, along the paths, and into the S side.
+- **Drum timing slider removed;** the drum keeps its automatic correction for the device's sound delay.
+
 **v4.9** — fresh start, kept color.
 - **Keep this color for every design** (Light tab, under the colors): while on, picking another design keeps the current color, so designs can be compared in the same color.
 - **Every restart starts from the defaults:** Flower, its own colors, Lights turning, Pulse off, drum timing 0, LED lights in exports off, design groups collapsed. Nothing is read back from earlier visits; shared links still open the exact design.
@@ -20,7 +24,7 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 **v4.8** — Pulse and Direction.
 - **Direction** color: lines are red where the field points up (out of N faces) and blue where it points down (into S faces). Instructions: `"colors": "direction"`.
 - **Pulse** (Light tab, next to Lights / Magnets, works with either): one glow per beat, every 3 s (20 per turn, loops stay seamless). It starts around the N magnets, runs along the paths, and is drained as it reaches the S side; its reach grows outward from the magnets, so far-out lines don't flash on the beat. Soft start and end; the whole line pulses so it stays sharp; the glare over the poles stays still. Instructions: `"lights": {"pulse": true}`.
-- **Pulse drum:** a deep leather-drum hit exactly as each glow starts (scheduled ahead for the device's sound delay). Chimes stay off while Pulse is on. **Drum timing (Pulse)** slider (±200 ms) to fine-tune for your speakers or Bluetooth.
+- **Pulse drum:** a deep leather-drum hit exactly as each glow starts (scheduled ahead for the device's sound delay). Chimes stay off while Pulse is on.
 
 **v4.5** — export names and sizing.
 - **File names** use the design (or job) name and light colors: `Flower - Silver-gold - 4000px.png`, `Flower - Silver-gold - 4K - 10 min.mp4`, `Flower.svg`, `Flower - build.csv`, `Flower - placement template.svg`.

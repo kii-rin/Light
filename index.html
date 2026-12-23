@@ -104,8 +104,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
       </section>
       <section class="pane" id="tLight">
-<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button class="chip" id="pulseBtn" aria-pressed="false">Pulse</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
-<label class="f" id="doffRow">Drum timing (Pulse) · <b id="vDoff"></b><input type="range" id="pDoff" min="-200" max="200" step="10"></label>
+<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
+<h3>Pulse</h3><div class="chips"><button class="chip wide" id="pulseBtn" aria-pressed="false">Pulse · off</button></div>
+<p class="note">Pulse shows the field’s flow direction (its magnetic flux): out of the N side, along the paths, and into the S side.</p>
         <h3>Colors</h3>
         <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="direction" aria-label="Direction: red where the field points up (N), blue where it points down (S)" style="background:repeating-linear-gradient(135deg,#ff4a3a 0 4px,#000 4px 7px,#3a6bff 7px 11px,#000 11px 14px)"></button><button data-c="silvergold" aria-label="Silver and gold" style="background:linear-gradient(135deg,#f2f4f8,#b9c0cc 49%,#e8b54a 51%,#9a6a1c)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button><button data-c="pure" aria-label="Solid white" style="background:#ffffff"></button></div>
         <div class="chips" style="margin-top:8px"><button class="chip" id="keepCol" aria-pressed="false">Keep this color for every design</button></div>
@@ -2150,7 +2151,7 @@ function fileName(ext,extra,withColour=true){const n=designName();JOBNAME='';ret
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
- const MAXL=64,NP=K1+K2+1;let DOFF=(()=>{try{return +null||0}catch(e){return 0}})(),MROT=0,PULSE=(()=>{try{return null==='on'}catch(e){return false}})(),TURN=(()=>{try{return null}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
+ const MAXL=64,NP=K1+K2+1;let DOFF=0,MROT=0,PULSE=(()=>{try{return null==='on'}catch(e){return false}})(),TURN=(()=>{try{return null}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
  /* ---------- shaders: MODE 0 = live field, 1 = write field (t,L), 2 = glow from stored field ---------- */
  const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
@@ -2260,10 +2261,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
- window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE)}};__turnUI();
+ window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE);p.textContent='Pulse · '+(PULSE?'on':'off')}};__turnUI();
  $$('turnReset').onclick=()=>{TURN=null;try{localStorage.removeItem('fms-turn')}catch(e){}ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
  document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
- {const r=$('pDoff'),v=$('vDoff'),up=()=>{r.value=DOFF;v.textContent=(DOFF>0?'later ':DOFF<0?'earlier ':'')+Math.abs(DOFF)+' ms'};up();r.oninput=e=>{DOFF=+e.target.value;try{localStorage.setItem('fms-doff',DOFF)}catch(_){}up()}}
  $('pulseBtn').onclick=()=>{PULSE=!PULSE;try{localStorage.setItem('fms-pulse',PULSE?'on':'off')}catch(e){}__turnUI();frame()};
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
