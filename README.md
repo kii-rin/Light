@@ -13,7 +13,9 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
-**v4.10** — Pulse tidy-up.
+
+- **v4.11** — Transparent background option for PNG exports; LED lights in exports switch now also shows the LEDs in the main view.
+- **v4.10** — Pulse tidy-up.
 - **Pulse has its own switch** (Pulse · on/off) below Turn, so it isn't mistaken for a turn mode, with a short note: Pulse shows the field's flow direction (its magnetic flux): out of the N side, along the paths, and into the S side.
 - **Drum timing slider removed;** the drum keeps its automatic correction for the device's sound delay.
 
