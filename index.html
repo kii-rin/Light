@@ -106,8 +106,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <section class="pane" id="tLight">
 <h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
         <h3>Colours</h3>
-        <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="silvergold" aria-label="Silver and gold" style="background:linear-gradient(135deg,#f2f4f8,#b9c0cc 49%,#e8b54a 51%,#9a6a1c)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button></div>
-        <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option><option value="silvergold">Silver/gold</option></select></div>
+        <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="silvergold" aria-label="Silver and gold" style="background:linear-gradient(135deg,#f2f4f8,#b9c0cc 49%,#e8b54a 51%,#9a6a1c)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button><button data-c="pure" aria-label="Solid white" style="background:#ffffff"></button></div>
+        <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="pure">Solid white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option><option value="silvergold">Silver/gold</option></select></div>
         <h3>LED layout</h3><div class="chips" id="frm"><button class="chip" data-f="circle" aria-pressed="true">Circle</button><button class="chip" data-f="square" aria-pressed="false">Square</button></div><p class="note" style="margin-bottom:6px">Square puts the LEDs evenly along a square frame; the size below is then half its side.</p>
         <label class="f">Number of LEDs · <b id="vN"></b><input type="range" id="pN" min="1" max="36" step="1"></label>
         <label class="f"><span id="lR">Ring radius</span> · <b id="vR"></b><input type="range" id="pR" min="20" max="110" step="1"></label>
@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <h3>Instructions</h3>
 <textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{&#10; &quot;name&quot;: &quot;My design&quot;,&#10; &quot;magnets&quot;: [&#10;  {&quot;x&quot;: 0, &quot;y&quot;: 0, &quot;d&quot;: 14, &quot;pole&quot;: &quot;N&quot;},&#10;  {&quot;x&quot;: 26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;pole&quot;: &quot;S&quot;},&#10;  {&quot;x&quot;: -26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;inner&quot;: 4}&#10; ],&#10; &quot;lights&quot;: {&#10;  &quot;count&quot;: 12, &quot;radius&quot;: 78, &quot;height&quot;: -50,&#10;  &quot;colors&quot;: &quot;rainbow&quot;, &quot;frame&quot;: &quot;circle&quot;,&#10;  &quot;turn&quot;: &quot;lights&quot;},&#10; &quot;physics&quot;: {&#10;  &quot;magnetHeight&quot;: 10, &quot;gap&quot;: 3, &quot;glass&quot;: 1,&#10;  &quot;eyeDistance&quot;: 300, &quot;refraction&quot;: 1,&#10;  &quot;brightness&quot;: 100},&#10; &quot;pose&quot;: 0,&#10; &quot;export&quot;: {&quot;type&quot;: &quot;png&quot;, &quot;size&quot;: 4000}&#10;}" style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
 <div class="chips" style="margin-top:8px"><button class="chip wide" id="jobCopy">Copy current</button><button class="chip wide" id="jobRun">Run</button></div>
-<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white, two, fire, ice, silvergold.</p>
+<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white (warm), pure (solid white), two, fire, ice, silvergold.</p>
         
         
         
@@ -2063,7 +2063,7 @@ function cylB(a,b,Br,rho,z){const B0=Br/Math.PI,zp=z+b,zm=z-b;
 const $=id=>document.getElementById(id),W=120,B0=16,SIG=.022,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={labels:false,mag:'pole',single:false,rect:false,N:8,R:58,Z:-40,Rot:0,col:'rainbow',T:0,A:0,D:300,G:3,needles:false,dim:1,picks:[]};
 const hue=h=>[.5+.5*Math.cos(2*Math.PI*h),.5+.5*Math.cos(2*Math.PI*(h-1/3)),.5+.5*Math.cos(2*Math.PI*(h-2/3))];
-function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];case'silvergold':return k%2?[1,.74,.3]:[.8,.84,.9];default:return hue(k/n)}}
+function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'pure':return[1,1,1];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];case'silvergold':return k%2?[1,.74,.3]:[.8,.84,.9];default:return hue(k/n)}}
 function leds(){if(S.single)return[{x:0,y:0,z:-150,c:[1,.92,.78]}];const a0=S.Rot*Math.PI/180,n=Math.max(1,Math.round(S.N));if(S.frame==='square'){const r=S.R;return Array.from({length:n},(_,k)=>{let u=((k/n+S.Rot/360)%1+1)%1*8,x,y;u=(u+1)%8;if(u<2){x=r;y=-r+u*r}else if(u<4){x=r-(u-2)*r;y=r}else if(u<6){x=-r;y=r-(u-4)*r}else{x=-r+(u-6)*r;y=-r}return{x,y,z:S.Z,c:colour(k,n)}})}return Array.from({length:n},(_,k)=>{const a=a0+k/n*2*Math.PI;return{x:S.R*Math.cos(a),y:S.R*Math.sin(a),z:S.Z,c:colour(k,n)}})}
 const lang=xi=>xi<1e-3?xi/3:1/Math.tanh(xi)-1/xi;
 const cache=new Map();let NGRID=150;const V={cx:0,cy:0,w:120};
@@ -2139,7 +2139,12 @@ $('zIn').onclick=()=>{zoomAt(V.cx,V.cy,2.5)};$('zOut').onclick=()=>{zoomAt(V.cx,
 // =============== Ferro Mandala Studio ===============
 const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
 /* a job's name becomes the next exported file's name */
-let JOBNAME='';const jobFile=n=>{if(!JOBNAME)return n;const r=JOBNAME+n.slice(n.lastIndexOf('.'));JOBNAME='';return r};
+let JOBNAME='',PNGW=0;const jobFile=n=>{if(!JOBNAME)return n;const r=JOBNAME+n.slice(n.lastIndexOf('.'));JOBNAME='';return r};
+/* export file names: design (or job) name + light colours, e.g. "Flower - Silver-gold - 4000px.png" */
+const COLNAME={rainbow:'Rainbow',white:'Warm white',pure:'White',two:'Magenta-cyan',fire:'Fire',ice:'Ice',silvergold:'Silver-gold'};
+const clean=t=>(t||'').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim();
+function designName(){return clean(JOBNAME)||clean(document.querySelector('#ex button.cur')?.textContent)||'Ferro Mandala'}
+function fileName(ext,extra,withColour=true){const n=designName();JOBNAME='';return[n,withColour?COLNAME[S.col]||clean(S.col):'',extra].filter(Boolean).join(' - ')+'.'+ext}
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
@@ -2250,7 +2255,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
   JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
-  COLS=['rainbow','white','two','fire','ice','silvergold'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
+  COLS=['rainbow','white','pure','two','fire','ice','silvergold'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
  let JNAME=null,JNAMEX=undefined;/* the last job's name, kept until another design is picked */
  const r3=v=>Math.round(v*1e4)/1e4,r6=v=>Math.round(v*1e6)/1e6;
  function jobNow(){const j={name:(JNAME&&curEx===JNAMEX)?JNAME:((EX[curEx]&&EX[curEx].n)||'custom')};
@@ -2377,9 +2382,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    await w.close();await rd;const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,N);dv.setUint32(4,N);ih[8]=8;ih[9]=2;
    const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',ih)];for(const z of out)parts.push(...chunk('IDAT',z));parts.push(...chunk('IEND',new Uint8Array(0)));
    return new Blob(parts,{type:'image/png'})}finally{E.free()}}
- document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,jobFile(`ferro-mandala-${stamp()}.png`));toast('PNG saved')}}),30);return}
+ document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;PNGW=+b.dataset.png;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,fileName('png',(PNGW||'')+'px'));toast('PNG saved')}}),30);return}
   busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
-   const name=jobFile(`ferro-mandala-${stamp()}.png`);if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
+   const name=fileName('png',(PNGW||'')+'px');if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
   catch(e){console.error(e);toast('PNG failed: '+(e.message||e))}finally{busy=false;run=wasRun;setPb();frame()}});
  /* ---------- MP4 export: own hidden renderer, overlapped draw / copy / encode ---------- */
  
@@ -2428,7 +2433,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    ptxt.textContent='Finishing…';await enc.flush();
    if(T>1){const TURN=Math.round(NF*1e6/FPS);for(let r=1;r<T;r++){if(abort)throw'stop';for(const[d,type,ts,du]of keep)mux.addVideoChunkRaw(d,type,ts+r*TURN,du);ptxt.textContent=`Adding turn ${r+1} of ${T}…`;await yld()}}
    mux.finalize();const blob=wr.blob();
-   const name0=((document.querySelector('#ex button.cur')?.textContent)||'ferro-mandala').replace(/[^\w .-]/g,'').trim()+' rotating LEDs '+(W>3000?'4K':W+'px')+(T>1?' '+T*per/60+' min':'')+'.mp4',name=jobFile(name0);
+   const name=fileName('mp4',(W>3000?'4K':'2K')+(T>1?' '+T*per/60+' min':' '+per+' s'));
    const secs=(performance.now()-t0)/1000;
    prog.hidden=true;vbox.hidden=false;vn.textContent=`Ready: ${C.label}, ${T>1?T*per/60+' min':per+' s'}, ${Math.round(blob.size/1e6)} MB, made in ${fmt(secs)}${blank?' · warning: blank end frame':''}`;
    if(dlc){try{await dlc.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('Could not save the video')}}
@@ -2736,9 +2741,11 @@ function tracedSvg(px){const o={tol:.02,hmax:8,seedN:240},C=c=>c.map(v=>.3+.7*v)
  // one layer per exact colour; dim colours first, brightest last (dark paper: bright ink ends on top)
  const lay=new Map();for(const s of leds()){const lines=TRACE.traceLED(s,o).lines.filter(l=>l.closed);if(!lines.length)continue;const h=hex(s.c);if(!lay.has(h))lay.set(h,{h,c:C(s.c),lines:[]});lay.get(h).lines.push(...lines)}
  const lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],L=[...lay.values()].sort((a,b)=>lum(a.c)-lum(b.c)),cx=V.cx,cy=V.cy;
- // US Letter page (215.9 × 279.4 mm), design centred and scaled to fit a 190.5 mm (7.5 in) square, lines 0.4 mm wide
- const PW=215.9,PH=279.4,FIT=190.5,k=FIT/V.w;
- let b=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${PW}mm" height="${PH}mm" viewBox="0 0 ${PW} ${PH}"><title>Ferro Mandala: glow condition curves (mm), traced along the exact field; cubic curves within ${o.tol} mm</title><desc>Pen order (one layer per colour, draw top to bottom): ${L.map((l,i)=>`${i+1}. ${penName(l.c)} ${l.h}`).join('; ')}. Inside each layer lines go from the outside in. US Letter, centred, ${FIT/25.4} in wide (scale ${k.toFixed(4)} of the real ${V.w.toFixed(1)} mm cell view).</desc><g id="design" transform="translate(${PW/2} ${PH/2}) scale(${k.toFixed(6)})">`;const sw=(.4/k).toFixed(4);
+ // US Letter page (215.9 × 279.4 mm): the drawn lines are centred and scaled so their larger side is exactly 7 in (177.8 mm), lines 0.4 mm wide
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const ly of L)for(const l of ly.lines)for(const n of l.nodes){const x=n.p[0],y=-n.p[1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(!(x1>x0))x0=-V.w/2,x1=V.w/2,y0=-V.w/2,y1=V.w/2;
+ const PW=215.9,PH=279.4,FIT=177.8,k=FIT/Math.max(x1-x0,y1-y0),bx=(x0+x1)/2,by=(y0+y1)/2;
+ let b=`<?xml version="1.0" encoding="UTF-8"?>\n<!--\n  ${designName()} · ${COLNAME[S.col]||S.col} lights · Ferro Mandala Studio\n  US Letter, design centred, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in, 0.4 mm lines.\n  Pen colours, draw in this order (dimmest first, brightest last, each from the outside in):\n${L.map((l,i)=>`    ${i+1}. ${penName(l.c)}  ${l.h}`).join('\n')}\n-->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${PW}mm" height="${PH}mm" viewBox="0 0 ${PW} ${PH}"><title>Ferro Mandala: glow condition curves (mm), traced along the exact field; cubic curves within ${o.tol} mm</title><desc>Pen order (one layer per colour, draw top to bottom): ${L.map((l,i)=>`${i+1}. ${penName(l.c)} ${l.h}`).join('; ')}. Inside each layer lines go from the outside in. US Letter, centred, ${((x1-x0)*k/25.4).toFixed(2)} × ${((y1-y0)*k/25.4).toFixed(2)} in (scale ${k.toFixed(4)} of the real cell in mm).</desc><g id="design" transform="translate(${PW/2} ${PH/2}) scale(${k.toFixed(6)}) translate(${(-bx).toFixed(4)} ${(-by).toFixed(4)})">`;const sw=(.4/k).toFixed(4);
  let pen=null,up=0;
  L.forEach((ly,i)=>{const R=l=>Math.max(...l.nodes.map(n=>Math.hypot(n.p[0]-cx,n.p[1]-cy)));const ls=ly.lines.map(l=>({l,r:R(l)})).sort((a,b)=>b.r-a.r);
   b+=`<g id="pen-${i+1}_${penName(ly.c).replace(/ /g,'-')}_${ly.h.slice(1)}" inkscape:groupmode="layer" inkscape:label="${i+1} · ${penName(ly.c)} ${ly.h}" fill="none" stroke="${ly.h}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">`;
@@ -2755,7 +2762,7 @@ function dlA(blob,name){const u=URL.createObjectURL(blob),a=document.createEleme
 function dl(blob,name){const c=window.claude;if(!c||typeof c.use!=='function'){dlA(blob,name);return}
  c.use('downloads').then(d=>{if(!d){dlA(blob,name);return}return d.save({filename:name,data:blob}).catch(e=>{const k=e&&e.code;if(k==='declined')return;toast(k==='rejected_extension'?'This file type can\'t be saved here':'Could not save the file'+(e&&e.message?': '+e.message:''))})}).catch(()=>dlA(blob,name))}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),jobFile(`ferro-mandala-${stamp()}.svg`));toast(tracedSvg.info&&S.dim>0?`SVG saved · ${tracedSvg.info.layers.length} pen layer${tracedSvg.info.layers.length>1?'s':''}: ${tracedSvg.info.layers.slice(0,6).join(', ')}${tracedSvg.info.layers.length>6?' …':''}`:'SVG saved')},30)};
+$('saveSvg').onclick=()=>{toast('Rendering…');setTimeout(()=>{const txt=lineSvg('100%');dl(new Blob([txt],{type:'image/svg+xml'}),fileName('svg','',false));toast(tracedSvg.info&&S.dim>0?`SVG saved · ${tracedSvg.info.layers.length} pen layer${tracedSvg.info.layers.length>1?'s':''}: ${tracedSvg.info.layers.slice(0,6).join(', ')}${tracedSvg.info.layers.length>6?' …':''}`:'SVG saved')},30)};
 function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size/4)));hiRes(()=>{txt=svgText(size)},g);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x){toast('This browser can’t make an image that large; try 4000 px or a computer');return}x.fillStyle='#05060a';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);c.toBlob(b=>{if(!b)toast('This browser can’t make an image that large; try 4000 px or a computer');cb(b)},'image/png')};img.src=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}))}
 const decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
@@ -2780,13 +2787,13 @@ function sheet(){const zc=S.H/2+S.G+S.gb;
   $('shLed').innerHTML='<tr><th>#</th><th>angle</th><th>x</th><th>y</th></tr>'+leds().map((l,k)=>`<tr><td>${k+1}</td><td>${f1(((Math.atan2(l.y,l.x)*180/Math.PI)+360)%360,1)}°</td><td>${f1(l.x,1)}</td><td>${f1(l.y,1)}</td></tr>`).join('');
   $('shSet').innerHTML=`<li>Magnets: ${ART.length} × grade ${S.grade} (B<sub>r</sub> ≈ ${(GR[S.grade]/1000).toFixed(2)} T), ${S.H} mm tall, axially magnetised, faces as listed.</li><li>Magnet tops ${S.G} mm below the cell; fluid layer ${S.gb} mm above the cell bottom (magnet centres ${zc.toFixed(1)} mm below the fluid).</li><li>LEDs: ${Math.round(S.N)}, ${S.frame==='square'?'evenly spaced along a square frame of side '+(2*S.R)+' mm':'on a circle of radius '+S.R+' mm'}, ${S.Z<0?Math.abs(S.Z)+' mm below':S.Z+' mm above'} the fluid layer.</li><li>Eye or camera: on the centre line, ${S.D} mm above the fluid layer.</li>`}
 const csvRows=()=>{const r=[['kind','index','x_mm','y_mm','z_mm','diameter_mm','inner_diameter_mm','height_mm','pole_up','grade','angle_deg']];ART.forEach((a,i)=>r.push(['magnet',i+1,a.x,a.y,-(S.H/2+S.G+S.gb).toFixed(2),a.d,a.di||'',S.H,a.f?'S':'N',S.grade,'']));leds().forEach((l,k)=>r.push(['led',k+1,l.x.toFixed(2),l.y.toFixed(2),l.z,'','','','','',(((Math.atan2(l.y,l.x)*180/Math.PI)+360)%360).toFixed(1)]));r.push(['eye',1,0,0,S.D,'','','','','','']);return r.map(x=>x.join(',')).join('\n')};
-$('dlCsv').onclick=()=>{dl(new Blob([csvRows()],{type:'text/csv'}),`ferro-mandala-build-${stamp()}.csv`);toast('CSV saved')};
+$('dlCsv').onclick=()=>{dl(new Blob([csvRows()],{type:'text/csv'}),fileName('csv','build',false));toast('CSV saved')};
 $('dlTpl').onclick=()=>{let ext=(S.frame==='square'?S.R*1.0:S.R)+6;ART.forEach(a=>ext=Math.max(ext,Math.hypot(a.x,a.y)+a.d/2+4));const W=Math.ceil(2*ext+16);let b=`<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${W+18}mm" viewBox="${-W/2} ${-W/2} ${W} ${W+18}" font-family="Arial,sans-serif"><rect x="${-W/2}" y="${-W/2}" width="${W}" height="${W+18}" fill="#fff"/>`;
   b+=`<path d="M-6 0H6M0 -6V6" stroke="#000" stroke-width=".25"/>${S.frame==='square'?`<rect x="${-S.R}" y="${-S.R}" width="${2*S.R}" height="${2*S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`:`<circle r="${S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`}`;
   ART.forEach((a,i)=>{b+=`<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`:'')+`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/3)}" text-anchor="middle" dominant-baseline="central" fill="${a.f?'#2459c9':'#cf2a3e'}">${a.el||(a.f?'S':'N')}${i+1}</text>`});
   leds().forEach((l,k)=>{b+=`<circle cx="${l.x.toFixed(2)}" cy="${(-l.y).toFixed(2)}" r="1.2" fill="#000"/><text x="${(l.x*(1+4/S.R)).toFixed(2)}" y="${(-l.y*(1+4/S.R)).toFixed(2)}" font-size="2.6" text-anchor="middle" dominant-baseline="central">${k+1}</text>`});
   const y0=W/2+4;b+=`<path d="M${-W/2+6} ${y0}h10" stroke="#000" stroke-width=".4"/><text x="${-W/2+6}" y="${y0+4}" font-size="2.8">10 mm</text><text x="${-W/2+22}" y="${y0+1}" font-size="2.8">Print at 100 % (actual size). Ferro Mandala build template. Grade ${S.grade}, magnets ${S.H} mm tall, tops ${S.G} mm below the cell.</text><text x="${-W/2+22}" y="${y0+5}" font-size="2.8">LED ring r = ${S.R} mm at ${S.Z} mm from the fluid layer (negative = below). Eye ${S.D} mm above the fluid on the centre line. Magnet labels: ${ART.some(a=>a.el)?'atom + number; all magnets north pole up':'pole facing up + number'}.</text></svg>`;
-  dl(new Blob([b],{type:'image/svg+xml'}),`ferro-mandala-template-${stamp()}.svg`);toast('Template saved')};
+  dl(new Blob([b],{type:'image/svg+xml'}),fileName('svg','placement template',false));toast('Template saved')};
 $('probeX').onclick=()=>{probe=null;probeShow();__afterDraw()};
 // ---- start
 setUI();

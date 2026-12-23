@@ -13,6 +13,11 @@ Make light art with a virtual ferrocell. Arrange magnets, set a ring of LEDs, an
 Open `index.html` (or the GitHub Pages site). It is a single self-contained file, installable as an app, and works offline after the first visit.
 
 ## Version
+**v4.5** — export names and sizing.
+- **File names** use the design (or job) name and light colours: `Flower - Silver-gold - 4000px.png`, `Flower - Silver-gold - 4K - 10 min.mp4`, `Flower.svg`, `Flower - build.csv`, `Flower - placement template.svg`.
+- **SVG:** a readable note at the top lists the pens in drawing order and the true size; the drawn lines are scaled so their longer side is exactly 7 in, centred on the Letter page.
+- **Solid white** lights next to Warm white (`"pure"` in Instructions).
+
 **v4.4** — Silver/gold lights: one colour choice where LEDs alternate silver and gold (replaces the separate Gold and Silver). SVG export gives two pens, gold then silver. Instructions: `"colors": "silvergold"`.
 
 **v4.3** — SVG ready for Silhouette / Illustrator.
