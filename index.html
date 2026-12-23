@@ -104,10 +104,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
       </section>
       <section class="pane" id="tLight">
-<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
+<h3>Turn</h3><div class="chips" id="motSel"><button class="chip" data-m="leds">Lights</button><button class="chip" data-m="magnets">Magnets</button><button class="chip" id="pulseBtn" aria-pressed="false">Pulse</button><button type="button" id="turnReset" style="background:none;border:0;color:var(--mut,#8b8778);text-decoration:underline;padding:6px 4px;font:inherit;cursor:pointer">Reset</button></div>
+<label class="f" id="doffRow">Drum timing (Pulse) · <b id="vDoff"></b><input type="range" id="pDoff" min="-200" max="200" step="10"></label>
         <h3>Colors</h3>
-        <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="silvergold" aria-label="Silver and gold" style="background:linear-gradient(135deg,#f2f4f8,#b9c0cc 49%,#e8b54a 51%,#9a6a1c)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button><button data-c="pure" aria-label="Solid white" style="background:#ffffff"></button></div>
-        <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="pure">Solid white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option><option value="silvergold">Silver/gold</option></select></div>
+        <div class="sw" id="pal"><button data-c="rainbow" aria-label="Rainbow" style="background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c)"></button><button data-c="fire" aria-label="Fire" style="background:linear-gradient(135deg,#ff3b2f,#ffb347)"></button><button data-c="ice" aria-label="Ice" style="background:linear-gradient(135deg,#7fd4ff,#3d6bff)"></button><button data-c="direction" aria-label="Direction: red where the field points up (N), blue where it points down (S)" style="background:repeating-linear-gradient(135deg,#ff4a3a 0 4px,#000 4px 7px,#3a6bff 7px 11px,#000 11px 14px)"></button><button data-c="silvergold" aria-label="Silver and gold" style="background:linear-gradient(135deg,#f2f4f8,#b9c0cc 49%,#e8b54a 51%,#9a6a1c)"></button><button data-c="two" aria-label="Magenta and cyan" style="background:linear-gradient(135deg,#ff4fd8 50%,#3ee6ff 50%)"></button><button data-c="white" aria-label="Warm white" style="background:#ffe9c8"></button><button data-c="pure" aria-label="Solid white" style="background:#ffffff"></button></div>
+        <div hidden><select id="pC"><option value="rainbow">Rainbow</option><option value="white">Warm white</option><option value="pure">Solid white</option><option value="two">Magenta and cyan</option><option value="fire">Fire</option><option value="ice">Ice</option><option value="direction">Direction</option><option value="silvergold">Silver/gold</option></select></div>
         <h3>LED layout</h3><div class="chips" id="frm"><button class="chip" data-f="circle" aria-pressed="true">Circle</button><button class="chip" data-f="square" aria-pressed="false">Square</button></div><p class="note" style="margin-bottom:6px">Square puts the LEDs evenly along a square frame; the size below is then half its side.</p>
         <label class="f">Number of LEDs · <b id="vN"></b><input type="range" id="pN" min="1" max="36" step="1"></label>
         <label class="f"><span id="lR">Ring radius</span> · <b id="vR"></b><input type="range" id="pR" min="20" max="110" step="1"></label>
@@ -163,7 +164,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <h3>Instructions</h3>
 <textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{&#10; &quot;name&quot;: &quot;My design&quot;,&#10; &quot;magnets&quot;: [&#10;  {&quot;x&quot;: 0, &quot;y&quot;: 0, &quot;d&quot;: 14, &quot;pole&quot;: &quot;N&quot;},&#10;  {&quot;x&quot;: 26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;pole&quot;: &quot;S&quot;},&#10;  {&quot;x&quot;: -26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;inner&quot;: 4}&#10; ],&#10; &quot;lights&quot;: {&#10;  &quot;count&quot;: 12, &quot;radius&quot;: 78, &quot;height&quot;: -50,&#10;  &quot;colors&quot;: &quot;rainbow&quot;, &quot;frame&quot;: &quot;circle&quot;,&#10;  &quot;turn&quot;: &quot;lights&quot;},&#10; &quot;physics&quot;: {&#10;  &quot;magnetHeight&quot;: 10, &quot;gap&quot;: 3, &quot;glass&quot;: 1,&#10;  &quot;eyeDistance&quot;: 300, &quot;refraction&quot;: 1,&#10;  &quot;brightness&quot;: 100},&#10; &quot;pose&quot;: 0,&#10; &quot;export&quot;: {&quot;type&quot;: &quot;png&quot;, &quot;size&quot;: 4000}&#10;}" style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
 <div class="chips" style="margin-top:8px"><button class="chip wide" id="jobCopy">Copy current</button><button class="chip wide" id="jobRun">Run</button></div>
-<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white (warm), pure (solid white), two, fire, ice, silvergold.</p>
+<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white (warm), pure (solid white), direction (red up, blue down), two, fire, ice, silvergold.</p>
         
         
         
@@ -2063,7 +2064,7 @@ function cylB(a,b,Br,rho,z){const B0=Br/Math.PI,zp=z+b,zm=z-b;
 const $=id=>document.getElementById(id),W=120,B0=16,SIG=.022,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={labels:false,mag:'pole',single:false,rect:false,N:8,R:58,Z:-40,Rot:0,col:'rainbow',T:0,A:0,D:300,G:3,needles:false,dim:1,picks:[]};
 const hue=h=>[.5+.5*Math.cos(2*Math.PI*h),.5+.5*Math.cos(2*Math.PI*(h-1/3)),.5+.5*Math.cos(2*Math.PI*(h-2/3))];
-function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'pure':return[1,1,1];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];case'silvergold':return k%2?[1,.74,.3]:[.8,.84,.9];default:return hue(k/n)}}
+function colour(k,n){switch(S.col){case'white':return[1,.92,.78];case'pure':return[1,1,1];case'direction':return[1,1,1];case'two':return k%2?[.3,.95,1]:[1,.3,.9];case'fire':return[1,.2+.65*((k*.618)%1),.08+.15*((k*.37)%1)];case'ice':return[.55+.4*(k%2),.85,1];case'silvergold':return k%2?[1,.74,.3]:[.8,.84,.9];default:return hue(k/n)}}
 function leds(){if(S.single)return[{x:0,y:0,z:-150,c:[1,.92,.78]}];const a0=S.Rot*Math.PI/180,n=Math.max(1,Math.round(S.N));if(S.frame==='square'){const r=S.R;return Array.from({length:n},(_,k)=>{let u=((k/n+S.Rot/360)%1+1)%1*8,x,y;u=(u+1)%8;if(u<2){x=r;y=-r+u*r}else if(u<4){x=r-(u-2)*r;y=r}else if(u<6){x=-r;y=r-(u-4)*r}else{x=-r+(u-6)*r;y=-r}return{x,y,z:S.Z,c:colour(k,n)}})}return Array.from({length:n},(_,k)=>{const a=a0+k/n*2*Math.PI;return{x:S.R*Math.cos(a),y:S.R*Math.sin(a),z:S.Z,c:colour(k,n)}})}
 const lang=xi=>xi<1e-3?xi/3:1/Math.tanh(xi)-1/xi;
 const cache=new Map();let NGRID=150;const V={cx:0,cy:0,w:120};
@@ -2141,14 +2142,14 @@ const ART=[];ARR.custom=ART;const TAU=Math.PI*2;
 /* a job's name becomes the next exported file's name */
 let JOBNAME='',PNGW=0;const jobFile=n=>{if(!JOBNAME)return n;const r=JOBNAME+n.slice(n.lastIndexOf('.'));JOBNAME='';return r};
 /* export file names: design (or job) name + light colors, e.g. "Flower - Silver-gold - 4000px.png" */
-const COLNAME={rainbow:'Rainbow',white:'Warm white',pure:'White',two:'Magenta-cyan',fire:'Fire',ice:'Ice',silvergold:'Silver-gold'};
+const COLNAME={direction:'Direction',rainbow:'Rainbow',white:'Warm white',pure:'White',two:'Magenta-cyan',fire:'Fire',ice:'Ice',silvergold:'Silver-gold'};
 const clean=t=>(t||'').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim();
 function designName(){return clean(JOBNAME)||clean(document.querySelector('#ex button.cur')?.textContent)||'Ferro Mandala'}
 function fileName(ext,extra,withColour=true){const n=designName();JOBNAME='';return[n,withColour?COLNAME[S.col]||clean(S.col):'',extra].filter(Boolean).join(' - ')+'.'+ext}
 
 addEventListener('DOMContentLoaded',()=>{let per=60,run=true,ph=0,last=0,busy=false;
  const $$=id=>document.getElementById(id);
- const MAXL=64,NP=K1+K2+1;let MROT=0,TURN=(()=>{try{return localStorage.getItem('fms-turn')}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
+ const MAXL=64,NP=K1+K2+1;let DOFF=(()=>{try{return +localStorage.getItem('fms-doff')||0}catch(e){return 0}})(),MROT=0,PULSE=(()=>{try{return localStorage.getItem('fms-pulse')==='on'}catch(e){return false}})(),TURN=(()=>{try{return localStorage.getItem('fms-turn')}catch(e){return null}})(),TEX=undefined;const MOT_=()=>{const d=(typeof curEx==='string'&&EX[curEx]&&EX[curEx].turn==='magnets')?'magnets':'leds';if(TEX!==curEx){TEX=curEx;setTimeout(()=>window.__turnUI&&__turnUI(),0)}return TURN||d};const PCACHE=new Map();const EXPO=4.32;
  /* ---------- shaders: MODE 0 = live field, 1 = write field (t,L), 2 = glow from stored field ---------- */
  const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
@@ -2156,7 +2157,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 #define MODE ${mode}
 precision highp float;precision highp int;
 uniform highp sampler2D MT;uniform highp sampler2D PT;uniform highp sampler2D FT;
-uniform vec2 res,full,off;uniform vec3 view;uniform vec3 O;uniform float nR,B0,CUT,K,SIG,WMAX,showL,H1,H2,R1,flipY,expo;
+uniform vec2 res,full,off;uniform vec3 view;uniform vec3 O;uniform float polM,plsOn,plsPh,nR,B0,CUT,K,SIG,WMAX,showL,H1,H2,R1,flipY,expo;
 uniform int nM,K1i,NPi;uniform int nL;uniform vec3 LP[${MAXL}];uniform vec3 LC[${MAXL}];
 out vec4 o;
 float lang(float x){return x<1e-3?x/3.:1./tanh(x)-1./x;}
@@ -2179,14 +2180,23 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
 #endif
  vec3 t=T.xyz;float L=T.w;
  vec3 u=refr(normalize(vec3(O.xy-P,O.z)));float ut=dot(u,t);
- vec3 acc=vec3(0);
+ vec3 acc=vec3(0);float pz=clamp(t.z,-1.,1.);vec3 pc=pz>0.?vec3(1.,.28,.2):vec3(.25,.45,1.);float pa=pow(abs(pz),.6);
+ /* Pulse: 20 per turn (one every 3 s), loops stay seamless. */
+ float th=acos(pz),pm=1.;
+ if(plsOn>.5){/* one glow per drum hit: it appears around the N side (just past the still glare over the pole), runs along the paths, and is drained as it reaches the S side */
+  float u=fract(20.*plsPh),tc=.6+u*2.55,A=smoothstep(0.,.06,u)*(1.-smoothstep(.72,1.,u))*(1.-.4*u),x=(th-tc)/.38;/* soft start, gradual drain, soft end; the lines never sit fully dark between pulses */
+  /* only near an N magnet at first: the glow's reach grows from the N magnets as it travels, so far-out lines with no magnet near don't flash on the hit */
+  float dN=1e9,dA=1e9;for(int m=0;m<1024;m++){if(m>=nM)break;vec4 a=texelFetch(MT,ivec2(m,0),0);float d=length(P-a.xy);dA=min(dA,d);if(a.z>0.)dN=min(dN,d);}if(dN>1e8)dN=dA;
+  float reach=view.z*(.1+.6*u),gate=exp(-pow(max(0.,dN-reach)/(view.z*.08),2.));
+  pm=mix(.38+1.75*A*gate*exp(-x*x),1.,smoothstep(.8,.97,abs(pz)));}
  for(int k=0;k<${MAXL};k++){if(k>=nL)break;
   vec3 v=refr(normalize(vec3(P-LP[k].xy,-LP[k].z)));float f=ut-dot(v,t);
   float g=length(vec2(dFdx(f),dFdy(f)))/mmpp+1e-9;
   float w=clamp(SIG/g,.12*K,WMAX*K),dist=abs(f)/g;
   float hc=w*.275,aa=.6*mmpp,core=(1.-smoothstep(max(hc-aa,0.),hc+aa,dist))*min(1.,hc/aa);
   float bw=2.2*w,sb=.75*K,sg=sqrt(sb*sb+bw*bw/12.),glow=min(1.,bw/(sb*2.5066))*exp(-dist*dist/(2.*sg*sg));
-  acc+=L*(core*(.35+.65*LC[k])+glow*.55*LC[k]);
+  vec3 lc=polM>.5?mix(vec3(1),pc,min(1.,pa*1.6)):LC[k];
+  acc+=L*pm*(core*(.35+.65*lc)+glow*.55*lc);
   if(showL>.5){float kk=O.z/(O.z-LP[k].z);vec2 lp=O.xy+kk*(LP[k].xy-O.xy);float dd=distance(P,lp);
    acc+=exp(-dd*dd/(2.*pow(1.1*K,2.)))*(.5+.5*LC[k])*.9+vec3(1.-smoothstep(.45*K,.5*K+mmpp,dd));}
  }
@@ -2209,7 +2219,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   function uni(p,W,H,flip,FW,FH,OX,OY){const U=n=>gl.getUniformLocation(p,n),src=leds().slice(0,MAXL),O=eye(),K=V.w/120;gl.useProgram(p);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MT);gl.uniform1i(U('MT'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,PT);gl.uniform1i(U('PT'),1);
    gl.uniform2f(U('res'),W,H);gl.uniform2f(U('full'),FW||W,FH||H);gl.uniform2f(U('off'),OX||0,OY||0);gl.uniform1f(U('expo'),EXPO*(S.dim||1));gl.uniform3f(U('view'),V.cx,V.cy,V.w);gl.uniform3f(U('O'),O[0],O[1],O[2]);gl.uniform1f(U('flipY'),flip?1:0);
-   gl.uniform1f(U('nR'),S.nRef);gl.uniform1f(U('B0'),S.B0);gl.uniform1f(U('CUT'),CUT);gl.uniform1f(U('K'),K);gl.uniform1f(U('SIG'),SIG);gl.uniform1f(U('WMAX'),WMAX);
+   gl.uniform1f(U('polM'),S.col==='direction'?1:0);gl.uniform1f(U('plsOn'),PULSE?1:0);gl.uniform1f(U('plsPh'),PPH);gl.uniform1f(U('nR'),S.nRef);gl.uniform1f(U('B0'),S.B0);gl.uniform1f(U('CUT'),CUT);gl.uniform1f(U('K'),K);gl.uniform1f(U('SIG'),SIG);gl.uniform1f(U('WMAX'),WMAX);
    gl.uniform1f(U('showL'),$('app').dataset.outl!=='off'?1:0);gl.uniform1f(U('H1'),H1);gl.uniform1f(U('H2'),H2);gl.uniform1f(U('R1'),R1);
    gl.uniform1i(U('nM'),nM);gl.uniform1i(U('K1i'),K1);gl.uniform1i(U('NPi'),NP);gl.uniform1i(U('nL'),src.length);
    const lp=new Float32Array(MAXL*3),lc=new Float32Array(MAXL*3);src.forEach((s,i)=>{lp.set([s.x,s.y,s.z],i*3);lc.set(s.c,i*3)});gl.uniform3fv(U('LP'),lp);gl.uniform3fv(U('LC'),lc)}
@@ -2235,7 +2245,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    readGet(p,buf){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,p.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,buf);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.deleteSync(p.fence);p.fence=null;p.busy=false;return buf},
    free(){pool.forEach(p=>{if(p.fence)gl.deleteSync(p.fence);gl.deleteBuffer(p.pbo)});if(FT)gl.deleteTexture(FT);if(FB)gl.deleteFramebuffer(FB);FT=FB=null;const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}}
  /* ---------- preview ---------- */
- const setAng=d=>{if(MOT_()==='magnets'){S.Rot=0;MROT=d}else{S.Rot=d;MROT=0}const o=$('ov');if(o)o.style.transform=MROT?`rotate(${-MROT}deg)`:''};
+ let PPH=0;const setAng=d=>{PPH=((d/360)%1+1)%1;if(MOT_()==='magnets'){S.Rot=0;MROT=d}else{S.Rot=d;MROT=0}const o=$('ov');if(o)o.style.transform=MROT?`rotate(${-MROT}deg)`:''};
  const cv=document.createElement('canvas');cv.id='glc';cv.setAttribute('aria-hidden','true');
  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px;pointer-events:none;background:#000';
  $('svg').after(cv);
@@ -2249,18 +2259,20 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
- window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};__turnUI();
+ window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE)}};__turnUI();
  $$('turnReset').onclick=()=>{TURN=null;try{localStorage.removeItem('fms-turn')}catch(e){}ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
  document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;try{localStorage.setItem('fms-turn',TURN)}catch(e){}__turnUI();frame()});
+ {const r=$('pDoff'),v=$('vDoff'),up=()=>{r.value=DOFF;v.textContent=(DOFF>0?'later ':DOFF<0?'earlier ':'')+Math.abs(DOFF)+' ms'};up();r.oninput=e=>{DOFF=+e.target.value;try{localStorage.setItem('fms-doff',DOFF)}catch(_){}up()}}
+ $('pulseBtn').onclick=()=>{PULSE=!PULSE;try{localStorage.setItem('fms-pulse',PULSE?'on':'off')}catch(e){}__turnUI();frame()};
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
   JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
-  COLS=['rainbow','white','pure','two','fire','ice','silvergold'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
+  COLS=['rainbow','white','pure','two','fire','ice','silvergold','direction'],PNGS=[2000,4000,8192],TURNS=[1,10,60];
  let JNAME=null,JNAMEX=undefined;/* the last job's name, kept until another design is picked */
  const r3=v=>Math.round(v*1e4)/1e4,r6=v=>Math.round(v*1e6)/1e6;
  function jobNow(){const j={name:(JNAME&&curEx===JNAMEX)?JNAME:((EX[curEx]&&EX[curEx].n)||'custom')};
   j.magnets=ART.map(a=>{const m={x:r3(a.x),y:r3(a.y),d:a.d,pole:a.f?'S':'N'};if(a.di)m.inner=a.di;return m});
-  j.lights={count:S.N,radius:S.R,height:S.Z,colors:S.col,frame:S.frame,turn:MOT_()==='magnets'?'magnets':'lights'};
+  j.lights={count:S.N,radius:S.R,height:S.Z,colors:S.col,frame:S.frame,turn:MOT_()==='magnets'?'magnets':'lights',pulse:PULSE};
   j.physics={magnetHeight:S.H,gap:S.G,glass:S.gb,eyeDistance:S.D,refraction:S.nRef,brightness:Math.round(S.dim*100)};
   j.pose=r6(ph);j.export={type:'png',size:4000};return j}
  function jobRun(txt){let j;try{j=JSON.parse(txt)}catch(e){throw'Not valid instructions: '+e.message}
@@ -2276,7 +2288,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   Object.entries(JOBL).forEach(([k,[s,lo,hi]])=>{if(L[k]!=null)set[s]=num(L[k],'lights.'+k,lo,hi)});
   if(L.colors!=null){if(!COLS.includes(L.colors))throw'lights.colors must be one of: '+COLS.join(', ')+'.';set.col=L.colors}
   if(L.frame!=null){if(L.frame!=='circle'&&L.frame!=='square')throw'lights.frame must be "circle" or "square".';set.frame=L.frame}
-  let turn=null;if(L.turn!=null){if(L.turn!=='lights'&&L.turn!=='magnets')throw'lights.turn must be "lights" or "magnets".';turn=L.turn==='magnets'?'magnets':'leds'}
+  let turn=null;if(L.turn!=null){if(L.turn!=='lights'&&L.turn!=='magnets')throw'lights.turn must be "lights" or "magnets".';turn=L.turn==='magnets'?'magnets':'leds'}if(L.pulse!=null){if(typeof L.pulse!=='boolean')throw'lights.pulse must be true or false.';PULSE=L.pulse;window.__turnUI&&__turnUI()}
   Object.entries(JOBP).forEach(([k,[s,lo,hi]])=>{if(P[k]!=null)set[s]=num(P[k],'physics.'+k,lo,hi)});
   if(P.brightness!=null)set.dim=num(P.brightness,'physics.brightness',20,160)/100;
   const pose=j.pose!=null?num(j.pose,'pose',0,1):null;
@@ -2360,12 +2372,25 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  function bowl(f,pan,t,vel){let out=OUT;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,pan));p.connect(OUT);out=p}
   BOWL_R.forEach((R,k)=>[0,1].forEach(j=>{const o=AC.createOscillator(),g=AC.createGain(),d=BOWL_D[k]/4*.6;o.frequency.value=f*R+(j?(.6+.5*k):0);o.connect(g);g.connect(out);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07*BOWL_A[k]*vel,t+.015);g.gain.setTargetAtTime(0,t+.015,d);o.start(t);o.stop(t+.015+d*6)}))}
- function soundTick(){if(!snd||!AC)return;const ev=saddleEvents();
+ function soundTick(){if(!snd||!AC||PULSE)return;/* Pulse has its own drum: no chimes */const ev=saddleEvents();
   if(SE.key!==SG.key){const A=ARR[S.mag]||[];SE={key:SG.key,last:-9,lv:0,NL:new Set(A.map(a=>Math.round(Math.hypot(a.x,a.y)/3))).size+1,Rmax:Math.max(10,1.4*Math.max(0,...A.map(a=>Math.hypot(a.x,a.y))))}}
   if(!ev.length)return;/* further from the center = louder; the innermost layer is 1/(number of layers) */
   let best=-1,px=0;ev.forEach(x=>{const r=Math.hypot(x.mx,x.my);SE.Rmax=Math.max(SE.Rmax,r);const v=Math.max(1/SE.NL,r/SE.Rmax);if(v>best){best=v;px=x.x}});
   const t=AC.currentTime;if(t-SE.last<.06&&best<SE.lv*1.25)return;/* a clearly louder touch always rings */SE.last=t;SE.lv=best;bowl(288,px/(V.w*.5)*.8,t,best)}
- function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}requestAnimationFrame(loop)}
+ /* Pulse drum */
+ function drum(t,amp){/* a stretched skin's low mode with a quick pitch drop, its inharmonic membrane overtones (1.59, 2.14, 2.30 ×), and a short skin slap */
+  const f0=62,M=[[1,1,.8],[1.59,.34,.35],[2.14,.18,.25],[2.30,.12,.2],[2.65,.07,.16]];/* short, dry ring: no long tail */
+  M.forEach(([r,a,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0*r*1.6,t);o.frequency.exponentialRampToValueAtTime(f0*r,t+.04);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75*amp*a,t+.0015);g.gain.setTargetAtTime(0,t+.01,d);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+d*7+.1)});
+  const n=Math.floor(AC.sampleRate*.12),nb=AC.createBuffer(1,n,AC.sampleRate),dd=nb.getChannelData(0);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.012));
+  const ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();ns.buffer=nb;bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.9;ng.gain.value=.22*amp;
+  ns.connect(bp);bp.connect(ng);ng.connect(OUT);ns.start(t);
+  const ck=AC.createBufferSource(),hp=AC.createBiquadFilter(),cg=AC.createGain();ck.buffer=nb;hp.type='highpass';hp.frequency.value=2500;cg.gain.setValueAtTime(.18*amp,t);cg.gain.setTargetAtTime(0,t+.002,.006);ck.connect(hp);hp.connect(cg);cg.connect(OUT);ck.start(t);ck.stop(t+.05)}
+ /* the drum hits exactly when each new glow appears around the N side (the start of every pulse, 20 per turn), scheduled ahead for the device's sound delay */
+ let PU=-1;function pulseDrum(){const on=snd&&AC&&PULSE&&run&&!busy;if(!on){PU=-1;return}
+  const W=20*PPH,u=((W%1)+1)%1,k=(Math.floor(W)+1)%20,dt=(1-u)*per/20,lat=(AC.outputLatency||.06)+(AC.baseLatency||.01)-.016-DOFF/1000;
+  if(k!==PU&&dt<.35){PU=k;drum(AC.currentTime+Math.max(.005,dt-lat),.9)}}
+ function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}pulseDrum();requestAnimationFrame(loop)}
  let dlc=null;(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).then(d=>{dlc=d}).catch(()=>{});
  /* ---------- PNG export from the GPU: bands under Safari's canvas limit, written by our own PNG encoder ---------- */
  const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2407,7 +2432,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   let E=null,enc=null;
   try{const direct=typeof OffscreenCanvas!=='undefined'&&'transferToImageBitmap' in OffscreenCanvas.prototype;
    const ec=direct?new OffscreenCanvas(W,W):document.createElement('canvas');E=makeR(ec);if(!E)throw new Error('no WebGL 2 for export');
-   const FL=!direct,t0=performance.now(),cached=MOT_()!=='magnets'&&E.cache(W,W,FL);
+   const FL=!direct,t0=performance.now(),cached=MOT_()!=='magnets'&&!PULSE&&E.cache(W,W,FL);
    const wr=blobWriter(),{Muxer,StreamTarget}=window.Mp4Muxer;
    const mux=new Muxer({target:new StreamTarget({onData:wr.onData,chunked:true}),video:{codec:C.mux,width:W,height:W,frameRate:FPS},fastStart:false});
    const keep=T>1?[]:null;let err=null;
