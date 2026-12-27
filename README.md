@@ -14,6 +14,9 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Version
 
+**v4.14** — eye shows the lights again.
+- The eye button shows the LED dots again, along with the light ring and the magnet labels. LED lights in exports still shows them too.
+
 **v4.13** — About tab.
 - **About** tab: what this project is, the Ferrocell and its inventor Timm A. Vanderelli, why the lines appear, and credits for the research and tools used.
 - Physics tab cites Gardi and Snyder 2024 by name; video library license notice restored.

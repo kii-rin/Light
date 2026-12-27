@@ -2245,7 +2245,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MT);gl.uniform1i(U('MT'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,PT);gl.uniform1i(U('PT'),1);
    gl.uniform2f(U('res'),W,H);gl.uniform2f(U('full'),FW||W,FH||H);gl.uniform2f(U('off'),OX||0,OY||0);gl.uniform1f(U('expo'),EXPO*(S.dim||1));gl.uniform3f(U('view'),V.cx,V.cy,V.w);gl.uniform3f(U('O'),O[0],O[1],O[2]);gl.uniform1f(U('flipY'),flip?1:0);
    gl.uniform1f(U('polM'),S.col==='direction'?1:0);gl.uniform1f(U('plsOn'),PULSE?1:0);gl.uniform1f(U('plsPh'),PPH);gl.uniform1f(U('nR'),S.nRef);gl.uniform1f(U('B0'),S.B0);gl.uniform1f(U('CUT'),CUT);gl.uniform1f(U('K'),K);gl.uniform1f(U('SIG'),SIG);gl.uniform1f(U('WMAX'),WMAX);
-   gl.uniform1f(U('showL'),EXPLED?1:0);gl.uniform1f(U('H1'),H1);gl.uniform1f(U('H2'),H2);gl.uniform1f(U('R1'),R1);
+   gl.uniform1f(U('showL'),EXPLED||$('app').dataset.outl!=='off'?1:0);gl.uniform1f(U('H1'),H1);gl.uniform1f(U('H2'),H2);gl.uniform1f(U('R1'),R1);
    gl.uniform1i(U('nM'),nM);gl.uniform1i(U('K1i'),K1);gl.uniform1i(U('NPi'),NP);gl.uniform1i(U('nL'),src.length);
    const lp=new Float32Array(MAXL*3),lc=new Float32Array(MAXL*3);src.forEach((s,i)=>{lp.set([s.x,s.y,s.z],i*3);lc.set(s.c,i*3)});gl.uniform3fv(U('LP'),lp);gl.uniform3fv(U('LC'),lc)}
   function size(W,H){if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H)}
@@ -2706,7 +2706,7 @@ $('rand').onclick=()=>{const sym=[2,3,4,5,6,8][Math.floor(Math.random()*6)];ART.
 // ---- panel tabs (mobile)
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p!=='tPhys'&&probe){probe=null;probeShow();__afterDraw()}});
 // ---- outlines / focus
-$('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw()};
+$('outl').onclick=()=>{const off=$('app').dataset.outl!=='off';$('app').dataset.outl=off?'off':'on';$('outl').setAttribute('aria-pressed',!off);__afterDraw();redraw(true)};
 $('focus').onclick=()=>{$('app').classList.toggle('focus');
 $('focus').setAttribute('aria-pressed',$('app').classList.contains('focus'))};
 // ---- save
