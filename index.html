@@ -37,7 +37,7 @@ h3{font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;
 .chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
 .chip:hover{border-color:#3b404b}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.n{color:var(--n)}.chip.s{color:var(--s)}.chip.wide{flex:1}
-.f{display:grid;gap:2px;font-size:14px;color:var(--mute);margin:6px 0}.f b{color:var(--ink);font-weight:600}
+.f{display:grid;gap:2px;font-size:14px;color:var(--mute);margin:6px 0}.f b{color:var(--ink);font-weight:600}.f[hidden]{display:none}
 input[type=range]{width:100%;min-height:34px;accent-color:var(--acc)}
 select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 10px;width:100%;font:inherit}
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}
@@ -98,7 +98,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
         <h3>Selected</h3>
         <p class="note" id="selNone">Tap a magnet on the picture.</p>
         <div id="selBox" class="card" hidden><div style="margin-bottom:4px"><b id="selName"></b></div>
+          <div class="chips" id="shpSel"><button class="chip" data-sh="">Round</button><button class="chip" data-sh="tri">Triangle</button></div>
           <label class="f">Size · <b id="vSize"></b><input type="range" id="pSize" min="6" max="30" step="2"></label>
+          <label class="f" id="aRow">Turn · <b id="vAng"></b><input type="range" id="pAng" min="0" max="355" step="5"></label>
           <div class="chips"><button class="chip" id="flip">Flip pole</button><button class="chip" id="ungroup">Ungroup</button><button class="chip" id="del">Remove</button></div></div>
         <div class="chips" style="margin-top:14px"><button class="chip" id="clear">Clear all magnets</button></div>
         <p class="note">Arrow keys nudge the selection; Delete removes it.</p>
@@ -136,6 +138,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
           <p class="eq">B<sub>ρ</sub> = (B<sub>r</sub>/π) [α<sub>+</sub>C(k<sub>+</sub>,1,1,−1) − α<sub>−</sub>C(k<sub>−</sub>,1,1,−1)]<br>B<sub>z</sub> = (B<sub>r</sub>/π) · a/(a+ρ) · [β<sub>+</sub>C(k<sub>+</sub>,γ²,1,γ) − β<sub>−</sub>C(k<sub>−</sub>,γ²,1,γ)]</p>
           <p class="eq">α<sub>±</sub> = a/√(z<sub>±</sub>² + (ρ+a)²), β<sub>±</sub> = z<sub>±</sub>/√(z<sub>±</sub>² + (ρ+a)²), γ = (a−ρ)/(a+ρ), k<sub>±</sub> = √[(z<sub>±</sub>² + (a−ρ)²)/(z<sub>±</sub>² + (a+ρ)²)]</p>
           <p>C is Bulirsch’s complete elliptic integral (Derby and Olbert 2010). A ring is the outer cylinder minus the inner one. South-up magnets flip the sign. All magnets add: <b>B</b> = Σ <b>B</b><sub>i</sub>.</p>
+          <p><b>Triangle magnets.</b> A uniformly magnetized magnet acts like its two pole faces carrying opposite magnetic charge. A flat triangular face has an exact field: the solid angle it fills, plus a log term for each edge.</p>
           <p><b>3 · Needles.</b> Direction <b>t</b> = <b>B</b>/|<b>B</b>|. How well they line up: L(|B|/B<sub>0</sub>), with L(x) = coth x − 1/x (Langevin).</p>
           <p><b>4 · Light.</b> LED k sits at L<sub>k</sub> = (R cos φ<sub>k</sub>, R sin φ<sub>k</sub>, Z), φ<sub>k</sub> = φ<sub>0</sub> + 2πk/N; the eye at E = (0, 0, D). At a point P of the fluid: <b>d</b> = unit(P − L<sub>k</sub>), <b>o</b> = unit(E − P). Entering the fluid through flat glass, each direction keeps its sideways part divided by n: <b>v′</b> = (v<sub>x</sub>/n, v<sub>y</sub>/n, ±√(1 − (v<sub>x</sub>² + v<sub>y</sub>²)/n²)).</p>
           <p><b>5 · Glow condition.</b> A needle scatters light into a cone around itself at the angle it arrived (Tufaile et al. 2021), so P glows for LED k when</p>
@@ -166,7 +169,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <h3>Instructions</h3>
 <textarea id="jobTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{&#10; &quot;name&quot;: &quot;My design&quot;,&#10; &quot;magnets&quot;: [&#10;  {&quot;x&quot;: 0, &quot;y&quot;: 0, &quot;d&quot;: 14, &quot;pole&quot;: &quot;N&quot;},&#10;  {&quot;x&quot;: 26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;pole&quot;: &quot;S&quot;},&#10;  {&quot;x&quot;: -26, &quot;y&quot;: 0, &quot;d&quot;: 12, &quot;inner&quot;: 4}&#10; ],&#10; &quot;lights&quot;: {&#10;  &quot;count&quot;: 12, &quot;radius&quot;: 78, &quot;height&quot;: -50,&#10;  &quot;colors&quot;: &quot;rainbow&quot;, &quot;frame&quot;: &quot;circle&quot;,&#10;  &quot;turn&quot;: &quot;lights&quot;},&#10; &quot;physics&quot;: {&#10;  &quot;magnetHeight&quot;: 10, &quot;gap&quot;: 3, &quot;glass&quot;: 1,&#10;  &quot;eyeDistance&quot;: 300, &quot;refraction&quot;: 1,&#10;  &quot;brightness&quot;: 100},&#10; &quot;pose&quot;: 0,&#10; &quot;export&quot;: {&quot;type&quot;: &quot;png&quot;, &quot;size&quot;: 4000}&#10;}" style="width:100%;min-height:120px;box-sizing:border-box;background:#0e0f13;color:#e8e9ee;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
 <div class="chips" style="margin-top:8px"><button class="chip wide" id="jobCopy">Copy current</button><button class="chip wide" id="jobRun">Run</button></div>
-<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. Colors: rainbow, white (warm), pure (solid white), direction (red up, blue down), two, fire, ice, silvergold.</p>
+<p class="note" id="jobMsg">Paste instructions and press Run. Copy current fills this with what's on screen.</p><p class="note">Every part is optional. Export: png (2000, 4000, 8192), svg, or mp4 ("quality" 4k or h264, "turns" 1, 10, 60). Pose 0–1 is the place in the turn. "inner" makes a ring magnet. "shape": "triangle" makes a triangle magnet (d = side length); "turn" rotates it in degrees. Colors: rainbow, white (warm), pure (solid white), direction (red up, blue down), two, fire, ice, silvergold.</p>
         
         
         
@@ -2099,6 +2102,30 @@ function cylB(a,b,Br,rho,z){const B0=Br/Math.PI,zp=z+b,zm=z-b;
     g=(a-rho)/(a+rho),kp=Math.sqrt((zp*zp+(a-rho)**2)/(zp*zp+(a+rho)**2)),km=Math.sqrt((zm*zm+(a-rho)**2)/(zm*zm+(a+rho)**2));
   const Brh=B0*(ap*cel(kp,1,1,-1)-am*cel(km,1,1,-1)),Bz=B0*a/(a+rho)*(bp*cel(kp,g*g,1,g)-bm*cel(km,g*g,1,g));return[Brh,Bz]}
 
+/* ---- triangle magnets: exact field ----
+   A uniformly magnetized magnet acts like its two pole faces carrying opposite magnetic charge.
+   A flat face has an exact field: the solid angle it fills, plus a log term for each edge. */
+function polyG(px,py,pz,V,o){const n=V.length;let ax=V[1][0]-V[0][0],ay=V[1][1]-V[0][1],az=V[1][2]-V[0][2],bx=V[2][0]-V[0][0],by=V[2][1]-V[0][1],bz=V[2][2]-V[0][2];
+  let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+  let om=0;const R=V.map(v=>[v[0]-px,v[1]-py,v[2]-pz]),r=R.map(v=>Math.hypot(v[0],v[1],v[2]));
+  for(let k=1;k<n-1;k++){const A=R[0],B=R[k],C=R[k+1],a=r[0],b=r[k],c=r[k+1];
+    const num=A[0]*(B[1]*C[2]-B[2]*C[1])+A[1]*(B[2]*C[0]-B[0]*C[2])+A[2]*(B[0]*C[1]-B[1]*C[0]);
+    const den=a*b*c+(A[0]*B[0]+A[1]*B[1]+A[2]*B[2])*c+(A[0]*C[0]+A[1]*C[1]+A[2]*C[2])*b+(B[0]*C[0]+B[1]*C[1]+B[2]*C[2])*a;om+=2*Math.atan2(num,den)}
+  let gx=-om*nx,gy=-om*ny,gz=-om*nz;
+  for(let k=0;k<n;k++){const A=R[k],B=R[(k+1)%n],ra=r[k],rb=r[(k+1)%n];let tx=B[0]-A[0],ty=B[1]-A[1],tz=B[2]-A[2];const tl=Math.hypot(tx,ty,tz);tx/=tl;ty/=tl;tz/=tl;
+    const sa=A[0]*tx+A[1]*ty+A[2]*tz,sb=B[0]*tx+B[1]*ty+B[2]*tz,I=sa+sb>=0?Math.log((rb+sb)/(ra+sa)):Math.log((ra-sa)/(rb-sb));
+    gx+=I*(ty*nz-tz*ny);gy+=I*(tz*nx-tx*nz);gz+=I*(tx*ny-ty*nx)}
+  o[0]=gx;o[1]=gy;o[2]=gz;return o}
+const isUp=a=>a.sh!=='tri';/* round magnets keep the cylinder formula */
+/* corners of a triangle magnet seen from above (equilateral, side d, turned by rot degrees; a corner points to rot+90°) */
+function triPts(a,mr){const p=((a.rot||0)+(mr||0))*Math.PI/180,R=a.d/Math.sqrt(3);return[90,210,330].map(t=>{const q=t*Math.PI/180+p;return[R*Math.cos(q),R*Math.sin(q)]})}
+function GEN(A,H,G,gb,Br0,mr){const E=[],cr=Math.cos((mr||0)*Math.PI/180),sr=Math.sin((mr||0)*Math.PI/180);
+  for(const a of A){if(isUp(a))continue;const sg=a.s!=null?a.s:(a.f?-1:1),x=a.x*cr-a.y*sr,y=a.x*sr+a.y*cr,zc=H/2+G+gb,V=triPts(a,mr);
+    E.push({c:[x,y,-zc],b:H/2,V:V.map(v=>[v[0],v[1],0]),Br:Br0*sg,N:sg>0?[x,y]:null,F:[1,-1].map(k=>V.map(v=>[x+v[0],y+v[1],-zc+k*H/2]))})}
+  return E}
+const _g1=[0,0,0],_g2=[0,0,0];
+function genAdd(E,x,y,o){for(const el of E){polyG(x,y,0,el.F[0],_g1);polyG(x,y,0,el.F[1],_g2);const k=el.Br/(4*Math.PI);o[0]+=k*(_g1[0]-_g2[0]);o[1]+=k*(_g1[1]-_g2[1]);o[2]+=k*(_g1[2]-_g2[2])}return o}
+
 
 </script>
 <script>
@@ -2130,10 +2157,10 @@ function region(){const t=S.rect?1:Math.max(.25,Math.cos(S.T*Math.PI/180)),a=-S.
   let X=V.cx,Y=-V.cy;const u=c*X+s*Y,v=-s*X+c*Y,u2=u/t;X=c*u2-s*v;Y=s*u2+c*v;return[X-V.w/2,-Y+V.w/2,V.w]}
 function fieldFor(G){const N=NGRID,[gx0,gy1,gw]=region(),key=[S.mag,G.toFixed(1),N,gx0.toPrecision(8),gy1.toPrecision(8),gw.toPrecision(8)].join('|');if(cache.has(key))return cache.get(key);if(cache.size>40)cache.clear();
   const zc=S.H/2+G+S.gb,x0=gx0,y1=gy1,d=gw/(N-1),F=new Float32Array(N*N*3),ok=new Uint8Array(N*N);
-  {const L=ARR[S.mag].map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),o=[0,0];
+  {const L=ARR[S.mag].filter(isUp).map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),o=[0,0],E=GEN(ARR[S.mag],S.H,G,S.gb,GR[S.grade]),gb3=[0,0,0];
     for(let j=0;j<N;j++){const y=y1-j*d;for(let i=0;i<N;i++){const x=x0+i*d,q=j*N+i;let bx=0,by=0,bz=0;
       for(const l of L){const dx=x-l.a.x,dy=y-l.a.y,r=Math.hypot(dx,dy);prof(l.P,r,o);if(r>0){bx+=l.sg*o[0]*dx/r;by+=l.sg*o[0]*dy/r}bz+=l.sg*o[1]}
-      F[q*3]=bx;F[q*3+1]=by;F[q*3+2]=bz;ok[q]=1}}}
+      if(E.length){gb3[0]=bx;gb3[1]=by;gb3[2]=bz;genAdd(E,x,y,gb3);bx=gb3[0];by=gb3[1];bz=gb3[2]}F[q*3]=bx;F[q*3+1]=by;F[q*3+2]=bz;ok[q]=1}}}
   const f={F,ok,N,x0,y1,d,zc};cache.set(key,f);return f}
 function eye(){const t=S.T*Math.PI/180,a=S.A*Math.PI/180;return[S.D*Math.sin(t)*Math.cos(a),S.D*Math.sin(t)*Math.sin(a),S.D*Math.cos(t)]}
 const rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')})`;
@@ -2181,17 +2208,29 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
  const FS=mode=>`#version 300 es
 #define MODE ${mode}
 precision highp float;precision highp int;
-uniform highp sampler2D MT;uniform highp sampler2D PT;uniform highp sampler2D FT;
+uniform highp sampler2D MT;uniform highp sampler2D PT;uniform highp sampler2D FT;uniform highp sampler2D GT;uniform int nG;
 uniform vec2 res,full,off;uniform vec3 view;uniform vec3 O;uniform float polM,plsOn,plsPh,nR,B0,CUT,K,SIG,WMAX,showL,H1,H2,R1,flipY,expo;
 uniform int nM,K1i,NPi;uniform int nL;uniform vec3 LP[${MAXL}];uniform vec3 LC[${MAXL}];
 out vec4 o;
 float lang(float x){return x<1e-3?x/3.:1./tanh(x)-1./x;}
 vec2 prof(int row,float r){float u=r<R1?r/H1:float(K1i)+(r-R1)/H2;if(u>float(NPi-3))return vec2(0);int k=int(floor(u));float s=u-float(k);
  vec2 a=texelFetch(PT,ivec2(k,row),0).xy,b=texelFetch(PT,ivec2(k+1,row),0).xy;return mix(a,b,s);}
+
+/* triangle magnets: exact, see polyG/genAdd in the page script */
+vec3 polyG(vec3 P,vec3 V[3]){vec3 nr=normalize(cross(V[1]-V[0],V[2]-V[0]));vec3 R[3];float r[3];for(int k=0;k<3;k++){R[k]=V[k]-P;r[k]=length(R[k]);}
+ float om=2.*atan(dot(R[0],cross(R[1],R[2])),r[0]*r[1]*r[2]+dot(R[0],R[1])*r[2]+dot(R[0],R[2])*r[1]+dot(R[1],R[2])*r[0]);
+ vec3 g=-om*nr;for(int k=0;k<3;k++){int k2=k==2?0:k+1;vec3 A=R[k],B=R[k2];vec3 t=normalize(B-A);float sa=dot(A,t),sb=dot(B,t),I=sa+sb>=0.?log((r[k2]+sb)/(r[k]+sa)):log((r[k]-sa)/(r[k2]-sb));g+=I*cross(t,nr);}
+ return g;}
+vec3 genB(vec2 P2){vec3 B=vec3(0),P=vec3(P2,0.);
+ for(int m=0;m<256;m++){if(m>=nG)break;vec4 h=texelFetch(GT,ivec2(0,m),0),c=texelFetch(GT,ivec2(1,m),0);vec3 V1[3],V2[3];
+  for(int k=0;k<3;k++){vec3 v=texelFetch(GT,ivec2(2+k,m),0).xyz;V1[k]=c.xyz+v+vec3(0,0,h.w);V2[k]=c.xyz+v-vec3(0,0,h.w);}
+  B+=c.w/12.5663706*(polyG(P,V1)-polyG(P,V2));}
+ return B;}
 vec3 refr(vec3 u){if(nR!=1.){u.xy/=nR;u.z=sign(u.z)*sqrt(max(0.,1.-dot(u.xy,u.xy)));}return u;}
 vec4 field(vec2 P){vec3 B=vec3(0);
  for(int m=0;m<1024;m++){if(m>=nM)break;vec4 a=texelFetch(MT,ivec2(m,0),0);vec2 d=P-a.xy;float r=length(d);vec2 q=prof(int(a.w),r);
   if(r>0.)B.xy+=a.z*q.x*d/r;B.z+=a.z*q.y;}
+ if(nG>0)B+=genB(P);
  float bm=length(B)+1e-12;float L=lang(bm/B0);if(L<CUT)L=0.;return vec4(B/bm,L);}
 void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=view.z/full.x;
  vec2 P=vec2(view.x+(fc.x/full.x-.5)*view.z,view.y+(fc.y/full.y-.5)*view.z);
@@ -2211,7 +2250,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  if(plsOn>.5){/* one glow per drum hit: it appears around the N side (just past the still glare over the pole), runs along the paths, and is drained as it reaches the S side */
   float u=fract(20.*plsPh),tc=.6+u*2.55,A=smoothstep(0.,.06,u)*(1.-smoothstep(.72,1.,u))*(1.-.4*u),x=(th-tc)/.38;/* soft start, gradual drain, soft end; the lines never sit fully dark between pulses */
   /* only near an N magnet at first: the glow's reach grows from the N magnets as it travels, so far-out lines with no magnet near don't flash on the hit */
-  float dN=1e9,dA=1e9;for(int m=0;m<1024;m++){if(m>=nM)break;vec4 a=texelFetch(MT,ivec2(m,0),0);float d=length(P-a.xy);dA=min(dA,d);if(a.z>0.)dN=min(dN,d);}if(dN>1e8)dN=dA;
+  float dN=1e9,dA=1e9;for(int m=0;m<1024;m++){if(m>=nM)break;vec4 a=texelFetch(MT,ivec2(m,0),0);float d=length(P-a.xy);dA=min(dA,d);if(a.z>0.)dN=min(dN,d);}for(int m=0;m<256;m++){if(m>=nG)break;vec4 h=texelFetch(GT,ivec2(0,m),0);float d=length(P-h.yz);dA=min(dA,d);if(h.x>0.)dN=min(dN,d);}if(dN>1e8)dN=dA;
   float reach=view.z*(.1+.6*u),gate=exp(-pow(max(0.,dN-reach)/(view.z*.08),2.));
   pm=mix(.38+1.75*A*gate*exp(-x*x),1.,smoothstep(.8,.97,abs(pz)));}
  for(int k=0;k<${MAXL};k++){if(k>=nL)break;
@@ -2234,15 +2273,17 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   const mk=m=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS(m)));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
   const P=[mk(0),mk(1),mk(2)];
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  const MT=gl.createTexture(),PT=gl.createTexture(),pool=[];let sig='',nM=0,FT=null,FB=null;
+  const MT=gl.createTexture(),PT=gl.createTexture(),GTX=gl.createTexture(),pool=[];let sig='',nM=0,nG=0,FT=null,FB=null;
   const tex=(t,w,h,fmt,ifmt,data)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,gl.FLOAT,data)};
-  function magnets(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,s=JSON.stringify([S.mag,zc,S.H,S.grade,MROT,A.map(a=>[a.x,a.y,a.d,a.di||0,a.f?1:0,a.s])]);if(s===sig)return;sig=s;const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
+  function magnets(){const A0=ARR[S.mag]||[],A=A0.filter(isUp),zc=S.H/2+S.G+S.gb,s=JSON.stringify([S.mag,zc,S.H,S.grade,MROT,A0.map(a=>[a.x,a.y,a.d,a.di||0,a.f?1:0,a.s,a.sh,a.rot])]);if(s===sig)return;sig=s;
+   {const E=GEN(A0,S.H,S.G,S.gb,GR[S.grade],MROT),gd=new Float32Array(Math.max(1,E.length)*5*4);E.forEach((el,i)=>{const o=i*20;gd.set([el.N?1:0,el.c[0],el.c[1],el.b,...el.c,el.Br],o);el.V.forEach((v,k)=>gd.set(v,o+8+k*4))});nG=E.length;tex(GTX,5,Math.max(1,E.length),gl.RGBA,gl.RGBA32F,gd)}
+const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
    const rowOf={},prof=[],md=new Float32Array(Math.max(1,A.length)*4);
    A.forEach((a,i)=>{const key=a.d+'|'+(a.di||0);if(rowOf[key]==null){const ck=[key,zc,S.H,S.grade].join('|');let Pp=PCACHE.get(ck);if(!Pp){Pp=profile(a,zc);PCACHE.set(ck,Pp)}rowOf[key]=prof.length;prof.push(Pp)}md.set([a.x*cr-a.y*sr,a.x*sr+a.y*cr,a.s!=null?a.s:(a.f?-1:1),rowOf[key]],i*4)});
    nM=A.length;const rows=Math.max(1,prof.length),pd=new Float32Array(NP*rows*2);prof.forEach((Pp,r)=>{for(let k=0;k<NP;k++){pd[(r*NP+k)*2]=Pp.br[k];pd[(r*NP+k)*2+1]=Pp.bz[k]}});
    tex(MT,Math.max(1,A.length),1,gl.RGBA,gl.RGBA32F,md);tex(PT,NP,rows,gl.RG,gl.RG32F,pd)}
   function uni(p,W,H,flip,FW,FH,OX,OY){const U=n=>gl.getUniformLocation(p,n),src=leds().slice(0,MAXL),O=eye(),K=V.w/120;gl.useProgram(p);
-   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MT);gl.uniform1i(U('MT'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,PT);gl.uniform1i(U('PT'),1);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MT);gl.uniform1i(U('MT'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,PT);gl.uniform1i(U('PT'),1);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,GTX);gl.uniform1i(U('GT'),3);gl.uniform1i(U('nG'),nG);
    gl.uniform2f(U('res'),W,H);gl.uniform2f(U('full'),FW||W,FH||H);gl.uniform2f(U('off'),OX||0,OY||0);gl.uniform1f(U('expo'),EXPO*(S.dim||1));gl.uniform3f(U('view'),V.cx,V.cy,V.w);gl.uniform3f(U('O'),O[0],O[1],O[2]);gl.uniform1f(U('flipY'),flip?1:0);
    gl.uniform1f(U('polM'),S.col==='direction'?1:0);gl.uniform1f(U('plsOn'),PULSE?1:0);gl.uniform1f(U('plsPh'),PPH);gl.uniform1f(U('nR'),S.nRef);gl.uniform1f(U('B0'),S.B0);gl.uniform1f(U('CUT'),CUT);gl.uniform1f(U('K'),K);gl.uniform1f(U('SIG'),SIG);gl.uniform1f(U('WMAX'),WMAX);
    gl.uniform1f(U('showL'),EXPLED||$('app').dataset.outl!=='off'?1:0);gl.uniform1f(U('H1'),H1);gl.uniform1f(U('H2'),H2);gl.uniform1f(U('R1'),R1);
@@ -2295,7 +2336,7 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  let JNAME=null,JNAMEX=undefined;/* the last job's name, kept until another design is picked */
  const r3=v=>Math.round(v*1e4)/1e4,r6=v=>Math.round(v*1e6)/1e6;
  function jobNow(){const j={name:(JNAME&&curEx===JNAMEX)?JNAME:((EX[curEx]&&EX[curEx].n)||'custom')};
-  j.magnets=ART.map(a=>{const m={x:r3(a.x),y:r3(a.y),d:a.d,pole:a.f?'S':'N'};if(a.di)m.inner=a.di;return m});
+  j.magnets=ART.map(a=>{const m={x:r3(a.x),y:r3(a.y),d:a.d,pole:a.f?'S':'N'};if(a.di)m.inner=a.di;if(a.sh==='tri'){m.shape='triangle';if(a.rot)m.turn=a.rot}return m});
   j.lights={count:S.N,radius:S.R,height:S.Z,colors:S.col,frame:S.frame,turn:MOT_()==='magnets'?'magnets':'lights',pulse:PULSE};
   j.physics={magnetHeight:S.H,gap:S.G,glass:S.gb,eyeDistance:S.D,refraction:S.nRef,brightness:Math.round(S.dim*100)};
   j.pose=r6(ph);j.export={type:'png',size:4000};return j}
@@ -2307,7 +2348,9 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
   let mags=null;if(j.magnets!=null){if(!Array.isArray(j.magnets)||!j.magnets.length)throw'"magnets" must be a list with at least one magnet.';
    mags=j.magnets.map((m,i)=>{const w=`Magnet ${i+1}`;if(!m||typeof m!=='object')throw w+' must be { "x":…, "y":…, "d":… }.';const a={x:num(m.x,w+' x',-200,200),y:num(m.y,w+' y',-200,200),d:num(m.d,w+' size d',1,150)};
     const p=String(m.pole==null?'N':m.pole).toUpperCase();if(p!=='N'&&p!=='S')throw w+' pole must be "N" or "S".';a.f=p==='S'?1:0;
-    if(m.inner!=null){a.di=num(m.inner,w+' inner',.5,a.d-.5)}return a})}
+    if(m.inner!=null){a.di=num(m.inner,w+' inner',.5,a.d-.5)}
+    if(m.shape!=null){const t=String(m.shape).toLowerCase();if(!['round','triangle'].includes(t))throw w+' shape must be "round" or "triangle".';if(t==='triangle'){a.sh='tri';delete a.di}}
+    if(m.turn!=null){if(a.sh!=='tri')throw w+' turn only applies to a triangle.';a.rot=num(m.turn,w+' turn',-360,360)}return a})}
   const L=j.lights||{},P=j.physics||{},set={};
   Object.entries(JOBL).forEach(([k,[s,lo,hi]])=>{if(L[k]!=null)set[s]=num(L[k],'lights.'+k,lo,hi)});
   if(L.colors!=null){if(!COLS.includes(L.colors))throw'lights.colors must be one of: '+COLS.join(', ')+'.';set.col=L.colors}
@@ -2369,12 +2412,12 @@ void main(){vec2 fc=gl_FragCoord.xy+off;if(flipY>.5)fc.y=full.y-fc.y;float mmpp=
  const sb=$$('snd'),setSb=()=>{sb.innerHTML=snd?SPK_ON:SPK_OFF;sb.setAttribute('aria-label',snd?'Sound on':'Sound off');sb.setAttribute('aria-pressed',snd)};setSb();
  sb.onclick=()=>{snd=!snd;if(snd&&!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.2;/* normal loudness; limiter keeps overlaps clean */OUT=AC.createGain();OUT.gain.value=3.2;OUT.connect(lim);lim.connect(AC.destination)}
   if(AC&&AC.state==='suspended')AC.resume();setSb();if(snd&&!run)toast('Press play to hear it')};
- function sgField(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,O=eye(),key=JSON.stringify([S.mag,zc,S.H,S.grade,S.B0,S.nRef,O,V.w,A.map(a=>[a.x,a.y,a.d,a.f,a.s])]);if(SG&&SG.key===key)return SG;
+ function sgField(){const A=ARR[S.mag]||[],zc=S.H/2+S.G+S.gb,O=eye(),key=JSON.stringify([S.mag,zc,S.H,S.grade,S.B0,S.nRef,O,V.w,A.map(a=>[a.x,a.y,a.d,a.f,a.s,a.sh,a.rot])]);if(SG&&SG.key===key)return SG;
   const n=SGN,h=V.w/n,N=n*n,T=new Float32Array(N*3),Lr=new Float32Array(N),PX=new Float32Array(N),PY=new Float32Array(N),UT=new Float32Array(N);
-  const rows=A.map(a=>profile(a,zc)),sg=A.map(a=>a.s!=null?a.s:(a.f?-1:1)),pr=(P,r)=>{const u=r<R1?r/H1:K1+(r-R1)/H2;if(u>P.br.length-3)return[0,0];const k=Math.floor(u),s=u-k;return[P.br[k]+(P.br[k+1]-P.br[k])*s,P.bz[k]+(P.bz[k+1]-P.bz[k])*s]};
+  const AU=A.filter(isUp),EG=GEN(A,S.H,S.G,S.gb,GR[S.grade]),g3=[0,0,0],rows=AU.map(a=>profile(a,zc)),sg=AU.map(a=>a.s!=null?a.s:(a.f?-1:1)),pr=(P,r)=>{const u=r<R1?r/H1:K1+(r-R1)/H2;if(u>P.br.length-3)return[0,0];const k=Math.floor(u),s=u-k;return[P.br[k]+(P.br[k+1]-P.br[k])*s,P.bz[k]+(P.bz[k+1]-P.bz[k])*s]};
   const nr=S.nRef,refr=(x,y,z)=>{if(nr!==1){x/=nr;y/=nr;z=Math.sign(z)*Math.sqrt(Math.max(0,1-x*x-y*y))}return[x,y,z]};
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*n+i,x=(i+.5)*h-V.w/2,y=(j+.5)*h-V.w/2;PX[q]=x;PY[q]=y;let bx=0,by=0,bz=0;
-   A.forEach((a,m)=>{const dx=x-a.x,dy=y-a.y,r=Math.hypot(dx,dy),p=pr(rows[m],r);if(r>0){bx+=sg[m]*p[0]*dx/r;by+=sg[m]*p[0]*dy/r}bz+=sg[m]*p[1]});
+   AU.forEach((a,m)=>{const dx=x-a.x,dy=y-a.y,r=Math.hypot(dx,dy),p=pr(rows[m],r);if(r>0){bx+=sg[m]*p[0]*dx/r;by+=sg[m]*p[0]*dy/r}bz+=sg[m]*p[1]});if(EG.length){g3[0]=bx;g3[1]=by;g3[2]=bz;genAdd(EG,x,y,g3);bx=g3[0];by=g3[1];bz=g3[2]}
    const bm=Math.hypot(bx,by,bz)+1e-12,Lg=bm/S.B0,L=Lg<1e-3?Lg/3:1/Math.tanh(Lg)-1/Lg;Lr[q]=L<CUT?0:L;T[q*3]=bx/bm;T[q*3+1]=by/bm;T[q*3+2]=bz/bm;
    const ul=Math.hypot(O[0]-x,O[1]-y,O[2]),u=refr((O[0]-x)/ul,(O[1]-y)/ul,O[2]/ul);UT[q]=u[0]*T[q*3]+u[1]*T[q*3+1]+u[2]*T[q*3+2]}
   let lmax=0;for(const v of Lr)lmax=Math.max(lmax,v);SG={key,n,h,T,Lr,PX,PY,UT,lmax,prev:new Map(),refr};return SG}
@@ -2498,6 +2541,22 @@ const ov=$('ov');let KEEPC='';let curEx=null;let EXPLED=false,TBG=false;let sel=
 const r2=v=>+v.toFixed(2);
 function ring(n,r,d,f0,alt,ph,g){const out=[];for(let k=0;k<n;k++){const a=ph+k*TAU/n;out.push({x:r2(r*Math.cos(a)),y:r2(r*Math.sin(a)),d,f:alt?(f0+k)%2:f0,g,k,n})}return out}
 const EX={
+ /* ---- triangle magnets: a corner points toward rot+90° ---- */
+ tOne:{n:'One triangle',g:12,m:()=>[{x:0,y:0,d:24,sh:'tri',f:0}],L:{N:18,R:70,Z:-45,col:'rainbow'}},
+ tKissNS:{n:'Two points, N to S',g:12,m:()=>[{x:-13,y:0,d:20,sh:'tri',rot:-90,f:0},{x:13,y:0,d:20,sh:'tri',rot:90,f:1}],L:{N:18,R:70,Z:-45,col:'two'}},
+ tKissNN:{n:'Two points, N to N',g:12,m:()=>[{x:-13,y:0,d:20,sh:'tri',rot:-90,f:0},{x:13,y:0,d:20,sh:'tri',rot:90,f:0}],L:{N:18,R:70,Z:-45,col:'ice'}},
+ tFour:{n:'Four points to the center',g:12,m:()=>ring(4,13,18,0,true,0,1).map((a,k)=>({...a,sh:'tri',rot:(k*90+90)%360})),L:{N:20,R:72,Z:-45,col:'ice'}},
+ tCrown:{n:'Triangle with three tips',g:12,m:()=>[{x:0,y:0,d:24,sh:'tri',rot:0,f:0},...[90,210,330].map((t,k)=>({x:r2(22*Math.cos(t*Math.PI/180)),y:r2(22*Math.sin(t*Math.PI/180)),d:10,sh:'tri',rot:k*120,f:1,g:2,k,n:3}))],L:{N:18,R:72,Z:-45,col:'fire'}},
+ tTriad:{n:'Three points inward',g:12,m:()=>ring(3,14,18,0,false,Math.PI/2,1).map((a,k)=>({...a,sh:'tri',rot:(k*120+90+90)%360})),L:{N:18,R:70,Z:-45,col:'rainbow'}},
+ tTriadOut:{n:'Three points outward',g:12,m:()=>[{x:0,y:0,d:12,f:1},...ring(3,20,16,0,false,Math.PI/2,2).map((a,k)=>({...a,sh:'tri',rot:k*120}))],L:{N:18,R:72,Z:-45,col:'silvergold'}},
+ tHexWedge:{n:'Hexagon of wedges',g:12,m:()=>ring(6,10.5,16,0,true,Math.PI/2,1).map((a,k)=>({...a,sh:'tri',rot:(k*60+180)%360})),L:{N:18,R:72,Z:-45,col:'rainbow'}},
+ tStar:{n:'Star of David',g:12,m:()=>[{x:0,y:0,d:12,f:1},...ring(6,17,14,0,false,Math.PI/2,2).map((a,k)=>({...a,sh:'tri',rot:k*60}))],L:{N:18,R:75,Z:-45,col:'two'}},
+ tSierp:{n:'Sierpinski triangle',g:12,m:()=>[90,210,330].map((t,k)=>({x:r2(10.6*Math.cos(t*Math.PI/180)),y:r2(10.6*Math.sin(t*Math.PI/180)),d:17,sh:'tri',rot:0,f:0,g:1,k,n:3})),L:{N:18,R:72,Z:-45,col:'fire'}},
+ tSierp9:{n:'Sierpinski, nine',g:12,m:()=>{const o=[];let k=0;for(const T of [90,210,330])for(const t of [90,210,330]){const X=12.2*Math.cos(T*Math.PI/180)+6.1*Math.cos(t*Math.PI/180),Y=12.2*Math.sin(T*Math.PI/180)+6.1*Math.sin(t*Math.PI/180);o.push({x:r2(X),y:r2(Y),d:9.6,sh:'tri',rot:0,f:0})}return o},L:{N:18,R:72,Z:-45,col:'silvergold'}},
+ tTetractys:{n:'Tetractys',g:12,m:()=>{const o=[],s=10.5;for(let r=0;r<4;r++)for(let c=0;c<=r;c++)o.push({x:r2((c-r/2)*s),y:r2((1.5-r)*s*0.866),d:8.6,sh:'tri',rot:0,f:0});return o},L:{N:18,R:72,Z:-45,col:'rainbow'}},
+ tWheel:{n:'Triangle wheel',g:12,m:()=>ring(8,26,12,0,true,0,1).map((a,k)=>({...a,sh:'tri',rot:(k*45-90+360)%360})),L:{N:18,R:75,Z:-45,col:'ice'}},
+ tSun:{n:'Triangle sun',g:12,m:()=>[{x:0,y:0,d:16,f:0},...ring(12,24,8,1,false,0,2).map((a,k)=>({...a,sh:'tri',rot:(k*30-90+360)%360}))],L:{N:18,R:75,Z:-45,col:'fire'}},
+ tPinwheel:{n:'Triangle pinwheel',g:12,m:()=>ring(6,20,14,0,false,0,1).map((a,k)=>({...a,sh:'tri',rot:k*60})),L:{N:18,R:72,Z:-45,col:'rainbow'}},
  flower:{n:'Flower',m:()=>[{x:0,y:0,d:14,f:0},...ring(6,26,12,1,false,0,1)],L:{N:18,R:80,Z:-55,col:'rainbow'}},
  star:{n:'Star',m:()=>[{x:0,y:0,d:16,f:0},...ring(5,32,12,0,false,Math.PI/2,1)],L:{N:10,R:80,Z:-50,col:'fire',Rot:18}},
  tri:{n:'Triangle',m:()=>ring(3,22,18,0,false,Math.PI/2,1),L:{N:9,R:75,Z:-45,col:'ice',Rot:10}},
@@ -2662,10 +2721,14 @@ function molCard(k){const el=$('molCard'),m=MOL[k];if(!el)return;const E=ELM[k];
 function load(k){curEx=k;{const g=document.querySelector(`#ex button[data-k="${k}"]`),h=g&&g.closest('.exg')?.querySelector('.exh')?.textContent;$('exName').innerHTML=EX[k]?EX[k].n.replace(/</g,'&lt;')+(h?`<span>${h}</span>`:''):''}document.querySelectorAll('#ex button.cur').forEach(b=>b.classList.remove('cur'));const cb=document.querySelector(`#ex button[data-k="${k}"]`);if(cb)cb.classList.add('cur');const e=EX[k];ART.length=0;e.m().forEach((a,i)=>{if(MOL[k])a.el=MOL[k].el[i];ART.push(a)});LK.forEach(k=>S[k]=DEF0[k]);Object.assign(S,e.L);if(KEEPC&&document.querySelector(`#pC option[value="${KEEPC}"]`))S.col=KEEPC;/* picking a design starts from the defaults; only the Turn choice (and the color, when kept) is remembered */if(e.L.Rot===undefined){const h=180/Math.round(S.N);S.Rot=+((90%h+h)%h).toFixed(3)};gid=Math.max(0,...ART.map(a=>a.g||0))+1;sel=-1;setUI();redraw(false);commit();molCard(k)}
 function redraw(fast){if(!fast)fitView();cache.clear();if(!fast)probeShow();NGRID=fast?84:Math.min(340,Math.round(170*Math.max(1,V.w/150)));draw();NGRID=150;if(fast){clearTimeout(fastT);fastT=setTimeout(()=>redraw(false),200)}}
 // ---- overlay
+const ptsD=p=>'M'+p.map(q=>q[0].toFixed(2)+' '+(-q[1]).toFixed(2)).join('L')+'Z';
+function triSvg(a,i,on,showO,Ko,c){const P=triPts(a).map(v=>[a.x+v[0],a.y+v[1]]);
+  return `<g data-i="${i}" class="mg${on?' on':''}"${showO||on?'':' style="opacity:0"'}><path d="${ptsD(P)}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="${(on?.9:.5)*Ko}" stroke-linejoin="round" stroke-dasharray="${(on?2:1.4)*Ko} ${(on?1.2:1)*Ko}"/><text x="${a.x}" y="${-a.y}" font-size="${Ko*3.4}" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700" pointer-events="none">${a.f?'S':'N'}</text></g>`}
 window.__afterDraw=()=>{let h='';const Ko=V.w/120;if($('app').dataset.outl!=='off'){const O=eye();if(S.Z<O[2]){const k=O[2]/(O[2]-S.Z),r=S.R*k;h+=S.frame==='square'?`<rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="none" stroke="rgba(240,182,90,.35)" stroke-width="${.35*Ko}" stroke-dasharray="${1.5*Ko} ${1.5*Ko}" pointer-events="none"/>`:`<circle r="${r}" fill="none" stroke="rgba(240,182,90,.35)" stroke-width="${.35*Ko}" stroke-dasharray="${1.5*Ko} ${1.5*Ko}" pointer-events="none"/>`}}const showO=$('app').dataset.outl!=='off';if(probe){const p=probe;h+=`<g pointer-events="none" stroke="#f0b65a" stroke-width="${.45*Ko}"><circle cx="${p.x}" cy="${-p.y}" r="${2.2*Ko}" fill="none"/><path d="M${p.x-4*Ko} ${-p.y}h${2.6*Ko}M${p.x+1.4*Ko} ${-p.y}h${2.6*Ko}M${p.x} ${-p.y-4*Ko}v${2.6*Ko}M${p.x} ${-p.y+1.4*Ko}v${2.6*Ko}"/></g>`}ART.forEach((a,i)=>{const c=a.f?'#6f9bff':'#ff6474',r=a.d/2,on=i===sel||(sel>=0&&ART[sel].g&&a.g===ART[sel].g);
+  if(!isUp(a)){h+=triSvg(a,i,on,showO,Ko,c);return}
   h+=`<g data-i="${i}" class="mg${on?' on':''}"${showO||on?'':' style="opacity:0"'}>${a.di?(()=>{const X=a.x,Y=-a.y,ro=r,ri=a.di/2;return `<path d="M${X-ro} ${Y}a${ro} ${ro} 0 1 0 ${2*ro} 0a${ro} ${ro} 0 1 0 ${-2*ro} 0ZM${X-ri} ${Y}a${ri} ${ri} 0 1 0 ${2*ri} 0a${ri} ${ri} 0 1 0 ${-2*ri} 0Z" fill="${c}" fill-opacity=".28" fill-rule="evenodd" pointer-events="none"/><circle cx="${X}" cy="${Y}" r="${ri}" fill="none" stroke="${c}" stroke-width="${.5*Ko}" pointer-events="none"/>`})():`<circle cx="${a.x}" cy="${-a.y}" r="${r}" fill="${c}" fill-opacity=".12" pointer-events="none"/>`}<circle cx="${a.x}" cy="${-a.y}" r="${Math.max(r,4)}" fill="rgba(0,0,0,.001)" stroke="${c}" stroke-width="${(on?.9:.5)*Ko}" ${on?`stroke-dasharray="${2*Ko} ${1.2*Ko}"`:''}/><text x="${a.x}" y="${a.di?-a.y-(a.d+a.di)/4:-a.y}" font-size="${a.di?Math.max(2.2,Math.min(Ko*4,(a.d-a.di)/2*.75)):Ko*Math.max(3,Math.min(5,r*.6))}" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700">${a.f?'S':'N'}</text></g>`});ov.innerHTML=h;
   const a=ART[sel];$('selBox').hidden=!a;$('selNone').hidden=!!a;
-  if(a){$('pSize').value=a.d;$('vSize').textContent=a.d+' mm';$('selName').textContent=(a.f?'South':'North')+' up'+(a.g?` · group of ${ART.filter(b=>b.g===a.g).length}`:'');$('ungroup').hidden=!a.g}
+  if(a){$('pSize').value=a.d;$('vSize').textContent=a.d+' mm';document.querySelectorAll('#shpSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh===(a.sh||'')));$('aRow').hidden=a.sh!=='tri';$('pAng').value=a.rot||0;$('vAng').textContent=(a.rot||0)+'°';$('selName').textContent=(a.sh==='tri'?'Triangle · ':'')+(a.f?'South':'North')+' up'+(a.g?` · group of ${ART.filter(b=>b.g===a.g).length}`:'');$('ungroup').hidden=!a.g}
   $('count').textContent=ART.length};
 const members=i=>{const a=ART[i];return a&&a.g?ART.map((b,j)=>j).filter(j=>ART[j].g===a.g):[i]};
 const toA=e=>{const r=ov.getBoundingClientRect();return[(e.clientX-r.left)/r.width*V.w-V.w/2+V.cx,V.cy+V.w/2-(e.clientY-r.top)/r.height*V.w]};
@@ -2688,6 +2751,9 @@ $('del').onclick=()=>{if(sel<0)return;const ms=new Set(members(sel));for(let j=A
 $('ungroup').onclick=()=>{if(sel<0)return;members(sel).forEach(j=>{delete ART[j].g;delete ART[j].k;delete ART[j].n});__afterDraw();commit()};
 $('clear').onclick=()=>{ART.length=0;sel=-1;redraw(false);commit()};
 $('pSize').oninput=e=>{if(sel<0)return;const d=+e.target.value;members(sel).forEach(j=>ART[j].d=d);$('vSize').textContent=d+' mm';redraw(true)};$('pSize').onchange=()=>commit();
+/* turn a triangle; a symmetric group keeps its symmetry */
+$('pAng').oninput=e=>{if(sel<0)return;const v=+e.target.value,a=ART[sel];members(sel).forEach(j=>{const m=ART[j],k=m.n>1?(m.k-a.k)*360/m.n:0;m.rot=Math.round(((v+k)%360+360)%360)});$('vAng').textContent=v+'°';__afterDraw();redraw(true)};$('pAng').onchange=()=>commit();
+$('shpSel').onclick=e=>{const b=e.target.closest('button[data-sh]');if(!b||sel<0)return;members(sel).forEach(j=>{const m=ART[j];if(b.dataset.sh){m.sh='tri';delete m.di;if(m.rot==null)m.rot=m.n>1?Math.round((m.k*360/m.n)%360):0}else{delete m.sh;delete m.rot}});redraw(false);commit()};
 [['pN','N'],['pZ','Z'],['pR','R']].forEach(([id,k])=>{$(id).oninput=e=>{S[k]=+e.target.value;play();redraw(true)};$(id).onchange=()=>commit()});
 $('pRot').oninput=e=>{S.Rot=+e.target.value;$('vRot').textContent=S.Rot+'°';redraw(true)};$('pRot').onchange=()=>commit();
 $('pDim').oninput=e=>{S.dim=+e.target.value/100;$('vDim').textContent=e.target.value+'%';redraw(true)};$('pDim').onchange=()=>commit();
@@ -2695,7 +2761,7 @@ $('pC').onchange=e=>{S.col=e.target.value;setUI();redraw(false);commit()};
 $('pal').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('pC').value=b.dataset.c;$('pC').onchange({target:$('pC')});if(KEEPC)KEEPC=b.dataset.c;}};
 {const kb=$('keepCol'),up=()=>{kb.classList.toggle('on',!!KEEPC);kb.setAttribute('aria-pressed',!!KEEPC)};up();
  kb.onclick=()=>{KEEPC=KEEPC?'':S.col;up()}}
-{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal','Body and nature','Ancient symbols','Astrology','Molecules','Elements','Religious symbols','Crystals'],ORD=[0,1,2,3,4,5,6,10,7,8,11,9];/* every restart starts from the defaults: nothing is read back from earlier visits */const shut=T.map((_,i)=>i);/* every group starts closed */$('ex').innerHTML=ORD.map(gi=>[T[gi],gi]).map(([h,gi])=>`<div class="exg${shut.includes(gi)?' shut':''}" data-gi="${gi}"><div class="exh" role="button" tabindex="0" aria-expanded="${!shut.includes(gi)}">${h}</div><div class="exb">`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')+'</div></div>').join('')}
+{const SG=['seed','fol','metatron','penta','octa','vesica'],grp=k=>EX[k].g>=2?EX[k].g:SG.includes(k)?1:0,T=['Classic','Sacred geometry','Mathematical','Ring magnets','Fractal','Body and nature','Ancient symbols','Astrology','Molecules','Elements','Religious symbols','Crystals','Triangles'],ORD=[0,1,12,2,3,4,5,6,10,7,8,11,9];/* every restart starts from the defaults: nothing is read back from earlier visits */const shut=T.map((_,i)=>i);/* every group starts closed */$('ex').innerHTML=ORD.map(gi=>[T[gi],gi]).map(([h,gi])=>`<div class="exg${shut.includes(gi)?' shut':''}" data-gi="${gi}"><div class="exh" role="button" tabindex="0" aria-expanded="${!shut.includes(gi)}">${h}</div><div class="exb">`+Object.keys(EX).filter(k=>grp(k)===gi).map(k=>`<button class="chip" data-k="${k}">${EX[k].n}</button>`).join('')+'</div></div>').join('')}
 const exToggle=h=>{const g=h.closest('.exg');g.classList.toggle('shut');h.setAttribute('aria-expanded',!g.classList.contains('shut'));};
 $('ex').onkeydown=e=>{const h=e.target.closest('.exh');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();exToggle(h)}};
 $('ex').onclick=e=>{const h=e.target.closest('.exh');if(h){exToggle(h);return}const b=e.target.closest('button[data-k]');if(b){load(b.dataset.k);if(innerWidth<820)$('art').scrollIntoView({block:'start',behavior:'smooth'})}};
@@ -2721,9 +2787,9 @@ function chain(segs){const key=(x,y)=>x.toFixed(4)+','+y.toFixed(4),m=new Map();
 const TRACE=(()=>{
 const hyp=Math.hypot;
 // exact glow function at a point (same formula as loops(), but pointwise from the magnet field profiles)
-function makeEval(s){const zc=S.H/2+S.G+S.gb,L=ARR[S.mag].map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),O=eye(),o=[0,0],n=S.nRef;
+function makeEval(s){const zc=S.H/2+S.G+S.gb,L=ARR[S.mag].filter(isUp).map(a=>({a,P:profile(a,zc),sg:a.s!=null?a.s:(a.f?-1:1)})),O=eye(),o=[0,0],n=S.nRef,E=GEN(ARR[S.mag],S.H,S.G,S.gb,GR[S.grade]),g3=[0,0,0];
   return function(x,y,out){let bx=0,by=0,bz=0;for(const l of L){const dx=x-l.a.x,dy=y-l.a.y,r=hyp(dx,dy);prof(l.P,r,o);if(r>0){bx+=l.sg*o[0]*dx/r;by+=l.sg*o[0]*dy/r}bz+=l.sg*o[1]}
-    const bm=hyp(bx,by,bz)+1e-12,tx=bx/bm,ty=by/bm,tz=bz/bm,ox=O[0]-x,oy=O[1]-y,oz=O[2],on=hyp(ox,oy,oz),dx=x-s.x,dy=y-s.y,dz=-s.z,dn=hyp(dx,dy,dz);
+    if(E.length){g3[0]=bx;g3[1]=by;g3[2]=bz;genAdd(E,x,y,g3);bx=g3[0];by=g3[1];bz=g3[2]}const bm=hyp(bx,by,bz)+1e-12,tx=bx/bm,ty=by/bm,tz=bz/bm,ox=O[0]-x,oy=O[1]-y,oz=O[2],on=hyp(ox,oy,oz),dx=x-s.x,dy=y-s.y,dz=-s.z,dn=hyp(dx,dy,dz);
     let ux=ox/on,uy=oy/on,uz=oz/on,vx=dx/dn,vy=dy/dn,vz=dz/dn;if(n!==1){ux/=n;uy/=n;uz=Math.sign(uz)*Math.sqrt(Math.max(0,1-ux*ux-uy*uy));vx/=n;vy/=n;vz=Math.sign(vz)*Math.sqrt(Math.max(0,1-vx*vx-vy*vy))}
     out[0]=ux*tx+uy*ty+uz*tz-(vx*tx+vy*ty+vz*tz);out[1]=lang(bm/S.B0);return out}}
 function grad(F,x,y,h,o){const a=F(x+h,y,o)[0],b=F(x-h,y,o)[0],c=F(x,y+h,o)[0],d=F(x,y-h,o)[0];return[(a-b)/(2*h),(c-d)/(2*h)]}
@@ -2819,7 +2885,7 @@ function png(size,cb){let txt;const g=Math.round(Math.max(600,Math.min(2000,size
 const decS=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 // ---- exact field at a point (direct, no table)
-function Bat(x,y){const zc=S.H/2+S.G+S.gb,Br=GR[S.grade],b=S.H/2;let bx=0,by=0,bz=0;for(const a of ART){const dx=x-a.x,dy=y-a.y,r=Math.max(1e-6,Math.hypot(dx,dy)),sg=a.f?-1:1;let[p,q]=cylB(a.d/2,b,Br,r,zc);if(a.di){const[p2,q2]=cylB(a.di/2,b,Br,r,zc);p-=p2;q-=q2}bx+=sg*p*dx/r;by+=sg*p*dy/r;bz+=sg*q}return[bx,by,bz]}
+function Bat(x,y){const zc=S.H/2+S.G+S.gb,Br=GR[S.grade],b=S.H/2;let bx=0,by=0,bz=0;const g3=genAdd(GEN(ART,S.H,S.G,S.gb,Br),x,y,[0,0,0]);bx=g3[0];by=g3[1];bz=g3[2];for(const a of ART.filter(isUp)){const dx=x-a.x,dy=y-a.y,r=Math.max(1e-6,Math.hypot(dx,dy)),sg=a.f?-1:1;let[p,q]=cylB(a.d/2,b,Br,r,zc);if(a.di){const[p2,q2]=cylB(a.di/2,b,Br,r,zc);p-=p2;q-=q2}bx+=sg*p*dx/r;by+=sg*p*dy/r;bz+=sg*q}return[bx,by,bz]}
 const refr=(v,n)=>{if(n===1)return v;const x=v[0]/n,y=v[1]/n;return[x,y,Math.sign(v[2])*Math.sqrt(Math.max(0,1-x*x-y*y))]};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=v=>{const m=Math.hypot(...v);return v.map(c=>c/m)},deg=v=>v*180/Math.PI,f1=(v,d=1)=>(Math.abs(v)<.5*10**-d?0:v).toFixed(d);
 let probe=null;
@@ -2838,19 +2904,18 @@ function sheet(){const zc=S.H/2+S.G+S.gb;
   $('shMag').innerHTML='<tr><th>#</th><th>x</th><th>y</th><th>Ø</th><th>Pole up</th></tr>'+ART.map((a,i)=>`<tr><td>${i+1}</td><td>${f1(a.x,1)}</td><td>${f1(a.y,1)}</td><td>${a.d}${a.di?' / '+a.di:''}</td><td>${a.f?'S':'N'}</td></tr>`).join('');
   $('shLed').innerHTML='<tr><th>#</th><th>angle</th><th>x</th><th>y</th></tr>'+leds().map((l,k)=>`<tr><td>${k+1}</td><td>${f1(((Math.atan2(l.y,l.x)*180/Math.PI)+360)%360,1)}°</td><td>${f1(l.x,1)}</td><td>${f1(l.y,1)}</td></tr>`).join('');
   $('shSet').innerHTML=`<li>Magnets: ${ART.length} × grade ${S.grade} (B<sub>r</sub> ≈ ${(GR[S.grade]/1000).toFixed(2)} T), ${S.H} mm tall, axially magnetized, faces as listed.</li><li>Magnet tops ${S.G} mm below the cell; fluid layer ${S.gb} mm above the cell bottom (magnet centers ${zc.toFixed(1)} mm below the fluid).</li><li>LEDs: ${Math.round(S.N)}, ${S.frame==='square'?'evenly spaced along a square frame of side '+(2*S.R)+' mm':'on a circle of radius '+S.R+' mm'}, ${S.Z<0?Math.abs(S.Z)+' mm below':S.Z+' mm above'} the fluid layer.</li><li>Eye or camera: on the center line, ${S.D} mm above the fluid layer.</li>`}
-const csvRows=()=>{const r=[['kind','index','x_mm','y_mm','z_mm','diameter_mm','inner_diameter_mm','height_mm','pole_up','grade','angle_deg']];ART.forEach((a,i)=>r.push(['magnet',i+1,a.x,a.y,-(S.H/2+S.G+S.gb).toFixed(2),a.d,a.di||'',S.H,a.f?'S':'N',S.grade,'']));leds().forEach((l,k)=>r.push(['led',k+1,l.x.toFixed(2),l.y.toFixed(2),l.z,'','','','','',(((Math.atan2(l.y,l.x)*180/Math.PI)+360)%360).toFixed(1)]));r.push(['eye',1,0,0,S.D,'','','','','','']);return r.map(x=>x.join(',')).join('\n')};
+const csvRows=()=>{const r=[['kind','index','x_mm','y_mm','z_mm','diameter_mm','inner_diameter_mm','height_mm','pole_up','grade','angle_deg','shape']];ART.forEach((a,i)=>r.push(['magnet',i+1,a.x,a.y,-(S.H/2+S.G+S.gb).toFixed(2),a.d,a.di||'',S.H,a.f?'S':'N',S.grade,a.sh==='tri'?(a.rot||0):'',a.sh==='tri'?'triangle':'round']));leds().forEach((l,k)=>r.push(['led',k+1,l.x.toFixed(2),l.y.toFixed(2),l.z,'','','','','',(((Math.atan2(l.y,l.x)*180/Math.PI)+360)%360).toFixed(1),'']));r.push(['eye',1,0,0,S.D,'','','','','','','']);return r.map(x=>x.join(',')).join('\n')};
 $('dlCsv').onclick=()=>{dl(new Blob([csvRows()],{type:'text/csv'}),fileName('csv','build',false));toast('CSV saved')};
 $('dlTpl').onclick=()=>{let ext=(S.frame==='square'?S.R*1.0:S.R)+6;ART.forEach(a=>ext=Math.max(ext,Math.hypot(a.x,a.y)+a.d/2+4));const W=Math.ceil(2*ext+16);let b=`<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${W+18}mm" viewBox="${-W/2} ${-W/2} ${W} ${W+18}" font-family="Arial,sans-serif"><rect x="${-W/2}" y="${-W/2}" width="${W}" height="${W+18}" fill="#fff"/>`;
   b+=`<path d="M-6 0H6M0 -6V6" stroke="#000" stroke-width=".25"/>${S.frame==='square'?`<rect x="${-S.R}" y="${-S.R}" width="${2*S.R}" height="${2*S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`:`<circle r="${S.R}" fill="none" stroke="#999" stroke-width=".2" stroke-dasharray="2 2"/>`}`;
-  ART.forEach((a,i)=>{b+=`<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`:'')+`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/3)}" text-anchor="middle" dominant-baseline="central" fill="${a.f?'#2459c9':'#cf2a3e'}">${a.el||(a.f?'S':'N')}${i+1}</text>`});
+  ART.forEach((a,i)=>{b+=(a.sh==='tri'?`<path d="${ptsD(triPts(a).map(v=>[a.x+v[0],a.y+v[1]]))}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35" stroke-linejoin="round"/>`:`<circle cx="${a.x}" cy="${-a.y}" r="${a.d/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`)+(a.di?`<circle cx="${a.x}" cy="${-a.y}" r="${a.di/2}" fill="none" stroke="${a.f?'#2459c9':'#cf2a3e'}" stroke-width=".35"/>`:'')+`<text x="${a.x}" y="${-a.y}" font-size="${Math.min(4,a.d/3)}" text-anchor="middle" dominant-baseline="central" fill="${a.f?'#2459c9':'#cf2a3e'}">${a.el||(a.f?'S':'N')}${i+1}</text>`});
   leds().forEach((l,k)=>{b+=`<circle cx="${l.x.toFixed(2)}" cy="${(-l.y).toFixed(2)}" r="1.2" fill="#000"/><text x="${(l.x*(1+4/S.R)).toFixed(2)}" y="${(-l.y*(1+4/S.R)).toFixed(2)}" font-size="2.6" text-anchor="middle" dominant-baseline="central">${k+1}</text>`});
   const y0=W/2+4;b+=`<path d="M${-W/2+6} ${y0}h10" stroke="#000" stroke-width=".4"/><text x="${-W/2+6}" y="${y0+4}" font-size="2.8">10 mm</text><text x="${-W/2+22}" y="${y0+1}" font-size="2.8">Print at 100 % (actual size). Magnetic Field Simulator build template. Grade ${S.grade}, magnets ${S.H} mm tall, tops ${S.G} mm below the cell.</text><text x="${-W/2+22}" y="${y0+5}" font-size="2.8">LED ring r = ${S.R} mm at ${S.Z} mm from the fluid layer (negative = below). Eye ${S.D} mm above the fluid on the center line. Magnet labels: ${ART.some(a=>a.el)?'atom + number; all magnets north pole up':'pole facing up + number'}.</text></svg>`;
   dl(new Blob([b],{type:'image/svg+xml'}),fileName('svg','placement template',false));toast('Template saved')};
 $('probeX').onclick=()=>{probe=null;probeShow();__afterDraw()};
 // ---- start
 setUI();
-(()=>{let st=null;const h=location.hash.match(/#s=([\w-]+)/);if(h){try{st=JSON.parse(decS(h[1]));st.m=st.m.map(([x,y,d,f,g,k,n])=>{const a={x,y,d,f};if(g){a.g=g;a.k=k;a.n=n}return a})}catch(e){st=null}}
-  if(!st){try{const s=null;if(s)st=JSON.parse(s)}catch(e){}}
+(()=>{let st=null;const h=location.hash.match(/#s=([\w-]+)/);if(h){try{st=JSON.parse(decS(h[1]));st.m=st.m.map(([x,y,d,f,g,k,n,o])=>{const a={x,y,d,f};if(g){a.g=g;a.k=k;a.n=n}if(o&&o.sh==='tri'){a.sh='tri';if(o.rot!=null)a.rot=+o.rot||0}return a})}catch(e){st=null}}
   if(st&&st.m){apply(st);commit()}else load('flower')})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

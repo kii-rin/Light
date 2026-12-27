@@ -14,6 +14,10 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Version
 
+**v4.15** — triangle magnets.
+- **Triangle magnets:** pick Round or Triangle for a selected magnet; Turn rotates it. Exact field from its two charged pole faces. Shows in outlines, CSV, placement template and Instructions ("shape": "triangle", "turn").
+- **Triangles** section with 15 designs: points facing each other, wheels, Star of David, Sierpinski, Tetractys and more.
+
 **v4.14** — eye shows the lights again.
 - The eye button shows the LED dots again, along with the light ring and the magnet labels. LED lights in exports still shows them too.
 
