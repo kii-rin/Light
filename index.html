@@ -14,14 +14,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-
 button{font:inherit;color:inherit}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr);height:100dvh}
 .bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 10px 0 16px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);background:var(--bg)}
-.brand{display:flex;align-items:center;gap:10px;font:700 17px Archivo,Inter,sans-serif;margin-right:auto;white-space:nowrap}
-.brand i{flex:none;width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff5c6c,#f0b65a,#7be08a,#6f9bff,#c879ff,#ff5c6c);box-shadow:0 0 12px rgba(240,182,90,.5)}
+.bar #undo{margin-left:auto}@media(max-width:700px){.bar{justify-content:space-between;padding:0 8px}.bar #undo{margin-left:0}}
+
 .ib{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer}
-.ib:hover{background:var(--panel2)}.ib:disabled{opacity:.35;cursor:default;background:none}
+.ib:hover{background:var(--panel2)}@media(max-width:400px){.ib{min-width:38px;padding:0 5px}}.ib:disabled{opacity:.35;cursor:default;background:none}
 .ib[aria-pressed=true]{background:var(--panel2);border-color:var(--line)}
 .ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.pri{background:var(--acc);color:#1b1408;font-weight:600}
-.lbl{font-size:14px}@media(max-width:560px){.lbl{display:none}}@media(max-width:680px){.brand span{display:none}.bar{gap:2px;padding-left:12px}}
+.lbl{font-size:14px}@media(max-width:560px){.lbl{display:none}}@media(max-width:680px){.bar{gap:2px;padding-left:12px}}
 .stagearea{display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative}
 .art{position:relative;width:min(100%,calc(100dvh - 56px - 32px));aspect-ratio:1/1;background:#05060a;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -71,12 +71,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <body>
 <div id="app" data-outl="off">
   <header class="bar">
-    <div class="brand"><i aria-hidden="true"></i><span>Magnetic Field Simulator</span></div>
-    <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     <button class="ib" id="outl" aria-pressed="false" aria-label="Show magnets and lights"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="ib" id="focus" aria-pressed="false" aria-label="Focus view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="ib" id="playBtn" aria-label="Pause"></button><button class="ib" id="snd" aria-label="Sound off" aria-pressed="false"></button>
+    <button class="ib" id="playBtn" aria-label="Pause"></button><button class="ib" id="snd" aria-label="Sound off" aria-pressed="false"></button><button class="ib" id="pmode" aria-label="Pulse mode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></button>
     <button class="ib pri" id="saveTop" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
   </header>
   <main class="stagearea"><div class="art" id="art"><svg id="svg" aria-label="Computed ferrocell light pattern"></svg><svg id="ov" viewBox="-60 -60 120 120" aria-label="Magnets: drag to move, tap to select; tap empty space to measure"></svg><button class="navb prev" id="navPrev" aria-label="Previous example">‹</button><button class="navb next" id="navNext" aria-label="Next example">›</button><div class="exname" id="exName" aria-live="polite"></div></div><div id="probe" hidden><span id="probeTxt"></span><button class="ib" id="probeX" aria-label="Clear measurement">✕</button></div></main>
@@ -2311,24 +2310,26 @@ const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
    readGet(p,buf){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,p.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,buf);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.deleteSync(p.fence);p.fence=null;p.busy=false;return buf},
    free(){pool.forEach(p=>{if(p.fence)gl.deleteSync(p.fence);gl.deleteBuffer(p.pbo)});if(FT)gl.deleteTexture(FT);if(FB)gl.deleteFramebuffer(FB);FT=FB=null;const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}}
  /* ---------- preview ---------- */
- let PPH=0;const setAng=d=>{PPH=((d/360)%1+1)%1;if(MOT_()==='magnets'){S.Rot=0;MROT=d}else{S.Rot=d;MROT=0}const o=$('ov');if(o)o.style.transform=MROT?`rotate(${-MROT}deg)`:''};
+ let PPH=0,PPL=0;/* PPL: the live pulse clock, which keeps running while the turning is paused */const setAng=d=>{PPH=((d/360)%1+1)%1;if(MOT_()==='magnets'){S.Rot=0;MROT=d}else{S.Rot=d;MROT=0}const o=$('ov');if(o)o.style.transform=MROT?`rotate(${-MROT}deg)`:''};
  const cv=document.createElement('canvas');cv.id='glc';cv.setAttribute('aria-hidden','true');
  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px;pointer-events:none;background:#000';
  $('svg').after(cv);
  let R=null;try{R=makeR(cv)}catch(e){console.error(e)}
  const hs=document.createElement('style');document.head.appendChild(hs);
  function show(){const on=!!R;hs.textContent=(on?'#svg{visibility:hidden}.art{background:#000}':'#glc{display:none}')+'#app[data-outl="off"] #svg .led{display:none}#app[data-outl="off"] #ov [stroke="rgba(240,182,90,.35)"]{display:none}'}
- function frame(){if(busy)return;setAng(ph*360);show();if(R){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
+ function frame(){if(busy)return;setAng(ph*360);PPH=PPL;show();if(R){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(64,Math.min(2400,Math.round(r.width*dpr)));R.live(W,W)}else draw()}
  const prev=window.__afterDraw;window.__afterDraw=()=>{if(prev)prev();if(!busy)requestAnimationFrame(frame)};
  /* ---------- play / pause ---------- */
  const PAUSE='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',pb=$$('playBtn');
  const setPb=()=>{pb.innerHTML=run?PAUSE:PLAY;pb.setAttribute('aria-label',run?'Pause':'Play')};setPb();
  pb.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(busy)return;run=!run;setPb()};
  $$('outl').addEventListener('click',()=>requestAnimationFrame(frame));
- window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE);p.textContent='Pulse · '+(PULSE?'on':'off')}};__turnUI();
+ window.__turnUI=()=>{const m=MOT_();document.querySelectorAll('#motSel button[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const p=$('pulseBtn');if(p){p.classList.toggle('on',PULSE);p.setAttribute('aria-pressed',PULSE);p.textContent='Pulse · '+(PULSE?'on':'off')}const q=$('pmode');if(q){q.classList.toggle('on',PULSE);q.setAttribute('aria-pressed',PULSE)}};__turnUI();
  $$('turnReset').onclick=()=>{TURN=null;ph=0;run=false;setPb();__turnUI();frame();toast('Back to the starting pose')};
  document.querySelectorAll('#motSel button[data-m]').forEach(b=>b.onclick=()=>{TURN=b.dataset.m;__turnUI();frame()});
  $('pulseBtn').onclick=()=>{PULSE=!PULSE;__turnUI();frame()};
+/* pulse icon in the header: the same switch as Pulse in the Light tab, kept across designs */
+$('pmode').onclick=()=>{PULSE=!PULSE;__turnUI();frame()};
  /* ---------- instructions: paste a job, Run applies it and exports (the same text works for the server tool) ---------- */
  const JOBL={count:['N',1,36],radius:['R',20,110],height:['Z',-150,60]},
   JOBP={magnetHeight:['H',2,25],gap:['G',0,20],glass:['gb',.2,4],eyeDistance:['D',100,1500],refraction:['nRef',1,1.6]},
@@ -2454,10 +2455,10 @@ const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
   ns.connect(bp);bp.connect(ng);ng.connect(OUT);ns.start(t);
   const ck=AC.createBufferSource(),hp=AC.createBiquadFilter(),cg=AC.createGain();ck.buffer=nb;hp.type='highpass';hp.frequency.value=2500;cg.gain.setValueAtTime(.18*amp,t);cg.gain.setTargetAtTime(0,t+.002,.006);ck.connect(hp);hp.connect(cg);cg.connect(OUT);ck.start(t);ck.stop(t+.05)}
  /* the drum hits exactly when each new glow appears around the N side (the start of every pulse, 20 per turn), scheduled ahead for the device's sound delay */
- let PU=-1;function pulseDrum(){const on=snd&&AC&&PULSE&&run&&!busy;if(!on){PU=-1;return}
+ let PU=-1;function pulseDrum(){const on=snd&&AC&&PULSE&&!busy;if(!on){PU=-1;return}
   const W=20*PPH,u=((W%1)+1)%1,k=(Math.floor(W)+1)%20,dt=(1-u)*per/20,lat=(AC.outputLatency||.06)+(AC.baseLatency||.01)-.016;
   if(k!==PU&&dt<.35){PU=k;drum(AC.currentTime+Math.max(.005,dt-lat),.9)}}
- function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}pulseDrum();requestAnimationFrame(loop)}
+ function loop(t){if(!last)last=t;const dt=Math.min(.2,(t-last)/1000);last=t;if(!busy&&PULSE)PPL=(PPL+dt/per)%1;if(run&&!busy){ph=(ph+dt/per)%1;frame();soundTick()}else if(!busy&&PULSE)frame();pulseDrum();requestAnimationFrame(loop)}
  let dlc=null;(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).then(d=>{dlc=d}).catch(()=>{});
  /* ---------- PNG export from the GPU: bands under Safari's canvas limit, written by our own PNG encoder ---------- */
  const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2475,7 +2476,7 @@ const cr=Math.cos(MROT*Math.PI/180),sr=Math.sin(MROT*Math.PI/180);
    const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),...chunk('IHDR',ih)];for(const z of out)parts.push(...chunk('IDAT',z));parts.push(...chunk('IEND',new Uint8Array(0)));
    return new Blob(parts,{type:'image/png'})}finally{E.free()}}
  document.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{if(busy)return;PNGW=+b.dataset.png;if(!R){toast('Rendering…');setTimeout(()=>png(+b.dataset.png,bl=>{if(bl){dl(bl,fileName('png',(PNGW||'')+'px'));toast('PNG saved')}}),30);return}
-  busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
+  busy=true;const wasRun=run;run=false;setPb();try{setAng(ph*360);PPH=PPL;toast('Rendering…');const bl=await pngGPU(+b.dataset.png);
    const name=fileName('png',(PNGW||'')+'px');if(dlc){try{await dlc.save({filename:name,data:bl});toast('PNG saved')}catch(e){if(e&&e.code!=='declined')toast('Could not save the PNG')}}else{dl(bl,name);toast('PNG saved')}}
   catch(e){console.error(e);toast('PNG failed: '+(e.message||e))}finally{busy=false;run=wasRun;setPb();frame()}});
  /* ---------- MP4 export: own hidden renderer, overlapped draw / copy / encode ---------- */

@@ -14,6 +14,11 @@ Open `index.html` (or the GitHub Pages site). It is a single self-contained file
 
 ## Version
 
+**v4.16** — pulse icon.
+- **Pulse icon** in the header, right after mute: the same switch as Pulse in the Light tab, kept across designs.
+- **Pause** now stops only the turning; the pulse and its drum keep going.
+- Logo removed from the header; on phones the buttons spread across the full width.
+
 **v4.15** — triangle magnets.
 - **Triangle magnets:** pick Round or Triangle for a selected magnet; Turn rotates it. Exact field from its two charged pole faces. Shows in outlines, CSV, placement template and Instructions ("shape": "triangle", "turn").
 - **Triangles** section with 15 designs: points facing each other, wheels, Star of David, Sierpinski, Tetractys and more.
