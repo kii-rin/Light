@@ -3,7 +3,6 @@
 An interactive study of magnetic fields, through the light patterns they make in a thin film of ferrofluid.
 
 - Live: https://kii-rin.github.io/Light/
-- Related: Magnetic Orbitals, https://kii-rin.github.io/Magnetic-orbitals/ ([repository](https://github.com/kii-rin/Magnetic-orbitals))
 
 ## Background
 
